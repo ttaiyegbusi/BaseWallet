@@ -13,7 +13,6 @@ import { SeatMap } from "./seat-map";
 import { SeatPill } from "./seat-pill";
 import { SkipSeats } from "./skip-seats";
 import { SeatsSummary } from "./seats-summary";
-import { toneOf } from "./tone";
 
 export function SeatPicker({ booking }: { booking: SeatBooking }) {
   const reducer = useMemo(() => createSeatReducer(booking), [booking]);
@@ -22,7 +21,7 @@ export function SeatPicker({ booking }: { booking: SeatBooking }) {
   const openReview = () => setReviewOpen(true);
 
   return (
-    <div data-tone={toneOf(state.flightIndex)}>
+    <div>
       <BookingHeader
         title="Select seats"
         description="Pick a passenger, then tap a seat. Choose seats for each flight."

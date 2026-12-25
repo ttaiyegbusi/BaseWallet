@@ -4,7 +4,6 @@ import { isFlightOpen, type SeatAction, type SeatState } from "../seat-reducer";
 import type { CabinItem, Seat, SeatBooking } from "../types";
 import { CabinStrip, DividerStrip, FacilityStrip, WingMarkers } from "./cabin";
 import { SeatButton } from "./seat-button";
-import { toneOf } from "./tone";
 
 interface SeatMapProps {
   booking: SeatBooking;
@@ -95,7 +94,6 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
             <button
               key={item.id}
               type="button"
-              data-tone={toneOf(index)}
               aria-pressed={isCurrent}
               disabled={!isOpen}
               title={isOpen ? undefined : `Finish flight ${index} first`}

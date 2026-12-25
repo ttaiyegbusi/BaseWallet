@@ -56,7 +56,7 @@ export function SeatButton({
         aria-pressed="true"
         aria-label={`Seat ${seat.id}, ${owner.fullName}`}
         onClick={onTap}
-        className={`${base} border-accent bg-accent text-white ${isCurrent ? "ring-3 ring-accent-line" : ""}`}
+        className={`${base} border-brand bg-brand text-white ${isCurrent ? "ring-3 ring-brand-line" : ""}`}
       >
         {owner.initials}
       </button>
@@ -67,7 +67,7 @@ export function SeatButton({
   let look = `${seatColors[seat.kind]} border-seat-line hover:border-ink`;
   if (isPending) {
     look = isAllowed
-      ? "border-accent bg-white text-accent-text ring-3 ring-accent-line"
+      ? "border-brand bg-white text-brand-text ring-3 ring-brand-line"
       : "border-danger bg-danger-soft text-danger-text ring-3 ring-danger-line";
   }
 

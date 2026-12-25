@@ -26,10 +26,6 @@ export function routeName(flight: Flight): string {
   return `${flight.from} to ${flight.to}`;
 }
 
-export function routeArrow(flight: Flight): string {
-  return `${flight.from} → ${flight.to}`;
-}
-
 export function routeCodes(flight: Flight): string {
   return `${flight.fromCode} - ${flight.toCode}`;
 }

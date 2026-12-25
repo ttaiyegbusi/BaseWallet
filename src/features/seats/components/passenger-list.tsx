@@ -60,7 +60,7 @@ export function PassengerList({
                 }
                 className={`flex h-[55px] w-full items-center gap-2 rounded-[14px] border px-3 text-left transition-colors ${
                   isCurrent
-                    ? "border-accent bg-accent-soft"
+                    ? "border-brand bg-brand-faint"
                     : "border-white bg-white"
                 }`}
               >
@@ -78,7 +78,7 @@ export function PassengerList({
                   </span>
                 </span>
                 <span
-                  className={`font-medium ${seat ? "text-accent-text" : "text-danger"}`}
+                  className={`font-medium ${seat ? "text-brand-text" : "text-danger"}`}
                 >
                   {seatId ?? "No Seat"}
                 </span>

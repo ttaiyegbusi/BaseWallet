@@ -16,7 +16,7 @@ function Steps({ current }: { current: (typeof STEPS)[number] }) {
   return (
     <ol
       aria-label="Booking steps"
-      className="order-last flex h-[35px] w-full items-center justify-center gap-2 rounded-lg bg-white px-2 text-sm text-body md:order-none md:w-auto"
+      className="order-last flex h-[35px] w-full items-center justify-center gap-2 rounded-lg bg-white px-2 text-sm text-body lg:order-none lg:w-auto"
     >
       {STEPS.map((step, index) => {
         const isCurrent = step === current;
@@ -37,7 +37,7 @@ function Steps({ current }: { current: (typeof STEPS)[number] }) {
             </span>
             <span
               className={
-                isCurrent ? "font-medium text-ink" : "sr-only md:not-sr-only"
+                isCurrent ? "font-medium text-ink" : "sr-only lg:not-sr-only"
               }
             >
               {step}
@@ -121,9 +121,10 @@ export function BookingHeader({
         <p className="mt-1.5 text-base text-body">{description}</p>
       </div>
       <div className="mx-auto mt-5 flex max-w-[985px] flex-wrap items-center justify-between gap-2 px-2">
-        {before}
+        {/* Equal sides keep the steps in the true middle. */}
+        <div className="flex flex-1 justify-start">{before}</div>
         <Steps current={currentStep} />
-        {after}
+        <div className="flex flex-1 justify-end">{after}</div>
       </div>
     </div>
   );

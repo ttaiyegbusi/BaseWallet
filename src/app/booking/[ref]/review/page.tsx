@@ -33,7 +33,6 @@ export default async function ReviewPage({
             Back to seats
           </Link>
         }
-        after={<span className="hidden w-[122px] md:block" />}
       />
       <main className="relative mx-auto mt-5 max-w-[585px] px-2 pb-20 text-sm">
         <ul className="rounded-2xl bg-white px-5 py-2">

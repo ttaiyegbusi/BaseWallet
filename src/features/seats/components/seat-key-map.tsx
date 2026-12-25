@@ -26,7 +26,7 @@ export function SeatKeyMap({ prices }: { prices: SeatBooking["prices"] }) {
           </li>
         ))}
         <li className="flex h-[30px] items-center gap-2">
-          <span aria-hidden="true" className="size-5 rounded-[5px] bg-accent" />
+          <span aria-hidden="true" className="size-5 rounded-[5px] bg-brand" />
           Your Group Selected
         </li>
         <li className="flex h-[30px] items-center gap-2">
