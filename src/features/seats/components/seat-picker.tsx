@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { BackToSearch, BookingHeader } from "@/components/booking-header";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { toPassenger } from "@/features/travellers/format";
@@ -51,6 +51,7 @@ export function SeatPicker({
     }));
   }, [updateDraft, reference, seats]);
 
+  const pillRef = useRef<HTMLDivElement>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const openReview = () => setReviewOpen(true);
 
@@ -72,7 +73,12 @@ export function SeatPicker({
       />
 
       <main className="relative mx-auto mt-5 flex max-w-[985px] flex-col items-center gap-6 px-2 pb-64 lg:flex-row lg:items-start lg:justify-between lg:pb-40">
-        <SeatMap booking={booking} state={state} dispatch={dispatch} />
+        <SeatMap
+          booking={booking}
+          state={state}
+          dispatch={dispatch}
+          pillRef={pillRef}
+        />
         <aside className="flex w-full max-w-[585px] flex-col gap-2 lg:w-[359px]">
           <SeatKeyMap prices={booking.prices} />
           <PassengerList booking={booking} state={state} dispatch={dispatch} />
@@ -81,6 +87,7 @@ export function SeatPicker({
       </main>
 
       <SeatPill
+        ref={pillRef}
         booking={booking}
         state={state}
         dispatch={dispatch}

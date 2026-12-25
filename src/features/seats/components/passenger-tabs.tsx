@@ -22,7 +22,6 @@ interface PassengerTabsProps {
 }
 
 function seatDetail(booking: SeatBooking, state: SeatState): string {
-  if (state.blockedSeat) return `${state.blockedSeat} is adults only`;
   const seatId = state.seats[state.flightIndex][state.passengerIndex];
   if (!seatId) return "Tap a seat on the map";
   const seat = findSeat(booking.flights[state.flightIndex], seatId);
@@ -36,7 +35,7 @@ export function PassengerTabs({
   state,
   onSelect,
 }: PassengerTabsProps) {
-  const { flightIndex, passengerIndex, blockedSeat } = state;
+  const { flightIndex, passengerIndex } = state;
   const seated = state.seats[flightIndex];
   const tabX = (index: number) =>
     index * (ICON_WIDTH + GAP) +
@@ -52,10 +51,6 @@ export function PassengerTabs({
       behavior: "smooth",
     });
   }, [openCentre]);
-
-  const outline = blockedSeat
-    ? "border-danger bg-danger-soft"
-    : "border-brand bg-brand-faint";
 
   return (
     <div
@@ -74,7 +69,7 @@ export function PassengerTabs({
         <motion.span
           aria-hidden="true"
           data-testid="passenger-outline"
-          className={`absolute inset-y-0 left-0 rounded-full border transition-colors duration-300 ${outline}`}
+          className="absolute inset-y-0 left-0 rounded-full border border-brand bg-brand-faint"
           style={{ width: OPEN_WIDTH }}
           initial={false}
           animate={{ x: tabX(passengerIndex) }}
@@ -138,9 +133,7 @@ export function PassengerTabs({
                   <span className="block truncate text-xs font-medium">
                     {passenger.fullName}
                   </span>
-                  <span
-                    className={`block truncate ${isOpen && blockedSeat ? "text-danger-text" : "text-body"}`}
-                  >
+                  <span className="block truncate text-body">
                     {isOpen ? seatDetail(booking, state) : (seatId ?? "")}
                   </span>
                 </motion.span>
