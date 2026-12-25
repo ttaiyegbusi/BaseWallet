@@ -3,13 +3,15 @@ import type {
   Flight,
   SeatBooking,
   SeatKind,
+  SeatPosition,
   SeatRow,
 } from "../types";
 
+// Airlines skip the letter I, because it looks like a 1.
 const COLUMNS = [
   ["A", "B", "C"],
-  ["D", "E"],
-  ["F", "G", "H"],
+  ["D", "E", "F", "G"],
+  ["H", "J", "K"],
 ];
 const LAST_COMFORT_ROW = 7;
 /** The first row behind the middle doors. */
@@ -19,36 +21,45 @@ const EXIT_ROW = 11;
 type SoldSeats = Record<number, string>;
 
 const soldOutbound: SoldSeats = {
-  1: "BCDEGH",
-  2: "ABCDEFGH",
-  3: "ACDEFGH",
+  1: "BCDEFGJK",
+  2: "ABCDEFGHJK",
+  3: "ACDEFGHJK",
   7: "B",
-  8: "CDEFGH",
+  8: "CDEFGHJK",
   13: "AB",
-  14: "CDEFGH",
+  14: "CDEFGHJK",
   15: "AB",
-  16: "CDEFGH",
+  16: "CDEFGHJK",
 };
 
 const soldReturn: SoldSeats = {
-  1: "ABCDEFG",
-  2: "BCDEFGH",
-  3: "DE",
-  5: "FGH",
+  1: "ABCDEFGHJ",
+  2: "BCDEFGHJK",
+  3: "DEFG",
+  5: "HJK",
   7: "ABC",
-  8: "DE",
-  11: "GH",
-  12: "CDE",
-  13: "FGH",
+  8: "DEFG",
+  11: "JK",
+  12: "CDEFG",
+  13: "HJK",
   15: "ABC",
-  17: "DE",
-  18: "FGH",
+  17: "DEFG",
+  18: "HJK",
   20: "AB",
 };
 
 function kindOfRow(row: number): SeatKind {
   if (row === EXIT_ROW) return "exit";
   return row <= LAST_COMFORT_ROW ? "comfort" : "standard";
+}
+
+function positionOf(letter: string): SeatPosition {
+  const all = COLUMNS.flat();
+  if (letter === all[0] || letter === all.at(-1)) return "Window";
+  const isBesideAisle = COLUMNS.some(
+    (block) => letter === block[0] || letter === block.at(-1),
+  );
+  return isBesideAisle ? "Aisle" : "Middle";
 }
 
 function buildRows(from: number, to: number, sold: SoldSeats): SeatRow[] {
@@ -61,12 +72,7 @@ function buildRows(from: number, to: number, sold: SoldSeats): SeatRow[] {
         letters.map((letter) => ({
           id: `${number}${letter}`,
           kind: kindOfRow(number),
-          position:
-            letter === "A" || letter === "H"
-              ? "Window"
-              : letter === "B" || letter === "G"
-                ? "Middle"
-                : "Aisle",
+          position: positionOf(letter),
           available: !sold[number]?.includes(letter),
         })),
       ),

@@ -5,6 +5,12 @@ import type { CabinItem, Seat, SeatBooking } from "../types";
 import { CabinStrip, DividerStrip, FacilityStrip, WingMarkers } from "./cabin";
 import { SeatButton } from "./seat-button";
 
+const ROOMY =
+  "[--aisle:24px] [--seat-gap:3px] [--seat:34px] sm:[--aisle:48px] sm:[--seat-gap:4px] sm:[--seat:40px]";
+/** Fits up to ten seats across. */
+const COMPACT =
+  "[--aisle:20px] [--seat-gap:3px] [--seat:28px] sm:[--aisle:36px] sm:[--seat-gap:4px] sm:[--seat:37px]";
+
 interface SeatMapProps {
   booking: SeatBooking;
   state: SeatState;
@@ -15,6 +21,7 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
   const [hoveredSeat, setHoveredSeat] = useState<string | null>(null);
   const flight = booking.flights[state.flightIndex];
   const blockSizes = flight.columns.map((letters) => letters.length);
+  const seatSizes = flight.columns.flat().length > 8 ? COMPACT : ROOMY;
   const seated = state.seats[state.flightIndex];
   const passenger = booking.passengers[state.passengerIndex];
 
@@ -73,7 +80,7 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
   return (
     <section
       aria-label={`Seat map, ${routeName(flight)}`}
-      className="flex w-full max-w-[585px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-[60px] pb-[52px] [--aisle:24px] [--seat-gap:3px] [--seat:34px] sm:rounded-t-[200px] sm:[--aisle:48px] sm:[--seat-gap:4px] sm:[--seat:40px]"
+      className={`flex w-full max-w-[585px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-[60px] pb-[52px] sm:rounded-t-[200px] ${seatSizes}`}
     >
       <div
         role="group"

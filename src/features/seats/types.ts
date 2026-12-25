@@ -44,7 +44,7 @@ export interface Flight {
   fromCode: string;
   to: string;
   toCode: string;
-  /** Seat letters in each block, for example ABC, DE, FGH. */
+  /** Seat letters in each block, for example ABC, DEFG, HJK. */
   columns: string[][];
   /** Everything in the cabin, front to back. */
   cabin: CabinItem[];
