@@ -1,8 +1,9 @@
-import { formatNaira, groupSummary } from "../format";
+import { groupSummary } from "@/features/travellers/format";
+import { formatNaira } from "@/lib/format-naira";
 import { countSeated, totalFee } from "../rules";
 import { isEveryFlightComplete, type SeatState } from "../seat-reducer";
 import type { SeatBooking } from "../types";
-import { Panel } from "./panel";
+import { Panel } from "@/components/panel";
 
 interface SeatsSummaryProps {
   booking: SeatBooking;

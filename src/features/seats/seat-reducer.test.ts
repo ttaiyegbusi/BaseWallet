@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sampleBooking } from "./data/sample-booking";
+import { sampleDateOffers } from "@/features/flights/data/sample-offers";
+import { buildSampleBooking } from "./data/sample-booking";
 import { findSeat, totalFee } from "./rules";
 import {
   canUseSameSeats,
@@ -12,6 +13,7 @@ import {
 } from "./seat-reducer";
 import type { SeatBooking } from "./types";
 
+const sampleBooking = buildSampleBooking(sampleDateOffers[2].offers[0]);
 const GROUP = ["4C", "4D", "5A", "5B", "12A", "12B"];
 const next: SeatAction = { type: "next" };
 const back: SeatAction = { type: "back" };
@@ -83,6 +85,10 @@ describe("exit rows", () => {
     expect(run([goTo(4), tap("11C"), next])).toEqual(blocked);
   });
 
+  it("stops an infant too", () => {
+    expect(run([goTo(5), tap("11C")]).blockedSeat).toBe("11C");
+  });
+
   it("clears the message on another seat or passenger", () => {
     expect(run([goTo(4), tap("11C"), tap("12A")]).blockedSeat).toBeNull();
     expect(run([goTo(4), tap("11C"), goTo(0)]).blockedSeat).toBeNull();
@@ -122,6 +128,23 @@ describe("moving between flights", () => {
     expect(isEveryFlightComplete(state)).toBe(true);
     expect(state.flightIndex).toBe(1);
     expect(totalFee(sampleBooking, state.seats)).toBe(120_000);
+  });
+});
+
+describe("coming back to the page", () => {
+  it("carries on with the first passenger who has no seat", () => {
+    const { seats } = run([...pickAll, tap("4C")]);
+    expect(createInitialState(sampleBooking, seats)).toMatchObject({
+      flightIndex: 1,
+      passengerIndex: 1,
+      seats,
+    });
+  });
+
+  it("can clear every seat", () => {
+    expect(run([...pickAll, { type: "clear" }])).toEqual(
+      createInitialState(sampleBooking),
+    );
   });
 });
 

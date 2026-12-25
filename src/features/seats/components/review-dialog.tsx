@@ -1,6 +1,6 @@
-import { useState } from "react";
+import Link from "next/link";
 import { Modal } from "@/components/modal";
-import { formatNaira } from "../format";
+import { formatNaira } from "@/lib/format-naira";
 import { totalFee, type FlightSeats } from "../rules";
 import type { SeatBooking } from "../types";
 import { FlightSeatList } from "./flight-seat-list";
@@ -12,7 +12,6 @@ interface ReviewDialogProps {
 }
 
 export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
-  const [showPaymentNote, setShowPaymentNote] = useState(false);
   const total = totalFee(booking, seats);
 
   return (
@@ -33,17 +32,9 @@ export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
       </div>
       {total > 0 && (
         <p className="px-6 pb-1.5 text-[13px] text-body">
-          You&apos;ll pay securely with Paystack. Card, bank transfer and USSD
-          accepted.
+          You&apos;ll pay for your seats together with your flights.
         </p>
       )}
-      <p
-        role="status"
-        className="px-6 text-[13px] font-medium text-danger-text"
-      >
-        {showPaymentNote &&
-          "Checkout isn't connected yet. Your seats haven't been booked or charged."}
-      </p>
       <div className="mt-2.5 flex gap-2.5 border-t border-line px-6 pt-3.5 pb-5.5">
         <button
           type="button"
@@ -52,14 +43,13 @@ export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
         >
           Back
         </button>
-        {/* Placeholder: start the Paystack checkout from a server route here. */}
-        <button
-          type="button"
-          onClick={() => setShowPaymentNote(true)}
-          className="min-h-12.5 flex-1 rounded-full bg-brand font-medium text-white"
+        <Link
+          href={`/booking/${booking.reference}/review`}
+          onClick={onClose}
+          className="flex min-h-12.5 flex-1 items-center justify-center rounded-full bg-brand font-medium text-white"
         >
-          {total > 0 ? `Pay ${formatNaira(total)}` : "Confirm seats"}
-        </button>
+          Continue to Review and Pay
+        </Link>
       </div>
     </Modal>
   );

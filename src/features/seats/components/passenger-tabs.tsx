@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
-import { formatNaira } from "../format";
+import { formatNaira } from "@/lib/format-naira";
 import { findSeat } from "../rules";
 import type { SeatState } from "../seat-reducer";
 import type { SeatBooking } from "../types";

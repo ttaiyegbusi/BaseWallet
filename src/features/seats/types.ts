@@ -1,3 +1,5 @@
+import type { TravellerType } from "@/features/travellers/types";
+
 export type SeatKind = "standard" | "comfort" | "exit";
 export type SeatPosition = "Window" | "Middle" | "Aisle";
 
@@ -57,7 +59,7 @@ export interface Passenger {
   firstName: string;
   fullName: string;
   initials: string;
-  type: "adult" | "child";
+  type: TravellerType;
   /** Known for children only. */
   age?: number;
 }

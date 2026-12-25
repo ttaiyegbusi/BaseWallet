@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
-import { formatNaira, formatSeatFee, kindDescription } from "../format";
+import { formatNaira } from "@/lib/format-naira";
+import { formatSeatFee, kindDescription } from "../format";
 import { canSitIn } from "../rules";
 import type { Passenger, Seat, SeatKind } from "../types";
 

@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { Panel } from "@/components/panel";
+import { firstLeg } from "@/features/flights/journey";
+import type { Offer } from "@/features/flights/types";
+import { FlightSeatList } from "@/features/seats/components/flight-seat-list";
+import { countSeated, totalFee } from "@/features/seats/rules";
+import type { SeatBooking } from "@/features/seats/types";
+import { groupSummary, toPassenger } from "@/features/travellers/format";
+import { useBookingDraft } from "../draft-provider";
+import { tripTotal } from "../price";
+import { BookingColumns } from "./booking-columns";
+import { FareInfo } from "./fare-info";
+import { JourneysCard } from "./journeys-card";
+import { PaymentMethod } from "./payment-method";
+import { PriceOverview } from "./price-overview";
+
+interface ReviewBookingProps {
+  offer: Offer;
+  seatBooking: SeatBooking;
+}
+
+/** Everything chosen so far, with one payment for flights and seats. */
+export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
+  const { travellers, seats: savedSeats } = useBookingDraft().draft;
+  const departDate = firstLeg(offer.outbound).departs.slice(0, 10);
+  const booking: SeatBooking = {
+    ...seatBooking,
+    passengers: travellers.map((traveller, index) =>
+      toPassenger(traveller, index, departDate),
+    ),
+  };
+  const seats =
+    savedSeats[offer.reference] ??
+    booking.flights.map(() => travellers.map(() => null));
+  const seatFee = totalFee(booking, seats);
+  const missing =
+    travellers.length * booking.flights.length - countSeated(seats.flat());
+
+  return (
+    <BookingColumns
+      offer={offer}
+      aside={
+        <>
+          <PriceOverview offer={offer} seatFee={seatFee} />
+          <PaymentMethod total={tripTotal(offer, travellers.length, seatFee)} />
+          <FareInfo offer={offer} />
+        </>
+      }
+    >
+      <JourneysCard title="Flight" offer={offer} />
+      <Panel title="Passengers and seats" note={groupSummary(travellers)}>
+        <div className="flex flex-col gap-[3px]">
+          {booking.flights.map((flight, index) => (
+            <FlightSeatList
+              key={flight.id}
+              booking={booking}
+              flightIndex={index}
+              seats={seats[index]}
+            />
+          ))}
+          {missing > 0 && (
+            <p className="px-3 py-2 text-[13px] text-body">
+              {missing === 1 ? "1 seat isn't" : `${missing} seats aren't`}{" "}
+              chosen yet.{" "}
+              <Link
+                href={`/booking/${offer.reference}/seats`}
+                className="font-medium text-brand-text"
+              >
+                Choose seats
+              </Link>
+            </p>
+          )}
+        </div>
+      </Panel>
+    </BookingColumns>
+  );
+}

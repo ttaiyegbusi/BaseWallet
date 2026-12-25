@@ -23,14 +23,25 @@ export type SeatAction =
   | { type: "goToFlight"; flightIndex: number }
   | { type: "useSameSeats" }
   | { type: "next" }
-  | { type: "back" };
+  | { type: "back" }
+  | { type: "clear" };
 
-export function createInitialState(booking: SeatBooking): SeatState {
+/** Pass the seats chosen earlier to carry on where the user left off. */
+export function createInitialState(
+  booking: SeatBooking,
+  savedSeats?: FlightSeats[],
+): SeatState {
+  const seats =
+    savedSeats ?? booking.flights.map(() => booking.passengers.map(() => null));
+  const flightIndex = Math.max(
+    0,
+    seats.findIndex((flightSeats) => !isComplete(flightSeats)),
+  );
   return {
-    flightIndex: 0,
-    passengerIndex: 0,
+    flightIndex,
+    passengerIndex: Math.max(0, firstWithoutSeat(seats[flightIndex])),
     blockedSeat: null,
-    seats: booking.flights.map(() => booking.passengers.map(() => null)),
+    seats,
   };
 }
 
@@ -145,6 +156,8 @@ export function createSeatReducer(booking: SeatBooking) {
         return goNext(state);
       case "back":
         return goBack(booking, state);
+      case "clear":
+        return createInitialState(booking);
     }
   };
 }
