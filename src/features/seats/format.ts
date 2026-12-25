@@ -11,7 +11,7 @@ export const kindName: Record<SeatKind, string> = {
 export const kindDescription: Record<SeatKind, string> = {
   standard: "Standard",
   comfort: "Comfort, more leg room",
-  exit: "Exit row, adults only",
+  exit: "Exit row",
 };
 
 export function formatNaira(amount: number): string {
@@ -30,6 +30,10 @@ export function routeArrow(flight: Flight): string {
   return `${flight.from} → ${flight.to}`;
 }
 
+export function routeCodes(flight: Flight): string {
+  return `${flight.fromCode} - ${flight.toCode}`;
+}
+
 export function passengerType(passenger: Passenger): string {
   if (passenger.type === "adult") return "Adult";
   return passenger.age === undefined ? "Child" : `Child, ${passenger.age}`;
@@ -43,8 +47,8 @@ export function groupSummary(passengers: Passenger[]): string {
   const adults = passengers.filter((p) => p.type === "adult").length;
   const children = passengers.length - adults;
   return [
-    adults > 0 && plural(adults, "adult", "adults"),
-    children > 0 && plural(children, "child", "children"),
+    adults > 0 && plural(adults, "Adult", "Adults"),
+    children > 0 && plural(children, "Child", "Children"),
   ]
     .filter(Boolean)
     .join(", ");

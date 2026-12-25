@@ -10,6 +10,7 @@ import type { SeatBooking } from "../types";
 import { CurrentChip } from "./current-chip";
 import { FlightProgress } from "./flight-progress";
 import { FlightSeatList } from "./flight-seat-list";
+import { PersonIcon } from "./person-icon";
 import { SameSeatsOffer } from "./same-seats-offer";
 
 interface SeatPillProps {
@@ -35,19 +36,6 @@ function nextButtonLabel(booking: SeatBooking, state: SeatState): string {
     (flight, index) => index === flightIndex || isComplete(flight),
   );
   return othersComplete ? "Done" : `Finish flight ${flightIndex + 1}`;
-}
-
-function PersonIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-[18px] fill-[#5b6b80]"
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" />
-    </svg>
-  );
 }
 
 export function SeatPill({
@@ -144,11 +132,13 @@ export function SeatPill({
                     onClick={() =>
                       dispatch({ type: "goToPassenger", passengerIndex: index })
                     }
-                    className={`flex size-11 items-center justify-center rounded-full border-2 text-[11px] font-bold text-white transition-colors ${
-                      seatId ? "border-accent bg-accent" : "border-line bg-well"
+                    className={`flex size-11 items-center justify-center rounded-full border-2 text-[11px] font-semibold text-white transition-colors ${
+                      seatId
+                        ? "border-accent bg-accent"
+                        : "border-panel bg-canvas"
                     }`}
                   >
-                    {seatId ?? <PersonIcon />}
+                    {seatId ?? <PersonIcon className="h-4" />}
                   </button>
                 </li>
               );
@@ -159,7 +149,7 @@ export function SeatPill({
               type="button"
               disabled={!canGoBack}
               onClick={() => dispatch({ type: "back" })}
-              className="min-h-12 rounded-full border-[1.5px] border-accent bg-white px-5.5 text-[15px] font-semibold text-accent-text disabled:border-line disabled:text-faint"
+              className="min-h-12 rounded-full border-[1.5px] border-accent bg-white px-5.5 text-sm font-medium text-accent-text disabled:border-line disabled:text-muted"
             >
               Back
             </button>
@@ -169,7 +159,7 @@ export function SeatPill({
               onClick={() =>
                 phase === "finished" ? onReview() : dispatch({ type: "next" })
               }
-              className="min-h-12 min-w-[150px] flex-1 rounded-full bg-accent px-5.5 text-[15px] font-bold whitespace-nowrap text-white disabled:bg-line disabled:text-faint"
+              className="min-h-12 min-w-[150px] flex-1 rounded-full bg-accent px-5.5 text-sm font-medium whitespace-nowrap text-white disabled:bg-line disabled:text-muted"
             >
               {nextButtonLabel(booking, state)}
             </button>

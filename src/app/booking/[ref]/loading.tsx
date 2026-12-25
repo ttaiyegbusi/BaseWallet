@@ -5,7 +5,7 @@ export default function Loading() {
     <>
       <SiteHeader />
       <p role="status" className="py-24 text-center text-body">
-        Loading seats…
+        Loading your booking…
       </p>
     </>
   );

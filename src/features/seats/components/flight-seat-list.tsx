@@ -22,7 +22,7 @@ export function FlightSeatList({
       className="overflow-hidden rounded-[14px] border border-line"
     >
       <div className="flex justify-between bg-accent-soft px-3.5 py-2 text-[13px]">
-        <h3 className="font-bold text-accent-text">{routeName(flight)}</h3>
+        <h3 className="font-semibold text-accent-text">{routeName(flight)}</h3>
         <span className="text-muted">
           {flight.number} · {flight.date}
         </span>
@@ -36,7 +36,7 @@ export function FlightSeatList({
               className="flex items-center gap-2.5 border-t border-line px-3.5 py-1.5 text-sm"
             >
               <span
-                className={`w-13 font-bold ${seatId ? "text-accent-text" : "text-danger-text"}`}
+                className={`w-13 font-semibold ${seatId ? "text-accent-text" : "text-danger-text"}`}
               >
                 {seatId ?? "No seat"}
               </span>

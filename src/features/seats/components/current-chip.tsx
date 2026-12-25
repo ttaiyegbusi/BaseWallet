@@ -70,7 +70,7 @@ const LOOKS = {
     box: "border-accent-line bg-accent-soft",
     badge: "bg-accent",
     kicker: "text-accent-text",
-    detail: "text-muted",
+    detail: "text-body",
   },
   blocked: {
     box: "border-danger-line bg-danger-soft",
@@ -98,17 +98,17 @@ export function CurrentChip(props: CurrentChipProps) {
     >
       <span
         aria-hidden="true"
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${look.badge}`}
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${look.badge}`}
       >
         {content.badge}
       </span>
       <span className="min-w-0 whitespace-nowrap">
         <span
-          className={`block text-[10px] font-extrabold tracking-[0.4px] uppercase ${look.kicker}`}
+          className={`block text-[10px] font-semibold tracking-[0.4px] uppercase ${look.kicker}`}
         >
           {content.kicker}
         </span>
-        <span className="block truncate text-sm font-bold">
+        <span className="block truncate text-sm font-semibold">
           {content.title}
         </span>
         <span className={`block text-xs ${look.detail}`}>{content.detail}</span>

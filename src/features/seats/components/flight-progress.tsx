@@ -27,7 +27,7 @@ export function FlightProgress({ booking, state }: FlightProgressProps) {
         const isDone = count === groupSize && !isCurrent;
         const isLit = isCurrent || isUpNext;
 
-        let textColor = "text-faint";
+        let textColor = "text-muted";
         if (isLit) textColor = "text-accent-text";
         else if (isDone) textColor = "text-done-text";
 
@@ -39,7 +39,7 @@ export function FlightProgress({ booking, state }: FlightProgressProps) {
             className="min-w-0 flex-1"
           >
             <div
-              className={`mb-1 flex items-center justify-between gap-2 text-[11px] font-bold tracking-[0.3px] whitespace-nowrap uppercase ${textColor}`}
+              className={`mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold tracking-[0.3px] whitespace-nowrap uppercase ${textColor}`}
             >
               <span className="truncate">
                 {isDone && "✓ "}
@@ -54,7 +54,7 @@ export function FlightProgress({ booking, state }: FlightProgressProps) {
               </span>
             </div>
             <div
-              className={`h-1.5 overflow-hidden rounded-full ${isLit ? "bg-accent-line" : "bg-well"} ${isUpNext ? "ring-2 ring-accent-line" : ""}`}
+              className={`h-1.5 overflow-hidden rounded-full ${isLit ? "bg-accent-line" : "bg-panel"} ${isUpNext ? "ring-2 ring-accent-line" : ""}`}
             >
               <div
                 className={`h-full rounded-full transition-[width] duration-300 ${isDone ? "bg-done" : "bg-accent"}`}

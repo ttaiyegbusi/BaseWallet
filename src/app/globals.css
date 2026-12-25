@@ -1,34 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #14273f;
-  --color-body: #42566f;
-  --color-muted: #52657c;
-  --color-faint: #6b7b8f;
-  --color-line: #e3e9f0;
-  --color-line-strong: #c9d3df;
-  --color-canvas: #f6f8fb;
-  --color-well: #f1f4f8;
-  --color-brand: #1b66e0;
-  --color-brand-text: #1459c7;
-  --color-brand-soft: #eaf3ff;
+  --color-ink: #0f131f;
+  --color-title: #1c3655;
+  --color-body: #4e5464;
+  --color-muted: #878ea0;
+  --color-line: #ececef;
+  --color-line-strong: #d5d8df;
+  --color-canvas: #f9f9f9;
+  --color-panel: #f5f5f5;
+  --color-panel-line: #f0f0f1;
+  --color-brand: #3d88f6;
+  --color-brand-soft: #e8f3fd;
   --color-done: #12804a;
   --color-done-text: #0e5f33;
   --color-done-soft: #e9f7ef;
   --color-done-line: #b5e2c6;
-  --color-danger: #c62828;
-  --color-danger-text: #b42318;
+  --color-danger: #e5615b;
+  --color-danger-text: #c2403a;
   --color-danger-soft: #fef3f2;
-  --color-danger-line: #f5c2c2;
-  --color-seat-standard: #eef0f3;
-  --color-seat-standard-line: #dde1e7;
-  --color-seat-comfort: #d5f0dd;
-  --color-seat-comfort-line: #b4e0c1;
-  --color-seat-exit: #fbe1e1;
-  --color-seat-exit-line: #f1bdbd;
-  --color-seat-taken: #d3d7de;
+  --color-danger-line: #f6c9c7;
+  --color-seat-standard: #f5f5f5;
+  --color-seat-comfort: #d2f0da;
+  --color-seat-exit: #fae5e4;
+  --color-seat-line: #e8ebef;
+  --color-seat-taken: #cbced7;
   --shadow-pill:
-    0 16px 44px rgb(20 39 63 / 0.18), 0 0 0 1px rgb(20 39 63 / 0.06);
+    0 16px 44px rgb(15 19 31 / 0.16), 0 0 0 1px rgb(15 19 31 / 0.05);
 }
 
 /* Each flight has its own colour. Set data-tone on any wrapper to switch. */
@@ -37,21 +35,21 @@
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
-  --font-sans: var(--font-figtree);
+  --font-sans: var(--font-inter);
 }
 
 :root,
 [data-tone="blue"] {
-  --accent: #1b66e0;
-  --accent-text: #1459c7;
-  --accent-soft: #eaf3ff;
-  --accent-line: #b9d6fb;
+  --accent: #3d88f6;
+  --accent-text: #2670de;
+  --accent-soft: #f6faff;
+  --accent-line: #c3dcfc;
 }
 
 [data-tone="purple"] {
   --accent: #6b4fd8;
   --accent-text: #5a3dc4;
-  --accent-soft: #f2eeff;
+  --accent-soft: #f8f6ff;
   --accent-line: #d9cffb;
 }
 
@@ -59,6 +57,8 @@
   body {
     background: var(--color-canvas);
     color: var(--color-ink);
+    /* Inter's largest optical size is Inter Display. */
+    font-variation-settings: "opsz" 32;
   }
 
   button:not(:disabled) {

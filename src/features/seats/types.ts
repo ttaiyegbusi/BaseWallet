@@ -10,12 +10,30 @@ export interface Seat {
 }
 
 export interface SeatRow {
+  type: "row";
   number: number;
-  isExitRow: boolean;
-  /** Seats on each side of the aisle, left to right. */
-  left: Seat[];
-  right: Seat[];
+  /** One list per block of seats, left to right, with an aisle between each. */
+  blocks: Seat[][];
 }
+
+export type Facility = "toilet" | "galley";
+
+/** A strip across the cabin with no seats in it. */
+export interface FacilityRow {
+  type: "facilities";
+  id: string;
+  /** What fills each seat block, or null where it is empty. */
+  blocks: (Facility | null)[];
+  hasExitDoors: boolean;
+}
+
+/** A wall or curtain between two parts of the cabin. */
+export interface CabinDivider {
+  type: "divider";
+  id: string;
+}
+
+export type CabinItem = SeatRow | FacilityRow | CabinDivider;
 
 export interface Flight {
   id: string;
@@ -23,8 +41,15 @@ export interface Flight {
   /** Already formatted for display, for example "Mon 28 Dec". */
   date: string;
   from: string;
+  fromCode: string;
   to: string;
-  rows: SeatRow[];
+  toCode: string;
+  /** Seat letters in each block, for example ABC, DE, FGH. */
+  columns: string[][];
+  /** Everything in the cabin, front to back. */
+  cabin: CabinItem[];
+  /** First and last rows beside the wing. */
+  wingRows: [number, number];
 }
 
 export interface Passenger {

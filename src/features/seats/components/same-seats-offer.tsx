@@ -36,7 +36,7 @@ export function SameSeatsOffer({
       <button
         type="button"
         onClick={onAccept}
-        className="min-h-8.5 shrink-0 rounded-full bg-accent px-3.5 text-[13px] font-bold text-white"
+        className="min-h-8.5 shrink-0 rounded-full bg-accent px-3.5 text-[13px] font-medium text-white"
       >
         Use same seats
       </button>

@@ -4,8 +4,9 @@ import type { Flight, Passenger, Seat, SeatBooking } from "./types";
 export type FlightSeats = (string | null)[];
 
 export function findSeat(flight: Flight, seatId: string): Seat | undefined {
-  for (const row of flight.rows) {
-    const seat = [...row.left, ...row.right].find((s) => s.id === seatId);
+  for (const item of flight.cabin) {
+    if (item.type !== "row") continue;
+    const seat = item.blocks.flat().find((s) => s.id === seatId);
     if (seat) return seat;
   }
   return undefined;

@@ -1,13 +1,10 @@
 import { type Dispatch, useState } from "react";
 import { routeName } from "../format";
-import { countSeated } from "../rules";
 import { isFlightOpen, type SeatAction, type SeatState } from "../seat-reducer";
-import type { Seat, SeatBooking } from "../types";
+import type { CabinItem, Seat, SeatBooking } from "../types";
+import { CabinStrip, DividerStrip, FacilityStrip, WingMarkers } from "./cabin";
 import { SeatButton } from "./seat-button";
 import { toneOf } from "./tone";
-
-const GRID =
-  "grid grid-cols-[repeat(3,var(--seat))_var(--aisle)_repeat(3,var(--seat))] items-center gap-x-(--seat-gap)";
 
 interface SeatMapProps {
   booking: SeatBooking;
@@ -18,6 +15,7 @@ interface SeatMapProps {
 export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
   const [hoveredSeat, setHoveredSeat] = useState<string | null>(null);
   const flight = booking.flights[state.flightIndex];
+  const blockSizes = flight.columns.map((letters) => letters.length);
   const seated = state.seats[state.flightIndex];
   const passenger = booking.passengers[state.passengerIndex];
 
@@ -48,15 +46,47 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
     );
   }
 
+  function renderCabinItem(item: CabinItem) {
+    if (item.type === "divider") {
+      return <DividerStrip key={item.id} blockSizes={blockSizes} />;
+    }
+    if (item.type === "facilities") {
+      return (
+        <FacilityStrip
+          key={item.id}
+          facilities={item.blocks}
+          blockSizes={blockSizes}
+          hasExitDoors={item.hasExitDoors}
+        />
+      );
+    }
+    const [wingStart, wingEnd] = flight.wingRows;
+    return (
+      <div key={item.number} className="relative py-1">
+        {item.number >= wingStart && item.number <= wingEnd && (
+          <WingMarkers showLabel={item.number === wingStart + 1} />
+        )}
+        <CabinStrip
+          aisle={<span aria-hidden="true">{item.number}</span>}
+          blocks={item.blocks.map((seats) => (
+            <div key={seats[0].id} className="flex gap-(--seat-gap)">
+              {seats.map(renderSeat)}
+            </div>
+          ))}
+        />
+      </div>
+    );
+  }
+
   return (
     <section
       aria-label={`Seat map, ${routeName(flight)}`}
-      className="flex w-full max-w-[620px] flex-col items-center rounded-t-[140px] rounded-b-[28px] bg-white pt-16 pb-10 [--aisle:28px] [--seat-gap:6px] [--seat:40px] sm:rounded-t-[300px] sm:[--aisle:44px] sm:[--seat-gap:12px] sm:[--seat:46px]"
+      className="flex w-full max-w-[585px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-[60px] pb-[52px] [--aisle:24px] [--seat-gap:3px] [--seat:34px] sm:rounded-t-[200px] sm:[--aisle:48px] sm:[--seat-gap:4px] sm:[--seat:40px]"
     >
       <div
         role="group"
         aria-label="Flights"
-        className="flex w-[calc(100%-24px)] max-w-[480px] gap-1 rounded-[30px] bg-well p-1"
+        className="flex h-[60px] w-[calc(100%-48px)] max-w-[420px] gap-1 rounded-[30px] bg-canvas p-1"
       >
         {booking.flights.map((item, index) => {
           const isCurrent = index === state.flightIndex;
@@ -72,18 +102,14 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
               onClick={() =>
                 dispatch({ type: "goToFlight", flightIndex: index })
               }
-              className={`min-h-[58px] flex-1 rounded-[26px] transition-colors ${
-                isCurrent ? "bg-white shadow-[0_2px_8px_rgb(20_39_63/0.1)]" : ""
+              className={`flex-1 rounded-[26px] transition-colors ${
+                isCurrent ? "bg-white shadow-[0_3px_8px_rgb(15_19_31/0.1)]" : ""
               }`}
             >
-              <span
-                className={`block text-xs font-semibold ${isCurrent ? "text-accent-text" : "text-muted"}`}
-              >
-                Flight {index + 1} of {booking.flights.length} ·{" "}
-                {countSeated(state.seats[index])}/{booking.passengers.length}{" "}
-                seats
+              <span className="block text-xs text-body">
+                Flight {index + 1} of {booking.flights.length}
               </span>
-              <span className="block text-[15px] font-bold">
+              <span className="block text-sm font-medium">
                 {routeName(item)}
               </span>
             </button>
@@ -91,42 +117,24 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
         })}
       </div>
 
-      <div
-        aria-hidden="true"
-        className={`${GRID} mt-7.5 text-center text-sm font-semibold text-body`}
-      >
-        <span>A</span>
-        <span>B</span>
-        <span>C</span>
-        <span />
-        <span>D</span>
-        <span>E</span>
-        <span>F</span>
-      </div>
-      <div className="mt-2.5 flex flex-col gap-2.5">
-        {flight.rows.map((row) => (
-          <div key={row.number}>
-            {row.isExitRow && (
-              <div
-                aria-hidden="true"
-                className="mt-0.5 mb-1.5 flex justify-between text-[11px] font-bold text-[#b4483f] sm:-mx-[22px]"
-              >
-                <span>‹ EXIT</span>
-                <span>EXIT ›</span>
+      <div className="mt-6">
+        <div
+          aria-hidden="true"
+          className="mb-1 flex h-7 items-center text-sm font-medium"
+        >
+          <CabinStrip
+            blocks={flight.columns.map((letters) => (
+              <div key={letters[0]} className="flex gap-(--seat-gap)">
+                {letters.map((letter) => (
+                  <span key={letter} className="w-(--seat) text-center">
+                    {letter}
+                  </span>
+                ))}
               </div>
-            )}
-            <div className={GRID}>
-              {row.left.map(renderSeat)}
-              <span
-                aria-hidden="true"
-                className="text-center text-[15px] font-semibold text-body"
-              >
-                {row.number}
-              </span>
-              {row.right.map(renderSeat)}
-            </div>
-          </div>
-        ))}
+            ))}
+          />
+        </div>
+        {flight.cabin.map(renderCabinItem)}
       </div>
     </section>
   );

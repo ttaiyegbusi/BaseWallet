@@ -1,11 +1,12 @@
+import { X } from "lucide-react";
 import { formatNaira, formatSeatFee, kindDescription } from "../format";
 import { canSitIn } from "../rules";
 import type { Passenger, Seat, SeatKind } from "../types";
 
-export const seatColors: Record<SeatKind, string> = {
-  standard: "bg-seat-standard border-seat-standard-line",
-  comfort: "bg-seat-comfort border-seat-comfort-line",
-  exit: "bg-seat-exit border-seat-exit-line",
+const seatColors: Record<SeatKind, string> = {
+  standard: "bg-seat-standard",
+  comfort: "bg-seat-comfort",
+  exit: "bg-seat-exit",
 };
 
 interface SeatButtonProps {
@@ -32,7 +33,7 @@ export function SeatButton({
   onTap,
 }: SeatButtonProps) {
   const base =
-    "flex size-(--seat) items-center justify-center rounded-xl border-2 text-xs font-bold transition-colors";
+    "flex size-(--seat) items-center justify-center rounded-[10px] border text-xs font-semibold transition-colors";
 
   if (!owner && !seat.available) {
     return (
@@ -40,9 +41,9 @@ export function SeatButton({
         type="button"
         disabled
         aria-label={`Seat ${seat.id}, unavailable`}
-        className={`${base} border-seat-taken bg-seat-taken text-faint`}
+        className={`${base} border-seat-line bg-seat-taken text-muted`}
       >
-        ✕
+        <X aria-hidden="true" className="size-4" />
       </button>
     );
   }
@@ -63,11 +64,11 @@ export function SeatButton({
   }
 
   const isAllowed = canSitIn(passenger, seat);
-  let look = `${seatColors[seat.kind]} hover:border-ink`;
+  let look = `${seatColors[seat.kind]} border-seat-line hover:border-ink`;
   if (isPending) {
     look = isAllowed
-      ? "border-accent bg-white text-accent-text ring-4 ring-accent-line"
-      : "border-danger bg-danger-soft text-danger-text ring-4 ring-danger-line";
+      ? "border-accent bg-white text-accent-text ring-3 ring-accent-line"
+      : "border-danger bg-danger-soft text-danger-text ring-3 ring-danger-line";
   }
 
   return (
@@ -88,13 +89,13 @@ export function SeatButton({
       {showTooltip && !isPending && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute bottom-14 left-1/2 z-10 hidden w-[200px] -translate-x-1/2 rounded-xl bg-ink px-3 py-2.5 text-left text-[13px] leading-snug text-white sm:block"
+          className="pointer-events-none absolute bottom-12 left-1/2 z-10 hidden w-[200px] -translate-x-1/2 rounded-xl bg-ink px-3 py-2.5 text-left text-[13px] leading-snug text-white sm:block"
         >
-          <div className="font-bold">
+          <div className="font-semibold">
             {seat.id} · {seat.position}
           </div>
           <div className="text-[#c9d6e6]">{kindDescription[seat.kind]}</div>
-          <div className="mt-0.5 font-bold">
+          <div className="mt-0.5 font-semibold">
             {price === 0 ? "Included in your fare" : formatNaira(price)}
           </div>
           <div className="mt-1 text-xs text-[#9fc4f5]">

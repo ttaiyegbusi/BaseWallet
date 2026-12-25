@@ -31,6 +31,8 @@ Open http://localhost:3000. It takes you to the sample booking at
   Back do, and when each flight opens. `rules.ts` holds fees and who can sit
   where. Neither depends on React.
 - `src/features/seats/components` draws the screen from that state.
+- `src/components` holds what every booking page shares: header, sky, steps and
+  modal.
 - `src/features/seats/data/get-seat-booking.ts` is the only place that loads a
   booking. Change it to use real airline data.
 
@@ -39,7 +41,11 @@ Open http://localhost:3000. It takes you to the sample booking at
 - Bookings are sample data, and chosen seats are lost when the page reloads.
 - The Pay button does not take payment. It needs Paystack keys and a server
   route.
-- The other header items and "Back to passenger details" have no pages yet.
+- `/booking/[ref]/review` is a stand-in that "Skip" opens until that step is
+  designed.
+- The header items, "Back to search" and the other steps have no pages yet.
+- The logo, clouds and profile picture were redrawn or cropped from a
+  screenshot. Replace them with the original files.
 
 ## Deploy
 

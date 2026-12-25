@@ -1,53 +1,105 @@
-import type { Flight, Seat, SeatBooking, SeatKind, SeatRow } from "../types";
+import type {
+  CabinItem,
+  Flight,
+  SeatBooking,
+  SeatKind,
+  SeatRow,
+} from "../types";
 
-const ROW_COUNT = 20;
-const EXIT_ROW = 10;
-const LAST_COMFORT_ROW = 4;
-const COLUMNS = ["A", "B", "C", "D", "E", "F"] as const;
-const POSITIONS = [
-  "Window",
-  "Middle",
-  "Aisle",
-  "Aisle",
-  "Middle",
-  "Window",
-] as const;
+const COLUMNS = [
+  ["A", "B", "C"],
+  ["D", "E"],
+  ["F", "G", "H"],
+];
+const LAST_COMFORT_ROW = 7;
+/** The first row behind the middle doors. */
+const EXIT_ROW = 11;
 
-/** Kept free on both flights so the sample family can sit together. */
-const ALWAYS_FREE = new Set(["4C", "4D", "5A", "5B", "6A", "6B"]);
+/** Letters of the seats already sold, by row. */
+type SoldSeats = Record<number, string>;
+
+const soldOutbound: SoldSeats = {
+  1: "BCDEGH",
+  2: "ABCDEFGH",
+  3: "ACDEFGH",
+  7: "B",
+  8: "CDEFGH",
+  13: "AB",
+  14: "CDEFGH",
+  15: "AB",
+  16: "CDEFGH",
+};
+
+const soldReturn: SoldSeats = {
+  1: "ABCDEFG",
+  2: "BCDEFGH",
+  3: "DE",
+  5: "FGH",
+  7: "ABC",
+  8: "DE",
+  11: "GH",
+  12: "CDE",
+  13: "FGH",
+  15: "ABC",
+  17: "DE",
+  18: "FGH",
+  20: "AB",
+};
 
 function kindOfRow(row: number): SeatKind {
   if (row === EXIT_ROW) return "exit";
   return row <= LAST_COMFORT_ROW ? "comfort" : "standard";
 }
 
-/** A fixed pattern, so the same seats are taken on every load. */
-function isTaken(row: number, column: number, flightIndex: number): boolean {
-  if (row === EXIT_ROW || ALWAYS_FREE.has(`${row}${COLUMNS[column]}`)) {
-    return false;
-  }
-  const isWindow = column === 0 || column === COLUMNS.length - 1;
-  return (
-    (row * 7 + column * 5 + flightIndex * 3) % 9 < 3 || (row <= 2 && !isWindow)
-  );
-}
-
-function buildRows(flightIndex: number): SeatRow[] {
-  return Array.from({ length: ROW_COUNT }, (_, index) => {
-    const number = index + 1;
-    const seats: Seat[] = COLUMNS.map((letter, column) => ({
-      id: `${number}${letter}`,
-      kind: kindOfRow(number),
-      position: POSITIONS[column],
-      available: !isTaken(number, column, flightIndex),
-    }));
+function buildRows(from: number, to: number, sold: SoldSeats): SeatRow[] {
+  return Array.from({ length: to - from + 1 }, (_, index) => {
+    const number = from + index;
     return {
+      type: "row",
       number,
-      isExitRow: number === EXIT_ROW,
-      left: seats.slice(0, 3),
-      right: seats.slice(3),
+      blocks: COLUMNS.map((letters) =>
+        letters.map((letter) => ({
+          id: `${number}${letter}`,
+          kind: kindOfRow(number),
+          position:
+            letter === "A" || letter === "H"
+              ? "Window"
+              : letter === "B" || letter === "G"
+                ? "Middle"
+                : "Aisle",
+          available: !sold[number]?.includes(letter),
+        })),
+      ),
     };
   });
+}
+
+/** Three pairs of doors, with toilets and galleys beside them. */
+function buildCabin(sold: SoldSeats): CabinItem[] {
+  return [
+    {
+      type: "facilities",
+      id: "front",
+      blocks: ["toilet", "galley", "toilet"],
+      hasExitDoors: true,
+    },
+    ...buildRows(1, 3, sold),
+    { type: "divider", id: "front-divider" },
+    ...buildRows(4, 8, sold),
+    {
+      type: "facilities",
+      id: "middle",
+      blocks: ["toilet", "galley", "toilet"],
+      hasExitDoors: true,
+    },
+    ...buildRows(EXIT_ROW, 20, sold),
+    {
+      type: "facilities",
+      id: "rear",
+      blocks: ["galley", "toilet", "galley"],
+      hasExitDoors: true,
+    },
+  ];
 }
 
 const flights: Flight[] = [
@@ -56,16 +108,24 @@ const flights: Flight[] = [
     number: "AT554",
     date: "Mon 28 Dec",
     from: "Lagos",
+    fromCode: "LOS",
     to: "London",
-    rows: buildRows(0),
+    toCode: "LHR",
+    columns: COLUMNS,
+    cabin: buildCabin(soldOutbound),
+    wingRows: [6, 14],
   },
   {
     id: "return",
     number: "AT801",
     date: "Sun 10 Jan",
     from: "London",
+    fromCode: "LHR",
     to: "Lagos",
-    rows: buildRows(1),
+    toCode: "LOS",
+    columns: COLUMNS,
+    cabin: buildCabin(soldReturn),
+    wingRows: [6, 14],
   },
 ];
 
