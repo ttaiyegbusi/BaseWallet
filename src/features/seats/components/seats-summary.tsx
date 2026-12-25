@@ -1,6 +1,6 @@
 import { formatNaira, groupSummary } from "../format";
 import { countSeated, totalFee } from "../rules";
-import type { SeatState } from "../seat-reducer";
+import { isEveryFlightComplete, type SeatState } from "../seat-reducer";
 import type { SeatBooking } from "../types";
 import { Panel } from "./panel";
 
@@ -32,7 +32,7 @@ export function SeatsSummary({ booking, state, onReview }: SeatsSummaryProps) {
       <div className="mt-[3px] rounded-[14px] bg-white p-3">
         <button
           type="button"
-          disabled={state.phase !== "finished"}
+          disabled={!isEveryFlightComplete(state)}
           onClick={onReview}
           className="h-11 w-full rounded-full bg-brand font-medium text-white disabled:bg-line disabled:text-muted"
         >

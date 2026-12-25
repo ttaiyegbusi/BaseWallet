@@ -41,9 +41,7 @@ export function SeatPicker({ booking }: { booking: SeatBooking }) {
         after={
           <SkipSeats
             href={`/booking/${booking.reference}/review`}
-            chosenCount={
-              countSeated(state.seats.flat()) + (state.pendingSeat ? 1 : 0)
-            }
+            chosenCount={countSeated(state.seats.flat())}
           />
         }
       />

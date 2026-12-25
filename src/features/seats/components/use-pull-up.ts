@@ -5,7 +5,13 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { settle } from "./motion";
 
 /** How far ahead, in seconds, a flick is assumed to carry on. */
@@ -37,12 +43,15 @@ export function usePullUp() {
 
   const fullHeight = () => contentRef.current?.offsetHeight ?? 0;
 
-  function moveTo(open: boolean, velocity = 0) {
-    setIsOpen(open);
-    const target = open ? fullHeight() : 0;
-    if (shouldReduceMotion) pull.jump(target);
-    else animate(pull, target, { ...settle, velocity });
-  }
+  const moveTo = useCallback(
+    (open: boolean, { velocity = 0, delay = 0 } = {}) => {
+      setIsOpen(open);
+      const target = open ? (contentRef.current?.offsetHeight ?? 0) : 0;
+      if (shouldReduceMotion) pull.jump(target);
+      else animate(pull, target, { ...settle, velocity, delay });
+    },
+    [pull, shouldReduceMotion],
+  );
 
   // Keeps an open panel the right height when its content or the window changes.
   useEffect(() => {
@@ -63,7 +72,7 @@ export function usePullUp() {
     contentRef,
     height,
     y,
-    close: () => moveTo(false),
+    moveTo,
     handleProps: {
       onPointerDown: () => {
         wasDragged.current = false;
@@ -81,7 +90,7 @@ export function usePullUp() {
       onPanEnd: (_event: PointerEvent, info: PanInfo) => {
         const velocity = -info.velocity.y;
         const landing = pull.get() + velocity * FLICK_SECONDS;
-        moveTo(landing > fullHeight() / 2, velocity);
+        moveTo(landing > fullHeight() / 2, { velocity });
       },
       onClick: (event: MouseEvent) => {
         // The browser also sends a click at the end of a drag. Clicks from the

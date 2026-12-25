@@ -16,7 +16,8 @@ interface SeatButtonProps {
   passenger: Passenger;
   /** Whoever in the group already has this seat. */
   owner?: Passenger;
-  isPending: boolean;
+  /** Just tapped, but not allowed for this passenger. */
+  isBlocked: boolean;
   showTooltip: boolean;
   onHover: (seatId: string | null) => void;
   onTap: () => void;
@@ -27,7 +28,7 @@ export function SeatButton({
   price,
   passenger,
   owner,
-  isPending,
+  isBlocked,
   showTooltip,
   onHover,
   onTap,
@@ -64,18 +65,15 @@ export function SeatButton({
   }
 
   const isAllowed = canSitIn(passenger, seat);
-  let look = `${seatColors[seat.kind]} border-seat-line hover:border-ink`;
-  if (isPending) {
-    look = isAllowed
-      ? "border-brand bg-white text-brand-text ring-3 ring-brand-line"
-      : "border-danger bg-danger-soft text-danger-text ring-3 ring-danger-line";
-  }
+  const look = isBlocked
+    ? "border-danger bg-danger-soft text-danger-text ring-3 ring-danger-line"
+    : `${seatColors[seat.kind]} border-seat-line hover:border-ink`;
 
   return (
     <div className="relative">
       <button
         type="button"
-        aria-pressed={isPending}
+        aria-pressed="false"
         aria-label={`Seat ${seat.id}, ${seat.position}, ${kindDescription[seat.kind]}, ${formatSeatFee(price)}`}
         onClick={onTap}
         onMouseEnter={() => onHover(seat.id)}
@@ -84,9 +82,9 @@ export function SeatButton({
         onBlur={() => onHover(null)}
         className={`${base} ${look}`}
       >
-        {isPending && passenger.initials}
+        {isBlocked && passenger.initials}
       </button>
-      {showTooltip && !isPending && (
+      {showTooltip && !isBlocked && (
         <div
           role="tooltip"
           className="pointer-events-none absolute bottom-12 left-1/2 z-10 hidden w-[200px] -translate-x-1/2 rounded-xl bg-ink px-3 py-2.5 text-left text-[13px] leading-snug text-white sm:block"

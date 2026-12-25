@@ -1,6 +1,7 @@
-import { formatSeatFee, routeName } from "../format";
+import { formatSeatFee } from "../format";
 import { seatPrice, type FlightSeats } from "../rules";
 import type { SeatBooking } from "../types";
+import { PersonIcon } from "./person-icon";
 
 interface FlightSeatListProps {
   booking: SeatBooking;
@@ -8,7 +9,7 @@ interface FlightSeatListProps {
   seats: FlightSeats;
 }
 
-/** Every passenger's seat and fee on one flight. */
+/** A white card with every passenger's seat and price on one flight. */
 export function FlightSeatList({
   booking,
   flightIndex,
@@ -16,31 +17,37 @@ export function FlightSeatList({
 }: FlightSeatListProps) {
   const flight = booking.flights[flightIndex];
   return (
-    <section className="overflow-hidden rounded-[14px] border border-line">
-      <div className="flex justify-between bg-brand-faint px-3.5 py-2 text-[13px]">
-        <h3 className="font-semibold text-brand-text">{routeName(flight)}</h3>
-        <span className="text-muted">
-          {flight.number} · {flight.date}
-        </span>
+    <section className="rounded-xl bg-white px-3 pt-3 pb-2 text-sm">
+      <div className="flex items-center justify-between pb-1.5">
+        <h3 className="font-medium">
+          Flight {flightIndex + 1} of {booking.flights.length}
+        </h3>
+        <p className="flex items-center text-body">
+          {flight.number}
+          <span aria-hidden="true" className="mx-2.5 h-3 w-px bg-line-strong" />
+          {flight.date}
+        </p>
       </div>
       <ul>
         {booking.passengers.map((passenger, index) => {
           const seatId = seats[index];
           return (
-            <li
-              key={passenger.id}
-              className="flex items-center gap-2.5 border-t border-line px-3.5 py-1.5 text-sm"
-            >
-              <span
-                className={`w-13 font-semibold ${seatId ? "text-brand-text" : "text-danger-text"}`}
-              >
-                {seatId ?? "No seat"}
+            <li key={passenger.id} className="flex h-[37px] items-center gap-2">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-canvas">
+                <PersonIcon className="h-3" />
               </span>
-              <span className="flex-1">{passenger.fullName}</span>
-              <span className="text-muted">
-                {seatId &&
-                  formatSeatFee(seatPrice(booking, flightIndex, seatId))}
+              <span className="min-w-0 flex-1 truncate">
+                {passenger.fullName}
               </span>
+              {seatId ? (
+                <span className="text-body">
+                  <span className="font-medium text-ink">{seatId}</span>
+                  <span className="mx-1.5 text-muted">·</span>
+                  {formatSeatFee(seatPrice(booking, flightIndex, seatId))}
+                </span>
+              ) : (
+                <span className="font-medium text-danger">No Seat</span>
+              )}
             </li>
           );
         })}

@@ -1,6 +1,6 @@
 import { routeName } from "../format";
 import { copyableSeats, countSeated } from "../rules";
-import { sameSeatsTarget, type SeatState } from "../seat-reducer";
+import { canUseSameSeats, type SeatState } from "../seat-reducer";
 import type { SeatBooking } from "../types";
 
 interface SameSeatsOfferProps {
@@ -14,9 +14,9 @@ export function SameSeatsOffer({
   state,
   onAccept,
 }: SameSeatsOfferProps) {
-  const target = sameSeatsTarget(state);
-  if (target === -1) return null;
+  if (!canUseSameSeats(state)) return null;
 
+  const target = state.flightIndex;
   const free = countSeated(
     copyableSeats(booking, state.seats[target - 1], target),
   );

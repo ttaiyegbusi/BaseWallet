@@ -1,11 +1,7 @@
 import type { Dispatch } from "react";
 import { formatSeatFee, kindName, passengerType, routeCodes } from "../format";
 import { findSeat } from "../rules";
-import {
-  isPendingBlocked,
-  type SeatAction,
-  type SeatState,
-} from "../seat-reducer";
+import type { SeatAction, SeatState } from "../seat-reducer";
 import type { Passenger, SeatBooking, SeatKind } from "../types";
 import { Panel } from "./panel";
 import { PersonIcon } from "./person-icon";
@@ -31,9 +27,6 @@ export function PassengerList({
   dispatch,
 }: PassengerListProps) {
   const flight = booking.flights[state.flightIndex];
-  const allowedPending = isPendingBlocked(booking, state)
-    ? null
-    : state.pendingSeat;
 
   return (
     <Panel
@@ -42,11 +35,8 @@ export function PassengerList({
     >
       <ul className="flex flex-col gap-[3px]">
         {booking.passengers.map((passenger, index) => {
-          const isCurrent =
-            index === state.passengerIndex && state.phase === "choosing";
-          const seatId =
-            (isCurrent && allowedPending) ||
-            state.seats[state.flightIndex][index];
+          const isCurrent = index === state.passengerIndex;
+          const seatId = state.seats[state.flightIndex][index];
           const seat = seatId ? findSeat(flight, seatId) : undefined;
           // Everyone's fare includes a standard seat until they pick another.
           const kind = seat?.kind ?? "standard";

@@ -20,22 +20,15 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
 
   function renderSeat(seat: Seat) {
     const ownerIndex = seated.indexOf(seat.id);
-    const isCurrentOwner = ownerIndex === state.passengerIndex;
-    // While someone is changing seat, the one they had shows as free.
-    const isReleased = isCurrentOwner && state.pendingSeat !== null;
     return (
       <SeatButton
         key={seat.id}
         seat={seat}
         price={booking.prices[seat.kind]}
         passenger={passenger}
-        owner={
-          ownerIndex === -1 || isReleased
-            ? undefined
-            : booking.passengers[ownerIndex]
-        }
-        isPending={state.pendingSeat === seat.id}
-        showTooltip={hoveredSeat === seat.id && state.phase === "choosing"}
+        owner={ownerIndex === -1 ? undefined : booking.passengers[ownerIndex]}
+        isBlocked={state.blockedSeat === seat.id}
+        showTooltip={hoveredSeat === seat.id}
         onHover={setHoveredSeat}
         onTap={() => {
           setHoveredSeat(null);

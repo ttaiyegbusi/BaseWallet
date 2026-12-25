@@ -17,7 +17,7 @@ export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
 
   return (
     <Modal title="Review seats" onClose={onClose}>
-      <div className="flex flex-col gap-3 px-6 pt-2">
+      <div className="mx-6 mt-2 flex flex-col gap-1 rounded-2xl bg-panel p-1">
         {booking.flights.map((flight, index) => (
           <FlightSeatList
             key={flight.id}
