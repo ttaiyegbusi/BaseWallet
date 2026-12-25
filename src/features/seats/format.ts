@@ -14,6 +14,13 @@ export const kindDescription: Record<SeatKind, string> = {
   exit: "Exit row",
 };
 
+/** What a seat of this kind offers, for the card on the map. */
+export const kindFeatures: Record<SeatKind, string[]> = {
+  standard: ["Standard"],
+  comfort: ["Extra leg room"],
+  exit: ["Extra leg room", "Exit row"],
+};
+
 export function formatSeatFee(amount: number): string {
   return amount === 0 ? "Included" : formatNaira(amount);
 }
