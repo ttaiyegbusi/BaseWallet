@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #14273f;
+  --color-body: #42566f;
+  --color-muted: #52657c;
+  --color-faint: #6b7b8f;
+  --color-line: #e3e9f0;
+  --color-line-strong: #c9d3df;
+  --color-canvas: #f6f8fb;
+  --color-well: #f1f4f8;
+  --color-brand: #1b66e0;
+  --color-brand-text: #1459c7;
+  --color-brand-soft: #eaf3ff;
+  --color-done: #12804a;
+  --color-done-text: #0e5f33;
+  --color-done-soft: #e9f7ef;
+  --color-done-line: #b5e2c6;
+  --color-danger: #c62828;
+  --color-danger-text: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-danger-line: #f5c2c2;
+  --color-seat-standard: #eef0f3;
+  --color-seat-standard-line: #dde1e7;
+  --color-seat-comfort: #d5f0dd;
+  --color-seat-comfort-line: #b4e0c1;
+  --color-seat-exit: #fbe1e1;
+  --color-seat-exit-line: #f1bdbd;
+  --color-seat-taken: #d3d7de;
+  --shadow-pill:
+    0 16px 44px rgb(20 39 63 / 0.18), 0 0 0 1px rgb(20 39 63 / 0.06);
+}
+
+/* Each flight has its own colour. Set data-tone on any wrapper to switch. */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --font-sans: var(--font-figtree);
+}
+
+:root,
+[data-tone="blue"] {
+  --accent: #1b66e0;
+  --accent-text: #1459c7;
+  --accent-soft: #eaf3ff;
+  --accent-line: #b9d6fb;
+}
+
+[data-tone="purple"] {
+  --accent: #6b4fd8;
+  --accent-text: #5a3dc4;
+  --accent-soft: #f2eeff;
+  --accent-line: #d9cffb;
+}
+
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
