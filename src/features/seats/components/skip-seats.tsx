@@ -6,10 +6,12 @@ import { Modal } from "@/components/modal";
 interface SkipSeatsProps {
   href: string;
   chosenCount: number;
+  /** Lets go of the seats already chosen. */
+  onSkip: () => void;
 }
 
 /** Goes to Review and Pay without seats. Asks first if any would be lost. */
-export function SkipSeats({ href, chosenCount }: SkipSeatsProps) {
+export function SkipSeats({ href, chosenCount, onSkip }: SkipSeatsProps) {
   const [isAsking, setIsAsking] = useState(false);
 
   if (chosenCount === 0) {
@@ -46,6 +48,10 @@ export function SkipSeats({ href, chosenCount }: SkipSeatsProps) {
             </button>
             <Link
               href={href}
+              onClick={() => {
+                setIsAsking(false);
+                onSkip();
+              }}
               className="flex h-12 flex-1 items-center justify-center rounded-full border border-line-strong"
             >
               Skip seats

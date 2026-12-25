@@ -1,4 +1,4 @@
-import { type Dispatch, useState } from "react";
+import { type Dispatch, type RefObject, useCallback, useState } from "react";
 import { routeName } from "../format";
 import { isFlightOpen, type SeatAction, type SeatState } from "../seat-reducer";
 import type { CabinItem, Seat, SeatBooking } from "../types";
@@ -15,10 +15,13 @@ interface SeatMapProps {
   booking: SeatBooking;
   state: SeatState;
   dispatch: Dispatch<SeatAction>;
+  pillRef: RefObject<HTMLElement | null>;
 }
 
-export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
+export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
   const [hoveredSeat, setHoveredSeat] = useState<string | null>(null);
+  const [openSeat, setOpenSeat] = useState<string | null>(null);
+  const closeSeat = useCallback(() => setOpenSeat(null), []);
   const flight = booking.flights[state.flightIndex];
   const blockSizes = flight.columns.map((letters) => letters.length);
   const seatSizes = flight.columns.flat().length > 8 ? COMPACT : ROOMY;
@@ -34,12 +37,22 @@ export function SeatMap({ booking, state, dispatch }: SeatMapProps) {
         price={booking.prices[seat.kind]}
         passenger={passenger}
         owner={ownerIndex === -1 ? undefined : booking.passengers[ownerIndex]}
-        isBlocked={state.blockedSeat === seat.id}
-        showTooltip={hoveredSeat === seat.id}
+        isOpen={openSeat === seat.id}
+        showLabel={hoveredSeat === seat.id && openSeat === null}
+        pillRef={pillRef}
         onHover={setHoveredSeat}
-        onTap={() => {
+        onToggle={() => {
           setHoveredSeat(null);
-          dispatch({ type: "tapSeat", seatId: seat.id });
+          setOpenSeat(openSeat === seat.id ? null : seat.id);
+        }}
+        onClose={closeSeat}
+        onPick={() => {
+          closeSeat();
+          dispatch({ type: "pickSeat", seatId: seat.id });
+        }}
+        onRemove={() => {
+          closeSeat();
+          dispatch({ type: "removeSeat", seatId: seat.id });
         }}
       />
     );

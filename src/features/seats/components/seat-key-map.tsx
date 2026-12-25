@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { formatSeatFee, kindDescription } from "../format";
 import type { SeatBooking, SeatKind } from "../types";
-import { Panel } from "./panel";
+import { Panel } from "@/components/panel";
 
 const KINDS: { kind: SeatKind; color: string }[] = [
   { kind: "standard", color: "bg-seat-line" },

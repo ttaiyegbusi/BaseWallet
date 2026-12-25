@@ -4,7 +4,7 @@ import {
   MotionConfig,
   useTransform,
 } from "motion/react";
-import { type Dispatch, useEffect, useId, useRef } from "react";
+import { type Dispatch, type Ref, useEffect, useId, useRef } from "react";
 import { routeCodes } from "../format";
 import { firstWithoutSeat, isComplete } from "../rules";
 import {
@@ -22,6 +22,7 @@ import { usePullUp } from "./use-pull-up";
 const SEE_SEAT_SECONDS = 0.25;
 
 interface SeatPillProps {
+  ref: Ref<HTMLDivElement>;
   booking: SeatBooking;
   state: SeatState;
   dispatch: Dispatch<SeatAction>;
@@ -43,6 +44,7 @@ function nextButtonLabel(booking: SeatBooking, state: SeatState): string {
 }
 
 export function SeatPill({
+  ref,
   booking,
   state,
   dispatch,
@@ -52,7 +54,7 @@ export function SeatPill({
   const { isOpen, contentRef, height, y, moveTo, handleProps } = usePullUp();
   const detailsOpacity = useTransform(height, [0, 40, 180], [0, 0.2, 1]);
 
-  const { flightIndex, passengerIndex, blockedSeat, seats } = state;
+  const { flightIndex, passengerIndex, seats } = state;
   const flight = booking.flights[flightIndex];
   const groupSize = booking.passengers.length;
   const completeFlights = seats.filter(isComplete).length;
@@ -62,8 +64,7 @@ export function SeatPill({
     : `Picking for ${booking.passengers[passengerIndex].firstName}`;
 
   const canGoBack = isReviewing || flightIndex > 0 || passengerIndex > 0;
-  const canGoNext =
-    blockedSeat === null && seats[flightIndex][passengerIndex] !== null;
+  const canGoNext = seats[flightIndex][passengerIndex] !== null;
 
   // Opens for review when a flight's last seat is chosen, and closes when the
   // user moves to another flight.
@@ -91,7 +92,10 @@ export function SeatPill({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pointer-events-none fixed inset-x-2 bottom-3 z-20 flex flex-col items-center gap-2.5 *:pointer-events-auto md:bottom-[22px]">
+      <div
+        ref={ref}
+        className="pointer-events-none fixed inset-x-2 bottom-3 z-20 flex flex-col items-center gap-2.5 *:pointer-events-auto md:bottom-[22px]"
+      >
         <SameSeatsOffer
           booking={booking}
           state={state}
@@ -148,11 +152,6 @@ export function SeatPill({
                   {status}
                 </motion.span>
               </AnimatePresence>
-              {blockedSeat && (
-                <span className="sr-only">
-                  {blockedSeat} is for adults only. Pick another seat.
-                </span>
-              )}
             </p>
             <p className="pointer-events-none relative flex items-center text-body">
               <span className="max-sm:sr-only">{routeCodes(flight)}</span>

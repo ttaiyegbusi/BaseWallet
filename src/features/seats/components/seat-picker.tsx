@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useReducer, useState } from "react";
-import { ChevronLeft } from "lucide-react";
-import { BookingHeader, stepRowButton } from "@/components/booking-header";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { BackToSearch, BookingHeader } from "@/components/booking-header";
+import { useBookingDraft } from "@/features/booking/draft-provider";
+import { toPassenger } from "@/features/travellers/format";
 import { countSeated } from "../rules";
 import { createInitialState, createSeatReducer } from "../seat-reducer";
 import type { SeatBooking } from "../types";
@@ -14,9 +15,43 @@ import { SeatPill } from "./seat-pill";
 import { SkipSeats } from "./skip-seats";
 import { SeatsSummary } from "./seats-summary";
 
-export function SeatPicker({ booking }: { booking: SeatBooking }) {
+interface SeatPickerProps {
+  booking: SeatBooking;
+  /** Used to work out how old each child is. */
+  departDate: string;
+}
+
+export function SeatPicker({
+  booking: savedBooking,
+  departDate,
+}: SeatPickerProps) {
+  const { draft, updateDraft } = useBookingDraft();
+  const { travellers } = draft;
+  // Show the names typed on the passenger page.
+  const booking = useMemo(
+    () => ({
+      ...savedBooking,
+      passengers: travellers.map((traveller, index) =>
+        toPassenger(traveller, index, departDate),
+      ),
+    }),
+    [savedBooking, travellers, departDate],
+  );
+  const { reference } = booking;
   const reducer = useMemo(() => createSeatReducer(booking), [booking]);
-  const [state, dispatch] = useReducer(reducer, booking, createInitialState);
+  const [state, dispatch] = useReducer(reducer, booking, () =>
+    createInitialState(booking, draft.seats[reference]),
+  );
+  const { seats } = state;
+
+  // Keep the seats for the next step, and for coming back to this one.
+  useEffect(() => {
+    updateDraft((current) => ({
+      seats: { ...current.seats, [reference]: seats },
+    }));
+  }, [updateDraft, reference, seats]);
+
+  const pillRef = useRef<HTMLDivElement>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const openReview = () => setReviewOpen(true);
 
@@ -26,28 +61,24 @@ export function SeatPicker({ booking }: { booking: SeatBooking }) {
         title="Select seats"
         description="Pick a passenger, then tap a seat. Choose seats for each flight."
         currentStep="Select Seat"
-        before={
-          // Turn this into a link when the search page exists.
-          <button
-            type="button"
-            disabled
-            title="The search page isn't built yet"
-            className={stepRowButton}
-          >
-            <ChevronLeft aria-hidden="true" className="size-4" />
-            Back to search
-          </button>
-        }
+        bookingReference={reference}
+        before={<BackToSearch />}
         after={
           <SkipSeats
             href={`/booking/${booking.reference}/review`}
-            chosenCount={countSeated(state.seats.flat())}
+            chosenCount={countSeated(seats.flat())}
+            onSkip={() => dispatch({ type: "clear" })}
           />
         }
       />
 
       <main className="relative mx-auto mt-5 flex max-w-[985px] flex-col items-center gap-6 px-2 pb-64 lg:flex-row lg:items-start lg:justify-between lg:pb-40">
-        <SeatMap booking={booking} state={state} dispatch={dispatch} />
+        <SeatMap
+          booking={booking}
+          state={state}
+          dispatch={dispatch}
+          pillRef={pillRef}
+        />
         <aside className="flex w-full max-w-[585px] flex-col gap-2 lg:w-[359px]">
           <SeatKeyMap prices={booking.prices} />
           <PassengerList booking={booking} state={state} dispatch={dispatch} />
@@ -56,6 +87,7 @@ export function SeatPicker({ booking }: { booking: SeatBooking }) {
       </main>
 
       <SeatPill
+        ref={pillRef}
         booking={booking}
         state={state}
         dispatch={dispatch}

@@ -1,7 +1,7 @@
 # BaseWallet
 
 Flight booking for the web, built with Next.js (App Router), TypeScript and
-Tailwind CSS. The first screen is seat selection for a group on a return trip.
+Tailwind CSS. It takes a group from flight results to payment on a return trip.
 
 ## Run it
 
@@ -12,40 +12,60 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. It takes you to the sample booking at
-`/booking/K3RM9A/seats`.
+Open http://localhost:3000. It takes you to the flight results.
 
-| Command             | What it does              |
-| ------------------- | ------------------------- |
-| `npm test`          | Runs the seat logic tests |
-| `npm run typecheck` | Checks the types          |
-| `npm run lint`      | Runs ESLint               |
-| `npm run format`    | Formats the code          |
-| `npm run build`     | Builds for production     |
+## The booking flow
+
+| Step                  | Page                        |
+| --------------------- | --------------------------- |
+| Available flights     | `/flights`                  |
+| Flight details        | `/booking/[ref]/details`    |
+| Passenger information | `/booking/[ref]/passengers` |
+| Select Seat           | `/booking/[ref]/seats`      |
+| Review and Pay        | `/booking/[ref]/review`     |
+
+`[ref]` is the chosen flight, for example `air-france-2026-11-13`.
+
+| Command             | What it does          |
+| ------------------- | --------------------- |
+| `npm test`          | Runs the logic tests  |
+| `npm run typecheck` | Checks the types      |
+| `npm run lint`      | Runs ESLint           |
+| `npm run format`    | Formats the code      |
+| `npm run build`     | Builds for production |
 
 ## Where things are
 
-- `src/app/booking/[ref]/seats` is the seat page.
-- `src/app/api/bookings/[ref]/seats` returns the same booking as JSON.
-- `src/features/seats/seat-reducer.ts` decides whose turn it is, what Next and
-  Back do, and when each flight opens. `rules.ts` holds fees and who can sit
-  where. Neither depends on React.
-- `src/features/seats/components` draws the screen from that state.
-- `src/components` holds what every booking page shares: header, sky, steps and
-  modal.
-- `src/features/seats/data/get-seat-booking.ts` is the only place that loads a
-  booking. Change it to use real airline data.
+- `src/features/flights` has the flights, filters, sorting and the results page.
+  `filters.ts` decides what is shown. `smart-filters.ts` reads the sentence typed
+  into Smart Filters.
+- `src/features/travellers` has the passenger form and its checks.
+- `src/features/seats` has the seat map. `seat-reducer.ts` decides whose turn it
+  is, what Next and Back do, and when each flight opens. `rules.ts` holds fees
+  and who can sit where.
+- `src/features/booking` has what the steps share. `draft-provider.tsx` keeps the
+  user's choices while they move between steps, and `price.ts` adds up the trip.
+- `src/components` holds the header, sky, steps, panels and form controls.
+- `src/features/flights/data/get-offers.ts` and
+  `src/features/seats/data/get-seat-booking.ts` are the only places that load
+  data. Change them to use real airline data.
 
 ## Not connected yet
 
-- Bookings are sample data, and chosen seats are lost when the page reloads.
-- The Pay button does not take payment. It needs Paystack keys and a server
+- Flights and seat maps are sample data. Connecting trips have one seat map in
+  each direction, not one for each plane.
+- The six travellers start filled in from
+  `src/features/travellers/data/sample-travellers.ts`, so the flow is quick to
+  try. Empty those fields for real customers.
+- Everything chosen is lost when the page reloads.
+- The Pay button does not take payment. It needs a payment provider and a server
   route.
-- `/booking/[ref]/review` is a stand-in that "Skip" opens until that step is
+- Review and Pay is put together from the other pages' cards until it is
   designed.
-- The header items, "Back to search" and the other steps have no pages yet.
-- The logo, clouds and profile picture were redrawn or cropped from a
-  screenshot. Replace them with the original files.
+- "Back to search", "Edit Search", "Sign in" and the header items have no pages
+  yet.
+- The logo, clouds, profile picture and airline logos were redrawn or cropped
+  from screenshots. Replace them with the original files.
 
 ## Deploy
 

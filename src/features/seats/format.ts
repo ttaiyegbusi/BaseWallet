@@ -1,6 +1,6 @@
+import { formatNaira } from "@/lib/format-naira";
+import { typeName } from "@/features/travellers/format";
 import type { Flight, Passenger, SeatKind } from "./types";
-
-const nairaFormat = new Intl.NumberFormat("en-NG");
 
 export const kindName: Record<SeatKind, string> = {
   standard: "Standard",
@@ -14,9 +14,12 @@ export const kindDescription: Record<SeatKind, string> = {
   exit: "Exit row",
 };
 
-export function formatNaira(amount: number): string {
-  return `₦${nairaFormat.format(amount)}`;
-}
+/** What a seat of this kind offers, for the card on the map. */
+export const kindFeatures: Record<SeatKind, string[]> = {
+  standard: ["Standard"],
+  comfort: ["Extra leg room"],
+  exit: ["Extra leg room", "Exit row"],
+};
 
 export function formatSeatFee(amount: number): string {
   return amount === 0 ? "Included" : formatNaira(amount);
@@ -30,22 +33,6 @@ export function routeCodes(flight: Flight): string {
   return `${flight.fromCode} - ${flight.toCode}`;
 }
 
-export function passengerType(passenger: Passenger): string {
-  if (passenger.type === "adult") return "Adult";
-  return passenger.age === undefined ? "Child" : `Child, ${passenger.age}`;
-}
-
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-export function groupSummary(passengers: Passenger[]): string {
-  const adults = passengers.filter((p) => p.type === "adult").length;
-  const children = passengers.length - adults;
-  return [
-    adults > 0 && plural(adults, "Adult", "Adults"),
-    children > 0 && plural(children, "Child", "Children"),
-  ]
-    .filter(Boolean)
-    .join(", ");
+export function passengerType({ type, age }: Passenger): string {
+  return age === undefined ? typeName(type) : `${typeName(type)}, ${age}`;
 }

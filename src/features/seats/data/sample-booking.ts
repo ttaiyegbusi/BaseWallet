@@ -1,3 +1,9 @@
+import { firstLeg, lastLeg } from "@/features/flights/journey";
+import { AIRPORTS } from "@/features/flights/places";
+import { formatDate } from "@/features/flights/time";
+import type { Journey, Offer } from "@/features/flights/types";
+import { sampleTravellers } from "@/features/travellers/data/sample-travellers";
+import { toPassenger } from "@/features/travellers/format";
 import type {
   CabinItem,
   Flight,
@@ -108,81 +114,38 @@ function buildCabin(sold: SoldSeats): CabinItem[] {
   ];
 }
 
-const flights: Flight[] = [
-  {
-    id: "outbound",
-    number: "AT554",
-    date: "Mon 28 Dec",
-    from: "Lagos",
-    fromCode: "LOS",
-    to: "London",
-    toCode: "LHR",
+/** The flight number shown is the longest plane in that direction. */
+function buildFlight(id: string, journey: Journey, sold: SoldSeats): Flight {
+  const start = firstLeg(journey);
+  const end = lastLeg(journey);
+  const longest = journey.legs.reduce((a, b) =>
+    b.minutes > a.minutes ? b : a,
+  );
+  return {
+    id,
+    number: longest.flightNumber,
+    date: formatDate(start.departs),
+    from: AIRPORTS[start.from].city,
+    fromCode: start.from,
+    to: AIRPORTS[end.to].city,
+    toCode: end.to,
     columns: COLUMNS,
-    cabin: buildCabin(soldOutbound),
+    cabin: buildCabin(sold),
     wingRows: [6, 14],
-  },
-  {
-    id: "return",
-    number: "AT801",
-    date: "Sun 10 Jan",
-    from: "London",
-    fromCode: "LHR",
-    to: "Lagos",
-    toCode: "LOS",
-    columns: COLUMNS,
-    cabin: buildCabin(soldReturn),
-    wingRows: [6, 14],
-  },
-];
+  };
+}
 
-export const sampleBooking: SeatBooking = {
-  reference: "K3RM9A",
-  prices: { standard: 0, comfort: 15_000, exit: 25_000 },
-  flights,
-  passengers: [
-    {
-      id: "p1",
-      firstName: "Chinedu",
-      fullName: "Chinedu Holy Obi",
-      initials: "CH",
-      type: "adult",
-    },
-    {
-      id: "p2",
-      firstName: "Sarah",
-      fullName: "Sarah Holy Obi",
-      initials: "SH",
-      type: "adult",
-    },
-    {
-      id: "p3",
-      firstName: "John",
-      fullName: "John Holy Obi",
-      initials: "JH",
-      type: "adult",
-    },
-    {
-      id: "p4",
-      firstName: "Ada",
-      fullName: "Ada Holy Obi",
-      initials: "AH",
-      type: "adult",
-    },
-    {
-      id: "p5",
-      firstName: "Tobi",
-      fullName: "Tobi Holy Obi",
-      initials: "TH",
-      type: "child",
-      age: 9,
-    },
-    {
-      id: "p6",
-      firstName: "Zara",
-      fullName: "Zara Holy Obi",
-      initials: "ZH",
-      type: "child",
-      age: 6,
-    },
-  ],
-};
+export function buildSampleBooking(offer: Offer): SeatBooking {
+  const departDate = firstLeg(offer.outbound).departs.slice(0, 10);
+  return {
+    reference: offer.reference,
+    prices: { standard: 0, comfort: 15_000, exit: 25_000 },
+    flights: [
+      buildFlight("outbound", offer.outbound, soldOutbound),
+      buildFlight("return", offer.inbound, soldReturn),
+    ],
+    passengers: sampleTravellers.map((traveller, index) =>
+      toPassenger(traveller, index, departDate),
+    ),
+  };
+}

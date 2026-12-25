@@ -3,7 +3,7 @@ import { formatSeatFee, kindName, passengerType, routeCodes } from "../format";
 import { findSeat } from "../rules";
 import type { SeatAction, SeatState } from "../seat-reducer";
 import type { Passenger, SeatBooking, SeatKind } from "../types";
-import { Panel } from "./panel";
+import { Panel } from "@/components/panel";
 import { PersonIcon } from "./person-icon";
 
 interface PassengerListProps {
@@ -12,11 +12,11 @@ interface PassengerListProps {
   dispatch: Dispatch<SeatAction>;
 }
 
-/** Children show their age, since it decides where they can sit. */
+/** Shown for children and infants, since it decides where they can sit. */
 function describe(passenger: Passenger, kind: SeatKind, price: number): string {
   const fee = formatSeatFee(price);
   const seat = `${kindName[kind]}, ${price === 0 ? fee.toLowerCase() : fee}`;
-  return passenger.type === "child"
+  return passenger.type !== "adult"
     ? `${passengerType(passenger)} · ${seat}`
     : seat;
 }

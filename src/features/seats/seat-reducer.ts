@@ -11,26 +11,35 @@ import type { SeatBooking } from "./types";
 export interface SeatState {
   flightIndex: number;
   passengerIndex: number;
-  /** The seat just tapped, if the current passenger isn't allowed in it. */
-  blockedSeat: string | null;
   /** seats[flightIndex][passengerIndex] */
   seats: FlightSeats[];
 }
 
 export type SeatAction =
-  | { type: "tapSeat"; seatId: string }
+  | { type: "pickSeat"; seatId: string }
+  | { type: "removeSeat"; seatId: string }
   | { type: "goToPassenger"; passengerIndex: number }
   | { type: "goToFlight"; flightIndex: number }
   | { type: "useSameSeats" }
   | { type: "next" }
-  | { type: "back" };
+  | { type: "back" }
+  | { type: "clear" };
 
-export function createInitialState(booking: SeatBooking): SeatState {
+/** Pass the seats chosen earlier to carry on where the user left off. */
+export function createInitialState(
+  booking: SeatBooking,
+  savedSeats?: FlightSeats[],
+): SeatState {
+  const seats =
+    savedSeats ?? booking.flights.map(() => booking.passengers.map(() => null));
+  const flightIndex = Math.max(
+    0,
+    seats.findIndex((flightSeats) => !isComplete(flightSeats)),
+  );
   return {
-    flightIndex: 0,
-    passengerIndex: 0,
-    blockedSeat: null,
-    seats: booking.flights.map(() => booking.passengers.map(() => null)),
+    flightIndex,
+    passengerIndex: Math.max(0, firstWithoutSeat(seats[flightIndex])),
+    seats,
   };
 }
 
@@ -52,7 +61,7 @@ export function canUseSameSeats(state: SeatState): boolean {
 }
 
 function openPassenger(state: SeatState, passengerIndex: number): SeatState {
-  return { ...state, passengerIndex, blockedSeat: null };
+  return { ...state, passengerIndex };
 }
 
 function openFlight(state: SeatState, flightIndex: number): SeatState {
@@ -77,7 +86,7 @@ function withFlightSeats(
 
 function goNext(state: SeatState): SeatState {
   const current = state.seats[state.flightIndex];
-  if (state.blockedSeat || !current[state.passengerIndex]) return state;
+  if (!current[state.passengerIndex]) return state;
 
   const waiting = firstWithoutSeat(current, state.passengerIndex + 1);
   if (waiting !== -1) return openPassenger(state, waiting);
@@ -98,23 +107,35 @@ function goBack(booking: SeatBooking, state: SeatState): SeatState {
   return state;
 }
 
-function tapSeat(
+/** Gives the seat to the current passenger, then moves to whoever is waiting. */
+function pickSeat(
   booking: SeatBooking,
   state: SeatState,
   seatId: string,
 ): SeatState {
+  const { flightIndex, passengerIndex } = state;
+  const current = state.seats[flightIndex];
+  const seat = findSeat(booking.flights[flightIndex], seatId);
+  if (!seat?.available || current.includes(seatId)) return state;
+  if (!canSitIn(booking.passengers[passengerIndex], seat)) return state;
+
+  const updated = current.with(passengerIndex, seatId);
+  const waiting = firstWithoutSeat(updated, passengerIndex + 1);
+  return openPassenger(
+    withFlightSeats(state, updated),
+    // Stay here once everyone is seated, so the flight can be reviewed.
+    waiting === -1 ? passengerIndex : waiting,
+  );
+}
+
+/** Frees the seat, and goes to whoever had it so they can pick another. */
+function removeSeat(state: SeatState, seatId: string): SeatState {
   const current = state.seats[state.flightIndex];
   const owner = current.indexOf(seatId);
-  if (owner !== -1) return openPassenger(state, owner);
-
-  const seat = findSeat(booking.flights[state.flightIndex], seatId);
-  if (!seat?.available) return state;
-  if (!canSitIn(booking.passengers[state.passengerIndex], seat)) {
-    return { ...state, blockedSeat: seatId };
-  }
-  return withFlightSeats(
-    { ...state, blockedSeat: null },
-    current.map((id, index) => (index === state.passengerIndex ? seatId : id)),
+  if (owner === -1) return state;
+  return openPassenger(
+    withFlightSeats(state, current.with(owner, null)),
+    owner,
   );
 }
 
@@ -131,8 +152,10 @@ function copySeatsAcross(booking: SeatBooking, state: SeatState): SeatState {
 export function createSeatReducer(booking: SeatBooking) {
   return function seatReducer(state: SeatState, action: SeatAction): SeatState {
     switch (action.type) {
-      case "tapSeat":
-        return tapSeat(booking, state, action.seatId);
+      case "pickSeat":
+        return pickSeat(booking, state, action.seatId);
+      case "removeSeat":
+        return removeSeat(state, action.seatId);
       case "goToPassenger":
         return openPassenger(state, action.passengerIndex);
       case "goToFlight":
@@ -145,6 +168,8 @@ export function createSeatReducer(booking: SeatBooking) {
         return goNext(state);
       case "back":
         return goBack(booking, state);
+      case "clear":
+        return createInitialState(booking);
     }
   };
 }

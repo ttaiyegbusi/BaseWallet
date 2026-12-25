@@ -1,0 +1,85 @@
+/**
+ * Flight times are local wall-clock times such as "2026-11-13T23:00". They are
+ * read as if they were UTC, so the viewer's own time zone never changes them.
+ */
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+const MINUTE = 60_000;
+
+const read = (local: string) => new Date(`${local.slice(0, 16)}:00Z`);
+const write = (date: Date) => date.toISOString().slice(0, 16);
+
+export function addMinutes(local: string, minutes: number): string {
+  return write(new Date(read(local).getTime() + minutes * MINUTE));
+}
+
+export function minutesBetween(from: string, to: string): number {
+  return (read(to).getTime() - read(from).getTime()) / MINUTE;
+}
+
+/** Moves a date such as "2026-11-13" by whole days. */
+export function addDays(date: string, days: number): string {
+  return addMinutes(`${date}T00:00`, days * 24 * 60).slice(0, 10);
+}
+
+export function minuteOfDay(local: string): number {
+  const date = read(local);
+  return date.getUTCHours() * 60 + date.getUTCMinutes();
+}
+
+/** "11:00pm" */
+export function formatTime(local: string): string {
+  const [hours, minutes] = local.slice(11, 16).split(":").map(Number);
+  const suffix = hours < 12 ? "am" : "pm";
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")}${suffix}`;
+}
+
+/** "23:00" */
+export function formatMinuteOfDay(minute: number): string {
+  const hours = String(Math.floor(minute / 60)).padStart(2, "0");
+  return `${hours}:${String(minute % 60).padStart(2, "0")}`;
+}
+
+export function dateParts(local: string) {
+  const date = read(local.length === 10 ? `${local}T00:00` : local);
+  return {
+    weekday: DAYS[date.getUTCDay()],
+    day: date.getUTCDate(),
+    month: MONTHS[date.getUTCMonth()],
+    year: date.getUTCFullYear(),
+  };
+}
+
+/** "Fri 13 Nov" */
+export function formatDate(local: string): string {
+  const { weekday, day, month } = dateParts(local);
+  return `${weekday} ${day} ${month}`;
+}
+
+/** "13–15 Nov", or "30 Nov–2 Dec" across two months. */
+export function formatDateRange(from: string, to: string): string {
+  const start = dateParts(from);
+  const end = dateParts(to);
+  return start.month === end.month
+    ? `${start.day}–${end.day} ${end.month}`
+    : `${start.day} ${start.month}–${end.day} ${end.month}`;
+}
+
+/** "11h 20m" */
+export function formatDuration(minutes: number): string {
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+}

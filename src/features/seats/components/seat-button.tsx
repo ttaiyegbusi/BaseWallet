@@ -1,7 +1,9 @@
 import { X } from "lucide-react";
-import { formatNaira, formatSeatFee, kindDescription } from "../format";
-import { canSitIn } from "../rules";
+import { type RefObject, useRef } from "react";
+import { formatSeatFee, kindDescription } from "../format";
 import type { Passenger, Seat, SeatKind } from "../types";
+import { SeatCard } from "./seat-card";
+import { SeatLabel } from "./seat-label";
 
 const seatColors: Record<SeatKind, string> = {
   standard: "bg-seat-standard",
@@ -16,11 +18,15 @@ interface SeatButtonProps {
   passenger: Passenger;
   /** Whoever in the group already has this seat. */
   owner?: Passenger;
-  /** Just tapped, but not allowed for this passenger. */
-  isBlocked: boolean;
-  showTooltip: boolean;
+  isOpen: boolean;
+  showLabel: boolean;
+  /** The floating pill, which the card and label must stay clear of. */
+  pillRef: RefObject<HTMLElement | null>;
   onHover: (seatId: string | null) => void;
-  onTap: () => void;
+  onToggle: () => void;
+  onClose: () => void;
+  onPick: () => void;
+  onRemove: () => void;
 }
 
 export function SeatButton({
@@ -28,11 +34,16 @@ export function SeatButton({
   price,
   passenger,
   owner,
-  isBlocked,
-  showTooltip,
+  isOpen,
+  showLabel,
+  pillRef,
   onHover,
-  onTap,
+  onToggle,
+  onClose,
+  onPick,
+  onRemove,
 }: SeatButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const base =
     "flex size-(--seat) items-center justify-center rounded-[10px] border text-xs font-semibold transition-colors";
 
@@ -49,59 +60,70 @@ export function SeatButton({
     );
   }
 
-  if (owner) {
-    const isCurrent = owner.id === passenger.id;
-    return (
-      <button
-        type="button"
-        aria-pressed="true"
-        aria-label={`Seat ${seat.id}, ${owner.fullName}`}
-        onClick={onTap}
-        className={`${base} border-brand bg-brand text-white ${isCurrent ? "ring-3 ring-brand-line" : ""}`}
-      >
-        {owner.initials}
-      </button>
-    );
+  let look = `${seatColors[seat.kind]} border-seat-line hover:border-brand`;
+  if (owner || isOpen) look = "border-brand bg-brand text-white";
+  if (owner?.id === passenger.id) look += " ring-3 ring-brand-line";
+
+  /** The card is about to go, so the keyboard carries on from its seat. */
+  function focusSeat() {
+    buttonRef.current?.focus({ preventScroll: true });
   }
 
-  const isAllowed = canSitIn(passenger, seat);
-  const look = isBlocked
-    ? "border-danger bg-danger-soft text-danger-text ring-3 ring-danger-line"
-    : `${seatColors[seat.kind]} border-seat-line hover:border-ink`;
-
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen) return;
+        focusSeat();
+        onClose();
+      }}
+      onBlur={(event) => {
+        const goingTo = event.relatedTarget;
+        if (isOpen && goingTo && !event.currentTarget.contains(goingTo)) {
+          onClose();
+        }
+      }}
+    >
       <button
+        ref={buttonRef}
         type="button"
-        aria-pressed="false"
-        aria-label={`Seat ${seat.id}, ${seat.position}, ${kindDescription[seat.kind]}, ${formatSeatFee(price)}`}
-        onClick={onTap}
+        aria-pressed={owner !== undefined}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label={
+          owner
+            ? `Seat ${seat.id}, ${owner.fullName}`
+            : `Seat ${seat.id}, ${seat.position}, ${kindDescription[seat.kind]}, ${formatSeatFee(price)}`
+        }
+        onClick={onToggle}
         onMouseEnter={() => onHover(seat.id)}
         onMouseLeave={() => onHover(null)}
-        onFocus={() => onHover(seat.id)}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) onHover(seat.id);
+        }}
         onBlur={() => onHover(null)}
         className={`${base} ${look}`}
       >
-        {isBlocked && passenger.initials}
+        {owner?.initials}
       </button>
-      {showTooltip && !isBlocked && (
-        <div
-          role="tooltip"
-          className="pointer-events-none absolute bottom-12 left-1/2 z-10 hidden w-[200px] -translate-x-1/2 rounded-xl bg-ink px-3 py-2.5 text-left text-[13px] leading-snug text-white sm:block"
-        >
-          <div className="font-semibold">
-            {seat.id} · {seat.position}
-          </div>
-          <div className="text-[#c9d6e6]">{kindDescription[seat.kind]}</div>
-          <div className="mt-0.5 font-semibold">
-            {price === 0 ? "Included in your fare" : formatNaira(price)}
-          </div>
-          <div className="mt-1 text-xs text-[#9fc4f5]">
-            {isAllowed
-              ? `Click to choose for ${passenger.firstName}`
-              : `Not available for ${passenger.firstName}`}
-          </div>
-        </div>
+      {showLabel && !owner && <SeatLabel seat={seat} pillRef={pillRef} />}
+      {isOpen && (
+        <SeatCard
+          seat={seat}
+          price={price}
+          passenger={passenger}
+          owner={owner}
+          pillRef={pillRef}
+          onClose={onClose}
+          onPick={() => {
+            focusSeat();
+            onPick();
+          }}
+          onRemove={() => {
+            focusSeat();
+            onRemove();
+          }}
+        />
       )}
     </div>
   );
