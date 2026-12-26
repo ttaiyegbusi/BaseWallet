@@ -79,8 +79,9 @@ correcting a name and cancelling open as pop-ups on the booking.
   designed.
 - "Back to search", "Edit Search", "Sign in" and the header items have no pages
   yet.
-- The logo, clouds, profile picture and airline logos were redrawn or cropped
-  from screenshots. Replace them with the original files.
+- The logo, clouds, profile picture, airline logos and the pictures in
+  `public/illustrations` were redrawn or cropped from screenshots. Replace them
+  with the original files.
 
 ## Deploy
 

@@ -57,6 +57,23 @@ function DirectionSwitch({
   );
 }
 
+const PASSENGERS_ID = "passengers";
+
+/** Scrolls to the passengers, where each one's bags are listed. */
+export function showPassengers() {
+  // Waits for the modal to close, because that moves the focus too.
+  setTimeout(() => {
+    const passengers = document.getElementById(PASSENGERS_ID);
+    passengers?.focus({ preventScroll: true });
+    passengers?.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  });
+}
+
 interface PassengersProps {
   booking: Booking;
   /** Seats on the flight being shown. */
@@ -201,11 +218,13 @@ export function TripDetails({ booking, seats, changes }: TripDetailsProps) {
           <JourneyTimeline journey={journey} cabin={booking.cabin} />
         </div>
       </Panel>
-      <Passengers
-        booking={booking}
-        seats={seats[direction]}
-        changes={changes}
-      />
+      <div id={PASSENGERS_ID} tabIndex={-1} className="outline-none">
+        <Passengers
+          booking={booking}
+          seats={seats[direction]}
+          changes={changes}
+        />
+      </div>
     </>
   );
 }

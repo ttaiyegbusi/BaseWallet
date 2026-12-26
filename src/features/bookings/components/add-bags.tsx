@@ -14,6 +14,8 @@ import { bagPrices, countBags, MAX_EXTRA_BAGS } from "../changes";
 import type { Booking, BookingFees } from "../types";
 import { useBookingChanges } from "../use-booking-changes";
 import { ActionDone } from "./action-done";
+import { BagsAdded } from "./bags-added";
+import { showPassengers } from "./trip-details";
 
 const DEFAULT_BAG_KG = 23;
 
@@ -94,15 +96,23 @@ export function AddBags({ booking, fees, onClose }: AddBagsProps) {
     setIsDone(true);
   }
 
+  if (isDone && bagCount > countBags(startBags)) {
+    return (
+      <BagsAdded
+        onViewDetails={() => {
+          onClose();
+          showPassengers();
+        }}
+        onClose={onClose}
+      />
+    );
+  }
+  // Bags were taken off an unpaid booking, or moved to someone else.
   if (isDone) {
     return (
       <ActionDone
-        title={isDue ? "Bags updated" : "Bags added"}
-        description={
-          isDue
-            ? `Your booking now has ${lineName}. The amount due has been updated.`
-            : `${lineName} added to your booking.`
-        }
+        title="Bags updated"
+        description={`Your booking now has ${lineName}. The amount due has been updated.`}
         note="This is a preview. Checkout isn't connected yet, so nothing has been charged."
         onClose={onClose}
       />

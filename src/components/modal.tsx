@@ -10,7 +10,8 @@ interface DialogProps {
   children: ReactNode;
 }
 
-function Dialog({ titleId, onClose, className, children }: DialogProps) {
+/** Only the box, for a modal with a look of its own. */
+export function Dialog({ titleId, onClose, className, children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<Element | null>(null);
 
@@ -32,7 +33,7 @@ function Dialog({ titleId, onClose, className, children }: DialogProps) {
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
-      className={`m-auto max-w-[calc(100vw-24px)] rounded-3xl bg-white text-ink shadow-[0_24px_60px_rgb(0_0_0/0.25)] ${className}`}
+      className={`m-auto max-w-[calc(100vw-24px)] rounded-3xl text-ink shadow-[0_24px_60px_rgb(0_0_0/0.25)] ${className}`}
     >
       {children}
     </dialog>
@@ -52,7 +53,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
     <Dialog
       titleId={titleId}
       onClose={onClose}
-      className="w-[540px] backdrop:bg-[rgb(15_30_50/0.45)]"
+      className="w-[540px] bg-white backdrop:bg-[rgb(15_30_50/0.45)]"
     >
       <div className="flex items-center justify-between px-6 pt-5 pb-1.5">
         <h2 id={titleId} className="text-xl font-semibold">
@@ -105,7 +106,7 @@ export function ActionModal({
     <Dialog
       titleId={titleId}
       onClose={onClose}
-      className="max-h-[calc(100dvh-24px)] w-[456px] flex-col text-sm backdrop:bg-black/45 backdrop:backdrop-blur-[5px] open:flex"
+      className="max-h-[calc(100dvh-24px)] w-[456px] flex-col bg-white text-sm backdrop:bg-black/45 backdrop:backdrop-blur-[5px] open:flex"
     >
       <div className="flex shrink-0 justify-end border-b border-line px-3.5 py-2">
         <button
