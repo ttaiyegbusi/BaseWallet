@@ -2,10 +2,18 @@ import { PencilLine } from "lucide-react";
 import { Panel, panelCard } from "@/components/panel";
 import { CABIN_NAMES } from "@/features/flights/components/journey-timeline";
 import { isUpcoming } from "../bookings";
+import { countBags } from "../changes";
 import type { Booking } from "../types";
 import { DetailRows } from "./detail-rows";
 
-export function TicketDetails({ booking }: { booking: Booking }) {
+interface TicketDetailsProps {
+  booking: Booking;
+  /** Bags added for each passenger. */
+  extraBags: number[];
+}
+
+export function TicketDetails({ booking, extraBags }: TicketDetailsProps) {
+  const extraCount = countBags(extraBags);
   const { cabin, cabinBagKg, checkedBag, payment, email } = booking;
   return (
     <Panel
@@ -36,6 +44,9 @@ export function TicketDetails({ booking }: { booking: Booking }) {
                 ? `${checkedBag.count} × ${checkedBag.kg}kg per person`
                 : "Not included",
             ],
+            ...(extraCount > 0
+              ? [["Extra bags", String(extraCount)] as [string, string]]
+              : []),
             [
               // The ticket is only issued once the booking is paid for.
               payment.status === "due" ? "Ticket goes to" : "Ticket sent to",

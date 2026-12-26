@@ -13,21 +13,34 @@ import {
   Share2,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { Panel, panelCard } from "@/components/panel";
 import { bookingHref, countWithoutSeat, isUpcoming } from "../bookings";
 import type { FlightSeats } from "@/features/seats/rules";
-import type { Booking } from "../types";
+import type { Refund } from "../changes";
+import type { Booking, BookingFees } from "../types";
+import { AddBags } from "./add-bags";
+import { CancelBooking } from "./cancel-booking";
+import { CorrectName } from "./correct-name";
 
 interface ActionProps {
   name: string;
   description: string;
   Icon: LucideIcon;
-  /** Missing until the page exists. */
+  /** Give a page to go to or something to do, or neither until it exists. */
   href?: string;
+  onClick?: () => void;
   isDanger?: boolean;
 }
 
-function Action({ name, description, Icon, href, isDanger }: ActionProps) {
+function Action({
+  name,
+  description,
+  Icon,
+  href,
+  onClick,
+  isDanger,
+}: ActionProps) {
   const row = "flex min-h-16 w-full items-center gap-2.5 text-left";
   const content = (
     <>
@@ -51,8 +64,10 @@ function Action({ name, description, Icon, href, isDanger }: ActionProps) {
       ) : (
         <button
           type="button"
-          disabled
-          title={`${name} isn't built yet`}
+          disabled={!onClick}
+          title={onClick ? undefined : `${name} isn't built yet`}
+          aria-haspopup={onClick ? "dialog" : undefined}
+          onClick={onClick}
           className={row}
         >
           {content}
@@ -72,10 +87,22 @@ function seatsNeeded(count: number): string {
 interface ManageBookingProps {
   booking: Booking;
   seats: FlightSeats[];
+  fees: BookingFees;
+  /** What cancelling gives back. Null when nothing has been paid. */
+  refund: Refund | null;
 }
 
 /** Everything the user can do. Less is offered once the trip is over. */
-export function ManageBooking({ booking, seats }: ManageBookingProps) {
+export function ManageBooking({
+  booking,
+  seats,
+  fees,
+  refund,
+}: ManageBookingProps) {
+  const [openAction, setOpenAction] = useState<
+    "bags" | "name" | "cancel" | null
+  >(null);
+  const close = () => setOpenAction(null);
   const canChange = isUpcoming(booking);
   const isTicketed =
     booking.payment.status === "paid" && booking.status !== "cancelled";
@@ -112,6 +139,7 @@ export function ManageBooking({ booking, seats }: ManageBookingProps) {
               name="Add bags"
               description="Cheaper now than at the airport"
               Icon={Luggage}
+              onClick={() => setOpenAction("bags")}
             />
             <Action
               name="Change flight"
@@ -122,6 +150,7 @@ export function ManageBooking({ booking, seats }: ManageBookingProps) {
               name="Request a name correction"
               description="Before check-in only"
               Icon={CircleUserRound}
+              onClick={() => setOpenAction("name")}
             />
           </>
         )}
@@ -135,6 +164,7 @@ export function ManageBooking({ booking, seats }: ManageBookingProps) {
             name="Cancel booking"
             description="See refund options"
             Icon={BookX}
+            onClick={() => setOpenAction("cancel")}
             isDanger
           />
         )}
@@ -158,6 +188,15 @@ export function ManageBooking({ booking, seats }: ManageBookingProps) {
             </button>
           ))}
         </div>
+      )}
+      {openAction === "bags" && (
+        <AddBags booking={booking} fees={fees} onClose={close} />
+      )}
+      {openAction === "name" && (
+        <CorrectName booking={booking} onClose={close} />
+      )}
+      {openAction === "cancel" && (
+        <CancelBooking booking={booking} refund={refund} onClose={close} />
       )}
     </Panel>
   );

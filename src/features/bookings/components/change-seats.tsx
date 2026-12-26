@@ -2,12 +2,14 @@
 
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { stepRowButton } from "@/components/booking-header";
 import { PageHeader } from "@/components/page-header";
 import { SeatPicker } from "@/features/seats/components/seat-picker";
 import type { SeatBooking } from "@/features/seats/types";
-import { bookingHref } from "../bookings";
+import { bookingHref, isUpcoming } from "../bookings";
 import type { Booking } from "../types";
+import { useBookingChanges } from "../use-booking-changes";
 
 interface ChangeSeatsProps {
   booking: Booking;
@@ -17,6 +19,10 @@ interface ChangeSeatsProps {
 /** Choosing seats on a flight that is already booked. */
 export function ChangeSeats({ booking, seatBooking }: ChangeSeatsProps) {
   const href = bookingHref(booking);
+  // It may have been cancelled a moment ago.
+  const current = useBookingChanges(booking).booking;
+  if (!isUpcoming(current)) redirect(href);
+
   return (
     <SeatPicker
       booking={seatBooking}

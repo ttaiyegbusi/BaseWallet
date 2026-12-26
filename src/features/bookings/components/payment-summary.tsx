@@ -4,19 +4,30 @@ import { Panel, panelCard } from "@/components/panel";
 import { formatDateTime } from "@/features/flights/time";
 import { groupSummary } from "@/features/travellers/format";
 import { formatNaira } from "@/lib/format-naira";
-import type { Booking, Payment } from "../types";
+import type { BookingChanges } from "../changes";
+import type { Booking } from "../types";
 import { DetailRows } from "./detail-rows";
 
 type Row = [name: string, value: string];
 
-function paymentRows(payment: Payment, seatFee: number): Row[] {
-  const seatRow = (name: string): Row[] =>
-    seatFee > 0 ? [[name, formatNaira(seatFee)]] : [];
+function paymentRows(
+  { payment }: Booking,
+  seatFee: number,
+  { bagFee, refund }: BookingChanges,
+): Row[] {
+  const feeRow = (name: string, fee: number): Row[] =>
+    fee > 0 ? [[name, formatNaira(fee)]] : [];
+  const isCancelled = refund !== null;
+
+  if (payment.status === "due" && isCancelled) {
+    return [["Amount paid", formatNaira(0)]];
+  }
 
   if (payment.status === "due") {
     return [
-      ["Amount due", formatNaira(payment.amount + seatFee)],
-      ...seatRow("Includes seats"),
+      ["Amount due", formatNaira(payment.amount + seatFee + bagFee)],
+      ...feeRow("Includes seats", seatFee),
+      ...feeRow("Includes extra bags", bagFee),
       ["Pay by", formatDateTime(payment.payBy)],
     ];
   }
@@ -26,7 +37,10 @@ function paymentRows(payment: Payment, seatFee: number): Row[] {
     [isRefund ? "Refunded to" : "Paid from", payment.account],
     ["Date", formatDateTime(payment.date)],
     ["Transaction ID", payment.transactionId],
-    ...seatRow("Seats to pay for"),
+    ...feeRow("Extra bags", bagFee),
+    ...(isCancelled
+      ? [["Your refund", formatNaira(refund)] satisfies Row]
+      : feeRow("Seats to pay for", seatFee)),
   ];
 }
 
@@ -57,19 +71,23 @@ interface PaymentSummaryProps {
   booking: Booking;
   /** The price of seats chosen since the booking was made. */
   seatFee: number;
+  changes: BookingChanges;
 }
 
-export function PaymentSummary({ booking, seatFee }: PaymentSummaryProps) {
+export function PaymentSummary({
+  booking,
+  seatFee,
+  changes,
+}: PaymentSummaryProps) {
   const { payment, passengers } = booking;
   const isDue = payment.status === "due";
+  const toPay = isDue ? payment.amount + seatFee + changes.bagFee : seatFee;
 
   return (
     <Panel title="Payment Summary" note={groupSummary(passengers)}>
       <div className={panelCard}>
-        <DetailRows rows={paymentRows(payment, seatFee)} />
-        {(isDue || seatFee > 0) && (
-          <PayButton amount={isDue ? payment.amount + seatFee : seatFee} />
-        )}
+        <DetailRows rows={paymentRows(booking, seatFee, changes)} />
+        {toPay > 0 && changes.refund === null && <PayButton amount={toPay} />}
       </div>
       {!isDue && (
         <button

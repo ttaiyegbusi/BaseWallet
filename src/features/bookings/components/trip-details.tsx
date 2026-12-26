@@ -13,6 +13,7 @@ import { PersonIcon } from "@/features/seats/components/person-icon";
 import type { FlightSeats } from "@/features/seats/rules";
 import { typeName } from "@/features/travellers/format";
 import { bookingHref, bookingJourneys, isUpcoming } from "../bookings";
+import type { BookingChanges } from "../changes";
 import type { Booking } from "../types";
 
 const DIRECTIONS = ["Departure", "Return"];
@@ -60,9 +61,10 @@ interface PassengersProps {
   booking: Booking;
   /** Seats on the flight being shown. */
   seats: FlightSeats;
+  changes: BookingChanges;
 }
 
-function Passengers({ booking, seats }: PassengersProps) {
+function Passengers({ booking, seats, changes }: PassengersProps) {
   const seatsHref = `${bookingHref(booking)}/seats`;
   const canChange = isUpcoming(booking);
 
@@ -85,6 +87,9 @@ function Passengers({ booking, seats }: PassengersProps) {
         <ul>
           {booking.passengers.map((passenger, index) => {
             const seat = seats[index];
+            const requestedName = changes.nameRequests[passenger.id];
+            const extraBags = changes.extraBags[index];
+            const { checkedBag } = booking;
             return (
               <li
                 key={passenger.id}
@@ -117,11 +122,21 @@ function Passengers({ booking, seats }: PassengersProps) {
                       "No seat"
                     )}
                   </p>
+                  {canChange && requestedName && (
+                    <p className="mt-0.5 text-[13px] text-notice-text">
+                      Name correction requested: {requestedName}
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-1.5 text-[13px] text-body max-sm:w-full max-sm:pl-9">
                   <Bags
                     cabinBagKg={booking.cabinBagKg}
-                    checkedBag={booking.checkedBag}
+                    checkedBag={
+                      checkedBag && {
+                        ...checkedBag,
+                        count: checkedBag.count + extraBags,
+                      }
+                    }
                     showCount
                   />
                 </div>
@@ -158,10 +173,11 @@ function Passengers({ booking, seats }: PassengersProps) {
 interface TripDetailsProps {
   booking: Booking;
   seats: FlightSeats[];
+  changes: BookingChanges;
 }
 
 /** The flights in one direction, and who sits where on them. */
-export function TripDetails({ booking, seats }: TripDetailsProps) {
+export function TripDetails({ booking, seats, changes }: TripDetailsProps) {
   const [direction, setDirection] = useState(0);
   const journeys = bookingJourneys(booking);
   const journey = journeys[direction];
@@ -185,7 +201,11 @@ export function TripDetails({ booking, seats }: TripDetailsProps) {
           <JourneyTimeline journey={journey} cabin={booking.cabin} />
         </div>
       </Panel>
-      <Passengers booking={booking} seats={seats[direction]} />
+      <Passengers
+        booking={booking}
+        seats={seats[direction]}
+        changes={changes}
+      />
     </>
   );
 }
