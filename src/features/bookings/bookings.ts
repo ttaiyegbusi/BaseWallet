@@ -1,6 +1,8 @@
 import { firstLeg, lastLeg } from "@/features/flights/journey";
 import { AIRLINE_NAMES, AIRPORTS } from "@/features/flights/places";
-import type { AirlineId } from "@/features/flights/types";
+import type { AirlineId, Journey } from "@/features/flights/types";
+import { type FlightSeats, totalFee } from "@/features/seats/rules";
+import type { SeatBooking } from "@/features/seats/types";
 import type { Booking, BookingStatus, BookingTab } from "./types";
 
 export const TABS: Record<BookingTab, string> = {
@@ -85,4 +87,36 @@ export function matchesSearch(booking: Booking, search: string): boolean {
     .toLowerCase()
     .split(/\s+/)
     .every((word) => text.includes(word));
+}
+
+export const bookingHref = ({ reference }: Booking): string =>
+  `/bookings/${reference}`;
+
+/** Only upcoming flights can still be changed. */
+export const isUpcoming = ({ status }: Booking): boolean =>
+  STATUSES[status].tab === "upcoming";
+
+/** The way out, then the way back if there is one. */
+export function bookingJourneys(booking: Booking): Journey[] {
+  return booking.returnJourney
+    ? [booking.journey, booking.returnJourney]
+    : [booking.journey];
+}
+
+/** Passengers who still need a seat on at least one flight. */
+export function countWithoutSeat(seats: FlightSeats[]): number {
+  return seats[0].filter((_, index) => seats.some((flight) => !flight[index]))
+    .length;
+}
+
+/** What newly chosen seats cost on top of the seats already held. */
+export function newSeatFee(
+  seatBooking: SeatBooking,
+  held: FlightSeats[],
+  chosen: FlightSeats[],
+): number {
+  return Math.max(
+    0,
+    totalFee(seatBooking, chosen) - totalFee(seatBooking, held),
+  );
 }

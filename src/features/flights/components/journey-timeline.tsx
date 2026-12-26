@@ -9,7 +9,7 @@ import { Dot } from "./dot";
 
 const LONG_WAIT_MINUTES = 3 * 60;
 
-const CABIN_NAMES: Record<Cabin, string> = {
+export const CABIN_NAMES: Record<Cabin, string> = {
   economy: "Economy",
   premium: "Premium Economy",
   business: "Business",
@@ -111,7 +111,7 @@ export function JourneyTimeline({ journey, cabin }: JourneyTimelineProps) {
       {journey.legs.map((leg, index) => {
         const wait = waits[index];
         return (
-          <Fragment key={leg.flightNumber}>
+          <Fragment key={leg.departs}>
             <Stop
               marker={
                 index === 0 ? <PlaneTakeoff className="size-3.5" /> : boarding

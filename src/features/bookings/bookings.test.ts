@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { firstLeg, journeyMinutes, lastLeg } from "@/features/flights/journey";
+import { findSeat } from "@/features/seats/rules";
 import { formatDuration, formatTime } from "@/features/flights/time";
 import {
+  bookingJourneys,
   bookingsInTab,
   bookingTitle,
+  countWithoutSeat,
   matchesFilters,
   matchesSearch,
+  newSeatFee,
   NO_BOOKING_FILTERS,
 } from "./bookings";
+import { getBookingSeats } from "./data/get-booking-seats";
+import { getBooking } from "./data/get-bookings";
 import { sampleBookings } from "./data/sample-bookings";
 
 const upcoming = bookingsInTab(sampleBookings, "upcoming");
@@ -46,6 +52,30 @@ describe("sample bookings", () => {
     expect(formatTime(lastLeg(journey).arrives)).toBe("7:35pm");
     expect(formatTime(boards)).toBe("9:00am");
   });
+
+  it("flies back the way it came, after landing", () => {
+    for (const { journey, returnJourney } of sampleBookings) {
+      if (!returnJourney) continue;
+      expect(firstLeg(returnJourney).from).toBe(lastLeg(journey).to);
+      expect(lastLeg(returnJourney).to).toBe(firstLeg(journey).from);
+      expect(firstLeg(returnJourney).departs > lastLeg(journey).arrives).toBe(
+        true,
+      );
+    }
+  });
+
+  it("only holds seats that exist and aren't sold to someone else", async () => {
+    for (const booking of sampleBookings) {
+      const { flights } = await getBookingSeats(booking);
+      expect(booking.seats).toHaveLength(bookingJourneys(booking).length);
+      booking.seats.forEach((seats, index) => {
+        expect(seats).toHaveLength(booking.passengers.length);
+        for (const seat of seats.filter((id) => id !== null)) {
+          expect(findSeat(flights[index], seat)?.available).toBe(true);
+        }
+      });
+    }
+  });
 });
 
 describe("matchesSearch", () => {
@@ -72,5 +102,31 @@ describe("matchesFilters", () => {
     expect(count({ statuses: ["awaiting-payment"] })).toBe(2);
     expect(count({ statuses: ["completed"], airlines: ["klm"] })).toBe(2);
     expect(count({ statuses: ["on-time"], airlines: ["klm"] })).toBe(0);
+  });
+});
+
+describe("getBooking", () => {
+  it("finds a booking however its reference is typed", async () => {
+    expect((await getBooking("k3rm9a"))?.reference).toBe("K3RM9A");
+    expect(await getBooking("nothing")).toBeNull();
+  });
+});
+
+describe("seats on a booking", () => {
+  it("counts people who miss a seat on any flight, once each", () => {
+    expect(countWithoutSeat(upcoming[0].seats)).toBe(2);
+    expect(countWithoutSeat([["12A"], [null]])).toBe(1);
+    expect(countWithoutSeat([["12A"], ["12A"]])).toBe(0);
+  });
+
+  it("only charges for what new seats add", async () => {
+    const seatBooking = await getBookingSeats(upcoming[0]);
+    const { seats } = upcoming[0];
+    const fee = (chosen: typeof seats) =>
+      newSeatFee(seatBooking, seats, chosen);
+    expect(fee(seats)).toBe(0);
+    expect(fee([["12B", "12A", null], seats[1]])).toBe(0);
+    expect(fee([["12B", "4A", "11A"], seats[1]])).toBe(40_000);
+    expect(newSeatFee(seatBooking, [["4A"], []], [["12A"], []])).toBe(0);
   });
 });

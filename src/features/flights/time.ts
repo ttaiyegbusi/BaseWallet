@@ -77,6 +77,12 @@ export function formatDayOrdinal(day: number): string {
   return `${day}${suffix}`;
 }
 
+/** "17 Dec 2026, 14:32" */
+export function formatDateTime(local: string): string {
+  const { day, month, year } = dateParts(local);
+  return `${day} ${month} ${year}, ${local.slice(11, 16)}`;
+}
+
 /** "13–15 Nov", or "30 Nov–2 Dec" across two months. */
 export function formatDateRange(from: string, to: string): string {
   const start = dateParts(from);

@@ -5,7 +5,8 @@ import { formatDate, formatDuration } from "../time";
 import type { Journey, Offer } from "../types";
 import { JourneyTimeline } from "./journey-timeline";
 
-function Heading({
+/** The date, route and length of one direction. */
+export function JourneyHeading({
   journey,
   isReturn,
 }: {
@@ -37,10 +38,10 @@ export function Itinerary({ offer }: { offer: Offer }) {
     <Panel title="Itinerary" collapsible>
       <div className={`${panelCard} p-3`}>
         <h3 className="mb-4 font-semibold">Trip Details</h3>
-        <Heading journey={offer.outbound} isReturn={false} />
+        <JourneyHeading journey={offer.outbound} isReturn={false} />
         <JourneyTimeline journey={offer.outbound} cabin={offer.cabin} />
         <div className="mt-5 border-t border-line pt-5">
-          <Heading journey={offer.inbound} isReturn />
+          <JourneyHeading journey={offer.inbound} isReturn />
           <JourneyTimeline journey={offer.inbound} cabin={offer.cabin} />
         </div>
       </div>

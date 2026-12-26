@@ -1,4 +1,11 @@
-import type { AirlineId, Journey, Offer } from "@/features/flights/types";
+import type {
+  AirlineId,
+  Cabin,
+  Journey,
+  Offer,
+} from "@/features/flights/types";
+import type { FlightSeats } from "@/features/seats/rules";
+import type { Traveller } from "@/features/travellers/types";
 
 export type BookingStatus =
   | "on-time"
@@ -10,14 +17,39 @@ export type BookingStatus =
 
 export type BookingTab = "upcoming" | "past" | "cancelled";
 
-/** One flight the user has booked, in one direction. */
+export type BookedPassenger = Pick<
+  Traveller,
+  "id" | "type" | "fullName" | "gender" | "birthDate"
+>;
+
+/** Amounts are in naira, for everyone in the booking. */
+export type Payment =
+  | {
+      status: "paid" | "refunded";
+      amount: number;
+      /** Where the money came from, or went back to. */
+      account: string;
+      date: string;
+      transactionId: string;
+    }
+  | { status: "due"; amount: number; payBy: string };
+
+/** A flight the user has booked, with the flight back if there is one. */
 export interface Booking extends Pick<Offer, "cabinBagKg" | "checkedBag"> {
+  /** Used in the address of the booking's pages. */
   reference: string;
   airline: AirlineId;
   aircraft: string;
   status: BookingStatus;
   journey: Journey;
-  adults: number;
+  returnJourney: Journey | null;
+  cabin: Cabin;
+  passengers: BookedPassenger[];
+  /** Seats held on the way out, then on the way back. */
+  seats: FlightSeats[];
+  payment: Payment;
+  /** Where the ticket is sent. */
+  email: string;
   /** Null until the airport announces it. */
   gate: string | null;
   /** Local time at the airport the user leaves from. */

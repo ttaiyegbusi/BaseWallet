@@ -27,7 +27,8 @@ Open http://localhost:3000. It takes you to the flight results.
 `[ref]` is the chosen flight, for example `air-france-2026-11-13`.
 
 `/bookings` lists the flights already booked. It opens from the menu under the
-profile picture.
+profile picture. `/bookings/[ref]` shows one booking, for example
+`/bookings/K3RM9A`, and `/bookings/[ref]/seats` changes its seats.
 
 | Command             | What it does          |
 | ------------------- | --------------------- |
@@ -64,8 +65,9 @@ profile picture.
   `src/features/travellers/data/sample-travellers.ts`, so the flow is quick to
   try. Empty those fields for real customers.
 - Everything chosen is lost when the page reloads.
-- Booked flights are sample data, and paying for a trip does not add one. View
-  Booking, Check In and the other account menu items have no pages yet.
+- Booked flights are sample data, and paying for a trip does not add one. On a
+  booking, only Select seats works. Check In, the other actions and the other
+  account menu items have no pages yet.
 - The Pay button does not take payment. It needs a payment provider and a server
   route.
 - Review and Pay is put together from the other pages' cards until it is

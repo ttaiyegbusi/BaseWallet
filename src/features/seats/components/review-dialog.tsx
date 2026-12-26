@@ -5,13 +5,27 @@ import { totalFee, type FlightSeats } from "../rules";
 import type { SeatBooking } from "../types";
 import { FlightSeatList } from "./flight-seat-list";
 
+/** Where the user goes once every seat is chosen. */
+export interface AfterSeats {
+  href: string;
+  label: string;
+  /** Shown when the chosen seats cost extra. */
+  feeNote: string;
+}
+
 interface ReviewDialogProps {
   booking: SeatBooking;
   seats: FlightSeats[];
+  after: AfterSeats;
   onClose: () => void;
 }
 
-export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
+export function ReviewDialog({
+  booking,
+  seats,
+  after,
+  onClose,
+}: ReviewDialogProps) {
   const total = totalFee(booking, seats);
 
   return (
@@ -31,9 +45,7 @@ export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
         <strong className="text-xl font-semibold">{formatNaira(total)}</strong>
       </div>
       {total > 0 && (
-        <p className="px-6 pb-1.5 text-[13px] text-body">
-          You&apos;ll pay for your seats together with your flights.
-        </p>
+        <p className="px-6 pb-1.5 text-[13px] text-body">{after.feeNote}</p>
       )}
       <div className="mt-2.5 flex gap-2.5 border-t border-line px-6 pt-3.5 pb-5.5">
         <button
@@ -44,11 +56,11 @@ export function ReviewDialog({ booking, seats, onClose }: ReviewDialogProps) {
           Back
         </button>
         <Link
-          href={`/booking/${booking.reference}/review`}
+          href={after.href}
           onClick={onClose}
           className="flex min-h-12.5 flex-1 items-center justify-center rounded-full bg-brand font-medium text-white"
         >
-          Continue to Review and Pay
+          {after.label}
         </Link>
       </div>
     </Modal>

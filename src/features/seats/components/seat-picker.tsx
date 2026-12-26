@@ -1,50 +1,48 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { BackToSearch, BookingHeader } from "@/components/booking-header";
+import {
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
-import { toPassenger } from "@/features/travellers/format";
-import { countSeated } from "../rules";
+import { countSeated, type FlightSeats } from "../rules";
 import { createInitialState, createSeatReducer } from "../seat-reducer";
 import type { SeatBooking } from "../types";
 import { PassengerList } from "./passenger-list";
-import { ReviewDialog } from "./review-dialog";
+import { type AfterSeats, ReviewDialog } from "./review-dialog";
 import { SeatKeyMap } from "./seat-key-map";
 import { SeatMap } from "./seat-map";
 import { SeatPill } from "./seat-pill";
-import { SkipSeats } from "./skip-seats";
 import { SeatsSummary } from "./seats-summary";
 
 interface SeatPickerProps {
   booking: SeatBooking;
-  /** Used to work out how old each child is. */
-  departDate: string;
+  /** Seats held before this visit. */
+  savedSeats?: FlightSeats[];
+  after: AfterSeats;
+  /** The top of the page. */
+  header: (chosenCount: number, clearSeats: () => void) => ReactNode;
 }
 
 export function SeatPicker({
-  booking: savedBooking,
-  departDate,
+  booking,
+  savedSeats,
+  after,
+  header,
 }: SeatPickerProps) {
   const { draft, updateDraft } = useBookingDraft();
-  const { travellers } = draft;
-  // Show the names typed on the passenger page.
-  const booking = useMemo(
-    () => ({
-      ...savedBooking,
-      passengers: travellers.map((traveller, index) =>
-        toPassenger(traveller, index, departDate),
-      ),
-    }),
-    [savedBooking, travellers, departDate],
-  );
   const { reference } = booking;
   const reducer = useMemo(() => createSeatReducer(booking), [booking]);
   const [state, dispatch] = useReducer(reducer, booking, () =>
-    createInitialState(booking, draft.seats[reference]),
+    createInitialState(booking, draft.seats[reference] ?? savedSeats),
   );
   const { seats } = state;
 
-  // Keep the seats for the next step, and for coming back to this one.
+  // Keep the seats for the next page, and for coming back to this one.
   useEffect(() => {
     updateDraft((current) => ({
       seats: { ...current.seats, [reference]: seats },
@@ -57,20 +55,7 @@ export function SeatPicker({
 
   return (
     <div>
-      <BookingHeader
-        title="Select seats"
-        description="Pick a passenger, then tap a seat. Choose seats for each flight."
-        currentStep="Select Seat"
-        bookingReference={reference}
-        before={<BackToSearch />}
-        after={
-          <SkipSeats
-            href={`/booking/${booking.reference}/review`}
-            chosenCount={countSeated(seats.flat())}
-            onSkip={() => dispatch({ type: "clear" })}
-          />
-        }
-      />
+      {header(countSeated(seats.flat()), () => dispatch({ type: "clear" }))}
 
       <main className="relative mx-auto mt-5 flex max-w-[985px] flex-col items-center gap-6 px-2 pb-64 lg:flex-row lg:items-start lg:justify-between lg:pb-40">
         <SeatMap
@@ -97,6 +82,7 @@ export function SeatPicker({
         <ReviewDialog
           booking={booking}
           seats={state.seats}
+          after={after}
           onClose={() => setReviewOpen(false)}
         />
       )}

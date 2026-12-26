@@ -24,7 +24,7 @@ const DATE_PRICES = [
   { days: 2, extra: 110_000 },
 ];
 
-const TERMINALS: Record<AirportCode, string> = {
+export const TERMINALS: Record<AirportCode, string> = {
   LOS: "Terminal 2",
   LHR: "Terminal 4",
   CMN: "Terminal 1",

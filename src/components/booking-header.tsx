@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Sky } from "./sky";
+import { PageHeader } from "./page-header";
 
 const STEPS = [
   "Available flights",
@@ -133,20 +133,13 @@ export function BookingHeader({
   after,
 }: BookingHeaderProps) {
   return (
-    <div className="relative isolate">
-      <Sky />
-      <div className="px-4 pt-[60px] text-center">
-        <h1 className="text-[42px] leading-[50px] font-semibold tracking-[-0.01em] text-title">
-          {title}
-        </h1>
-        <p className="mt-1.5 text-base text-body">{description}</p>
-      </div>
+    <PageHeader title={title} description={description}>
       <div className="mx-auto mt-5 flex max-w-[985px] flex-wrap items-center justify-between gap-2 px-2">
         {/* Equal sides keep the steps in the true middle. */}
         <div className="flex flex-1 justify-start">{before}</div>
         <Steps current={currentStep} bookingReference={bookingReference} />
         <div className="flex flex-1 justify-end">{after}</div>
       </div>
-    </div>
+    </PageHeader>
   );
 }
