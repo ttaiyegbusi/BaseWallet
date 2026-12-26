@@ -26,6 +26,9 @@ Open http://localhost:3000. It takes you to the flight results.
 
 `[ref]` is the chosen flight, for example `air-france-2026-11-13`.
 
+`/bookings` lists the flights already booked. It opens from the menu under the
+profile picture.
+
 | Command             | What it does          |
 | ------------------- | --------------------- |
 | `npm test`          | Runs the logic tests  |
@@ -45,9 +48,12 @@ Open http://localhost:3000. It takes you to the flight results.
   and who can sit where.
 - `src/features/booking` has what the steps share. `draft-provider.tsx` keeps the
   user's choices while they move between steps, and `price.ts` adds up the trip.
-- `src/components` holds the header, sky, steps, panels and form controls.
-- `src/features/flights/data/get-offers.ts` and
-  `src/features/seats/data/get-seat-booking.ts` are the only places that load
+- `src/features/bookings` has the list of booked flights. `bookings.ts` decides
+  which tab a booking is in and what the search and filter find.
+- `src/components` holds the header, account menu, sky, steps, panels and form controls.
+- `src/features/flights/data/get-offers.ts`,
+  `src/features/seats/data/get-seat-booking.ts` and
+  `src/features/bookings/data/get-bookings.ts` are the only places that load
   data. Change them to use real airline data.
 
 ## Not connected yet
@@ -58,6 +64,8 @@ Open http://localhost:3000. It takes you to the flight results.
   `src/features/travellers/data/sample-travellers.ts`, so the flow is quick to
   try. Empty those fields for real customers.
 - Everything chosen is lost when the page reloads.
+- Booked flights are sample data, and paying for a trip does not add one. View
+  Booking, Check In and the other account menu items have no pages yet.
 - The Pay button does not take payment. It needs a payment provider and a server
   route.
 - Review and Pay is put together from the other pages' cards until it is

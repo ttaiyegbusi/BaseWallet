@@ -3,7 +3,9 @@ import type { AirlineId, AirportCode } from "./types";
 interface Airport {
   city: string;
   name: string;
-  /** Hours ahead of UTC in November, when these trips are flown. */
+  /** Set when the city has more than one airport. */
+  shortName?: string;
+  /** Hours ahead of UTC in winter, when these trips are flown. */
   utcOffset: number;
 }
 
@@ -13,7 +15,12 @@ export const AIRPORTS: Record<AirportCode, Airport> = {
     name: "Murtala Muhammed International Airport",
     utcOffset: 1,
   },
-  LHR: { city: "London", name: "London Heathrow Airport", utcOffset: 0 },
+  LHR: {
+    city: "London",
+    name: "London Heathrow Airport",
+    shortName: "London Heathrow",
+    utcOffset: 0,
+  },
   CMN: {
     city: "Casablanca",
     name: "Mohammed V International Airport",
@@ -27,6 +34,7 @@ export const AIRPORTS: Record<AirportCode, Airport> = {
     name: "Bole International Airport",
     utcOffset: 3,
   },
+  MAD: { city: "Madrid", name: "Barajas Airport", utcOffset: 1 },
 };
 
 export const AIRLINE_NAMES: Record<AirlineId, string> = {

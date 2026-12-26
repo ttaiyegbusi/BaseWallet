@@ -1,4 +1,4 @@
-import { ChevronDown, Luggage } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useId } from "react";
 import { panelCard } from "@/components/panel";
@@ -6,7 +6,7 @@ import { formatNaira } from "@/lib/format-naira";
 import { airlineName, farePrice } from "../journey";
 import type { Offer } from "../types";
 import { AirlineLogo } from "./airline-logo";
-import { CabinBagIcon } from "./cabin-bag-icon";
+import { Bags } from "./bags";
 import { JourneySummary } from "./journey-summary";
 import { JourneyTimeline } from "./journey-timeline";
 
@@ -25,18 +25,7 @@ export function OfferCard({ offer, isOpen, onToggle }: OfferCardProps) {
       <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-x-3 px-3 py-1">
         <h3 className="font-medium">{name}</h3>
         <div className="flex items-center gap-1.5 text-[13px] text-body">
-          <span className="flex items-center gap-1">
-            <span className="sr-only">Cabin bag</span>
-            {offer.cabinBagKg}kg
-            <CabinBagIcon className="size-4" />
-          </span>
-          {offer.checkedBag && (
-            <span className="flex items-center gap-1">
-              <span className="sr-only">Checked bags</span>
-              {offer.checkedBag.kg}kg
-              <Luggage aria-hidden="true" className="size-4" />
-            </span>
-          )}
+          <Bags cabinBagKg={offer.cabinBagKg} checkedBag={offer.checkedBag} />
           <span aria-hidden="true" className="mx-1.5 h-3 w-px bg-line-strong" />
           <Link
             href={`/booking/${offer.reference}/details`}
