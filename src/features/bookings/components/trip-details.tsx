@@ -2,6 +2,7 @@ import { ChevronRight, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Panel, panelCard } from "@/components/panel";
+import { ScrollTarget } from "@/components/scroll-target";
 import { Bags } from "@/features/flights/components/bags";
 import { Dot } from "@/features/flights/components/dot";
 import { JourneyHeading } from "@/features/flights/components/itinerary";
@@ -57,7 +58,7 @@ function DirectionSwitch({
   );
 }
 
-const PASSENGERS_ID = "passengers";
+export const PASSENGERS_ID = "passengers";
 
 /** Scrolls to the passengers, where each one's bags are listed. */
 export function showPassengers() {
@@ -218,13 +219,13 @@ export function TripDetails({ booking, seats, changes }: TripDetailsProps) {
           <JourneyTimeline journey={journey} cabin={booking.cabin} />
         </div>
       </Panel>
-      <div id={PASSENGERS_ID} tabIndex={-1} className="outline-none">
+      <ScrollTarget id={PASSENGERS_ID}>
         <Passengers
           booking={booking}
           seats={seats[direction]}
           changes={changes}
         />
-      </div>
+      </ScrollTarget>
     </>
   );
 }

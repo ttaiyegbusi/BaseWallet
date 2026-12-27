@@ -10,6 +10,7 @@ import type { SeatBooking } from "@/features/seats/types";
 import { bookingHref, isUpcoming } from "../bookings";
 import type { Booking } from "../types";
 import { useBookingChanges } from "../use-booking-changes";
+import { PASSENGERS_ID } from "./trip-details";
 
 interface ChangeSeatsProps {
   booking: Booking;
@@ -29,7 +30,8 @@ export function ChangeSeats({ booking, seatBooking }: ChangeSeatsProps) {
       savedSeats={booking.seats}
       after={{
         href,
-        label: "Back to your booking",
+        label: "Back to booking",
+        seatsHref: `${href}#${PASSENGERS_ID}`,
         feeNote: "What you still need to pay is on your booking page.",
       }}
       header={() => (
