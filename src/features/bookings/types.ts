@@ -34,6 +34,14 @@ export type Payment =
     }
   | { status: "due"; amount: number; payBy: string };
 
+/** Prices for changing a booking, in naira. */
+export interface BookingFees {
+  /** For one more checked bag on one flight. */
+  extraBag: { online: number; airport: number };
+  /** What the airline keeps for each passenger on each flight. */
+  cancellation: number;
+}
+
 /** A flight the user has booked, with the flight back if there is one. */
 export interface Booking extends Pick<Offer, "cabinBagKg" | "checkedBag"> {
   /** Used in the address of the booking's pages. */

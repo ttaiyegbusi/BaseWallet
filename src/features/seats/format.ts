@@ -1,6 +1,6 @@
 import { formatNaira } from "@/lib/format-naira";
 import { typeName } from "@/features/travellers/format";
-import type { Flight, Passenger, SeatKind } from "./types";
+import type { Flight, Passenger, SeatBooking, SeatKind } from "./types";
 
 export const kindName: Record<SeatKind, string> = {
   standard: "Standard",
@@ -35,4 +35,17 @@ export function routeCodes(flight: Flight): string {
 
 export function passengerType({ type, age }: Passenger): string {
   return age === undefined ? typeName(type) : `${typeName(type)}, ${age}`;
+}
+
+/** "All 3 passengers have seats on both flights" */
+export function everyoneSeated({
+  passengers,
+  flights,
+}: Pick<SeatBooking, "passengers" | "flights">): string {
+  const where = flights.length === 1 ? "this flight" : "both flights";
+  if (passengers.length === 1) {
+    return `${passengers[0].fullName} has a seat on ${where}`;
+  }
+  const who = passengers.length === 2 ? "Both" : `All ${passengers.length}`;
+  return `${who} passengers have seats on ${where}`;
 }

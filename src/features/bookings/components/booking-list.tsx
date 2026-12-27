@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { useBookingDraft } from "@/features/booking/draft-provider";
 import {
   bookingsInTab,
   matchesFilters,
@@ -9,6 +10,7 @@ import {
   NO_BOOKING_FILTERS,
   TABS,
 } from "../bookings";
+import { withChanges } from "../changes";
 import type { Booking, BookingTab } from "../types";
 import { BookingCard } from "./booking-card";
 import { BookingFilter } from "./booking-filter";
@@ -43,7 +45,16 @@ function Section({ title, hideTitle, bookings, nextReference }: SectionProps) {
   );
 }
 
-export function BookingList({ bookings }: { bookings: Booking[] }) {
+export function BookingList({
+  bookings: savedBookings,
+}: {
+  bookings: Booking[];
+}) {
+  const { changes } = useBookingDraft().draft;
+  // A booking cancelled a moment ago belongs in the Cancelled tab.
+  const bookings = savedBookings.map((booking) =>
+    withChanges(booking, changes[booking.reference]),
+  );
   const [tab, setTab] = useState<BookingTab>("upcoming");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_BOOKING_FILTERS);

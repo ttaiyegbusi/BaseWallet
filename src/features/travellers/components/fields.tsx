@@ -1,5 +1,5 @@
-import { CalendarDays, ChevronDown } from "lucide-react";
-import { type ReactNode, useId, useRef } from "react";
+import { CalendarDays, ChevronDown, FileCheck, X } from "lucide-react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { Flag } from "@/components/flag";
 import { formatBirthDateInput, fromIsoDate, toIsoDate } from "../birth-date";
 import { PHONE_COUNTRIES } from "../countries";
@@ -79,7 +79,7 @@ export function TextField({
 interface SelectFieldProps extends FieldProps {
   value: string;
   placeholder: string;
-  options: string[];
+  options: (string | { value: string; name: string })[];
   onChange: (value: string) => void;
 }
 
@@ -104,16 +104,105 @@ export function SelectField({
           <option value="" disabled>
             {placeholder}
           </option>
-          {options.map((option) => (
-            <option key={option} className="text-ink">
-              {option}
-            </option>
-          ))}
+          {options.map((option) => {
+            const { value, name } =
+              typeof option === "string"
+                ? { value: option, name: option }
+                : option;
+            return (
+              <option key={value} value={value} className="text-ink">
+                {name}
+              </option>
+            );
+          })}
         </select>
         <ChevronDown
           aria-hidden="true"
           className="pointer-events-none absolute top-3 right-3.5 size-4"
         />
+      </div>
+    </Frame>
+  );
+}
+
+interface FileFieldProps extends FieldProps {
+  value: File | null;
+  placeholder: string;
+  /** File endings, for example ".pdf,.png". */
+  accept: string;
+  onChange: (value: File | null) => void;
+}
+
+/** Click to choose a file, or drop one on it. */
+export function FileField({
+  value,
+  placeholder,
+  accept,
+  onChange,
+  ...field
+}: FileFieldProps) {
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [isOver, setIsOver] = useState(false);
+
+  return (
+    <Frame id={id} {...field}>
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          setIsOver(true);
+        }}
+        onDragLeave={() => setIsOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setIsOver(false);
+          const file = event.dataTransfer.files.item(0);
+          if (file) onChange(file);
+        }}
+        className={`relative flex h-10 items-center rounded-xl border border-dashed text-sm transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand ${
+          isOver ? "border-brand bg-brand-faint" : boxBorder(field.error)
+        }`}
+      >
+        <input
+          ref={inputRef}
+          id={id}
+          type="file"
+          accept={accept}
+          onChange={(event) => {
+            const file = event.target.files?.item(0);
+            if (file) onChange(file);
+            // Lets the same file be chosen again after it is removed.
+            event.target.value = "";
+          }}
+          {...errorProps(id, field.error)}
+          className="absolute inset-0 cursor-pointer opacity-0"
+        />
+        {value ? (
+          <>
+            <FileCheck
+              aria-hidden="true"
+              className="ml-3 size-4 shrink-0 text-done"
+            />
+            <span role="status" className="min-w-0 flex-1 truncate px-2">
+              {value.name}
+            </span>
+            <button
+              type="button"
+              aria-label={`Remove ${value.name}`}
+              onClick={() => {
+                onChange(null);
+                inputRef.current?.focus();
+              }}
+              className="relative flex size-10 shrink-0 items-center justify-center text-body"
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          </>
+        ) : (
+          <span className="flex-1 px-3 text-center text-[#a7adba]">
+            {placeholder}
+          </span>
+        )}
       </div>
     </Frame>
   );

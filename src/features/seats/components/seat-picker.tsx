@@ -13,10 +13,11 @@ import { countSeated, type FlightSeats } from "../rules";
 import { createInitialState, createSeatReducer } from "../seat-reducer";
 import type { SeatBooking } from "../types";
 import { PassengerList } from "./passenger-list";
-import { type AfterSeats, ReviewDialog } from "./review-dialog";
+import { ReviewDialog } from "./review-dialog";
 import { SeatKeyMap } from "./seat-key-map";
 import { SeatMap } from "./seat-map";
 import { SeatPill } from "./seat-pill";
+import { type AfterSeats, SeatsConfirmed } from "./seats-confirmed";
 import { SeatsSummary } from "./seats-summary";
 
 interface SeatPickerProps {
@@ -50,8 +51,11 @@ export function SeatPicker({
   }, [updateDraft, reference, seats]);
 
   const pillRef = useRef<HTMLDivElement>(null);
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const openReview = () => setReviewOpen(true);
+  const [openDialog, setOpenDialog] = useState<"review" | "confirmed" | null>(
+    null,
+  );
+  const openReview = () => setOpenDialog("review");
+  const closeDialog = () => setOpenDialog(null);
 
   return (
     <div>
@@ -78,13 +82,17 @@ export function SeatPicker({
         dispatch={dispatch}
         onReview={openReview}
       />
-      {reviewOpen && (
+      {openDialog === "review" && (
         <ReviewDialog
           booking={booking}
           seats={state.seats}
-          after={after}
-          onClose={() => setReviewOpen(false)}
+          feeNote={after.feeNote}
+          onConfirm={() => setOpenDialog("confirmed")}
+          onClose={closeDialog}
         />
+      )}
+      {openDialog === "confirmed" && (
+        <SeatsConfirmed booking={booking} after={after} onClose={closeDialog} />
       )}
     </div>
   );

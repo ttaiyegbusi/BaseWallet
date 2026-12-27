@@ -4,9 +4,12 @@ import { PageHeader } from "@/components/page-header";
 import { SiteHeader } from "@/components/site-header";
 import { bookingTitle } from "@/features/bookings/bookings";
 import { BookingDetails } from "@/features/bookings/components/booking-details";
-import { StatusBadge } from "@/features/bookings/components/status-badge";
+import { CurrentStatus } from "@/features/bookings/components/current-status";
 import { getBookingSeats } from "@/features/bookings/data/get-booking-seats";
-import { getBooking } from "@/features/bookings/data/get-bookings";
+import {
+  getBooking,
+  getBookingFees,
+} from "@/features/bookings/data/get-bookings";
 import { Dot } from "@/features/flights/components/dot";
 import { firstLeg } from "@/features/flights/journey";
 
@@ -31,12 +34,7 @@ export default async function BookingPage({
               <Dot />
               {booking.aircraft}
             </p>
-            {/* Only worth a mention when something isn't as planned. */}
-            {booking.status !== "on-time" && (
-              <div className="text-[13px]">
-                <StatusBadge status={booking.status} />
-              </div>
-            )}
+            <CurrentStatus booking={booking} />
           </div>
         }
       />
@@ -44,6 +42,7 @@ export default async function BookingPage({
         <BookingDetails
           booking={booking}
           seatBooking={await getBookingSeats(booking)}
+          fees={await getBookingFees()}
         />
       </main>
     </>

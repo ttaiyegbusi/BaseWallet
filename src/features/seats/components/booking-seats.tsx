@@ -5,6 +5,7 @@ import { BackToSearch, BookingHeader } from "@/components/booking-header";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { toPassenger } from "@/features/travellers/format";
 import type { SeatBooking } from "../types";
+import { REVIEW_SEATS_ID } from "@/features/booking/components/review-booking";
 import { SeatPicker } from "./seat-picker";
 import { SkipSeats } from "./skip-seats";
 
@@ -37,7 +38,8 @@ export function BookingSeats({
       booking={booking}
       after={{
         href: reviewHref,
-        label: "Continue to Review and Pay",
+        label: "Review and Pay",
+        seatsHref: `${reviewHref}#${REVIEW_SEATS_ID}`,
         feeNote: "You'll pay for your seats together with your flights.",
       }}
       header={(chosenCount, clearSeats) => (
