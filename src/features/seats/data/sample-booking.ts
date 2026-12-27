@@ -7,6 +7,7 @@ import { toPassenger } from "@/features/travellers/format";
 import type {
   CabinItem,
   Flight,
+  Passenger,
   SeatBooking,
   SeatKind,
   SeatPosition,
@@ -135,17 +136,31 @@ function buildFlight(id: string, journey: Journey, sold: SoldSeats): Flight {
   };
 }
 
+/** The first journey is the way out and the second, if any, the way back. */
+export function buildSampleSeats(
+  reference: string,
+  journeys: Journey[],
+  passengers: Passenger[],
+): SeatBooking {
+  return {
+    reference,
+    prices: { standard: 0, comfort: 15_000, exit: 25_000 },
+    flights: journeys.map((journey, index) =>
+      index === 0
+        ? buildFlight("outbound", journey, soldOutbound)
+        : buildFlight("return", journey, soldReturn),
+    ),
+    passengers,
+  };
+}
+
 export function buildSampleBooking(offer: Offer): SeatBooking {
   const departDate = firstLeg(offer.outbound).departs.slice(0, 10);
-  return {
-    reference: offer.reference,
-    prices: { standard: 0, comfort: 15_000, exit: 25_000 },
-    flights: [
-      buildFlight("outbound", offer.outbound, soldOutbound),
-      buildFlight("return", offer.inbound, soldReturn),
-    ],
-    passengers: sampleTravellers.map((traveller, index) =>
+  return buildSampleSeats(
+    offer.reference,
+    [offer.outbound, offer.inbound],
+    sampleTravellers.map((traveller, index) =>
       toPassenger(traveller, index, departDate),
     ),
-  };
+  );
 }

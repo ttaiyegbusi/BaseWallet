@@ -3,14 +3,15 @@ import type { ReactNode } from "react";
 
 interface PanelProps {
   title: ReactNode;
-  note?: string;
+  /** Text or a link on the right of the title. */
+  note?: ReactNode;
   /** Adds an arrow that hides and shows the content. */
   collapsible?: boolean;
   children: ReactNode;
 }
 
 const PANEL = "rounded-2xl border border-panel-line bg-panel p-0.5 text-sm";
-const TITLE_BAR = "flex h-[34px] items-center justify-between gap-2 px-3";
+const TITLE_BAR = "flex min-h-[34px] items-center justify-between gap-2 px-3";
 
 /** A grey card with a title bar. The children sit on it as white cards. */
 export function Panel({ title, note, collapsible, children }: PanelProps) {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
-import { SeatPicker } from "@/features/seats/components/seat-picker";
+import { BookingSeats } from "@/features/seats/components/booking-seats";
 import { getOffer } from "@/features/flights/data/get-offers";
 import { firstLeg } from "@/features/flights/journey";
 import { getSeatBooking } from "@/features/seats/data/get-seat-booking";
@@ -21,7 +21,7 @@ export default async function SeatsPage({
   return (
     <>
       <SiteHeader />
-      <SeatPicker
+      <BookingSeats
         booking={booking}
         departDate={firstLeg(offer.outbound).departs.slice(0, 10)}
       />

@@ -23,6 +23,12 @@
   --color-danger-text: #c2403a;
   --color-danger-soft: #fef3f2;
   --color-danger-line: #f6c9c7;
+  --color-warn: #ee7b36;
+  --color-warn-text: #b0500f;
+  --color-warn-soft: #fef3eb;
+  --color-notice: #e5a50a;
+  --color-notice-text: #875a00;
+  --color-notice-soft: #fdf6e3;
   --color-seat-standard: #f5f5f5;
   --color-seat-comfort: #d2f0da;
   --color-seat-exit: #fae5e4;

@@ -1,4 +1,4 @@
-import { AIRPORTS } from "../places";
+import { landingTime } from "../journey";
 import { addDays, addMinutes } from "../time";
 import type {
   AirlineId,
@@ -24,7 +24,7 @@ const DATE_PRICES = [
   { days: 2, extra: 110_000 },
 ];
 
-const TERMINALS: Record<AirportCode, string> = {
+export const TERMINALS: Record<AirportCode, string> = {
   LOS: "Terminal 2",
   LHR: "Terminal 4",
   CMN: "Terminal 1",
@@ -32,6 +32,7 @@ const TERMINALS: Record<AirportCode, string> = {
   AMS: "Terminal 1",
   FRA: "Terminal 1",
   ADD: "Terminal 2",
+  MAD: "Terminal 4",
 };
 
 interface SamplePlane {
@@ -171,9 +172,7 @@ function buildJourney(
   const legs = planes.map((plane, index): Leg => {
     const from = route[index];
     const to = route[index + 1];
-    const clockChange =
-      (AIRPORTS[to].utcOffset - AIRPORTS[from].utcOffset) * 60;
-    const arrives = addMinutes(departs, plane.minutes + clockChange);
+    const arrives = landingTime(departs, plane.minutes, from, to);
     const leg = {
       airline: plane.airline,
       flightNumber: plane.numbers[direction],

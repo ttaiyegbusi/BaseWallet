@@ -3,29 +3,63 @@ import type { AirlineId, AirportCode } from "./types";
 interface Airport {
   city: string;
   name: string;
-  /** Hours ahead of UTC in November, when these trips are flown. */
+  /** As it reads in "UK entry rules". */
+  country: string;
+  /** Set when the city has more than one airport. */
+  shortName?: string;
+  /** Hours ahead of UTC in winter, when these trips are flown. */
   utcOffset: number;
 }
 
 export const AIRPORTS: Record<AirportCode, Airport> = {
   LOS: {
     city: "Lagos",
+    country: "Nigeria",
     name: "Murtala Muhammed International Airport",
     utcOffset: 1,
   },
-  LHR: { city: "London", name: "London Heathrow Airport", utcOffset: 0 },
+  LHR: {
+    city: "London",
+    country: "UK",
+    name: "London Heathrow Airport",
+    shortName: "London Heathrow",
+    utcOffset: 0,
+  },
   CMN: {
     city: "Casablanca",
+    country: "Morocco",
     name: "Mohammed V International Airport",
     utcOffset: 1,
   },
-  CDG: { city: "Paris", name: "Charles de Gaulle Airport", utcOffset: 1 },
-  AMS: { city: "Amsterdam", name: "Schiphol Airport", utcOffset: 1 },
-  FRA: { city: "Frankfurt", name: "Frankfurt Airport", utcOffset: 1 },
+  CDG: {
+    city: "Paris",
+    country: "France",
+    name: "Charles de Gaulle Airport",
+    utcOffset: 1,
+  },
+  AMS: {
+    city: "Amsterdam",
+    country: "Netherlands",
+    name: "Schiphol Airport",
+    utcOffset: 1,
+  },
+  FRA: {
+    city: "Frankfurt",
+    country: "Germany",
+    name: "Frankfurt Airport",
+    utcOffset: 1,
+  },
   ADD: {
     city: "Addis Ababa",
+    country: "Ethiopia",
     name: "Bole International Airport",
     utcOffset: 3,
+  },
+  MAD: {
+    city: "Madrid",
+    country: "Spain",
+    name: "Barajas Airport",
+    utcOffset: 1,
   },
 };
 

@@ -1,4 +1,5 @@
-export type AirportCode = "LOS" | "LHR" | "CMN" | "CDG" | "AMS" | "FRA" | "ADD";
+export type AirportCode =
+  "LOS" | "LHR" | "CMN" | "CDG" | "AMS" | "FRA" | "ADD" | "MAD";
 
 export type AirlineId =
   | "air-france"

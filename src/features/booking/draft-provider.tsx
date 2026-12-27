@@ -13,6 +13,7 @@ import {
   NO_FILTERS,
   type Sort,
 } from "@/features/flights/filters";
+import type { BookingChanges } from "@/features/bookings/changes";
 import type { FlightSeats } from "@/features/seats/rules";
 import {
   emptyContact,
@@ -30,6 +31,8 @@ export interface BookingDraft {
   travellers: Traveller[];
   /** Seats on each flight, by booking reference. */
   seats: Record<string, FlightSeats[]>;
+  /** Bags, names and cancellations on booked flights, by reference. */
+  changes: Record<string, BookingChanges>;
 }
 
 const EMPTY_DRAFT: BookingDraft = {
@@ -39,6 +42,7 @@ const EMPTY_DRAFT: BookingDraft = {
   contact: emptyContact,
   travellers: sampleTravellers,
   seats: {},
+  changes: {},
 };
 
 type UpdateDraft = (

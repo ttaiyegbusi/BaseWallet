@@ -5,7 +5,7 @@ import {
   Radar,
   Sparkles,
 } from "lucide-react";
-import Image from "next/image";
+import { AccountMenu } from "./account-menu";
 import { Flag } from "./flag";
 import { Logo } from "./logo";
 
@@ -52,13 +52,7 @@ export function SiteHeader({
           <ChevronDown aria-hidden="true" className="size-4" />
         </span>
         {account === "avatar" ? (
-          <Image
-            src="/sample-avatar.png"
-            alt="Your account"
-            width={33}
-            height={33}
-            className="rounded-full"
-          />
+          <AccountMenu />
         ) : (
           // Turn this into a link when the sign-in page exists.
           <span className="flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 text-white">

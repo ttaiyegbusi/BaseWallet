@@ -23,7 +23,7 @@ export function groupSummary(group: { type: TravellerType }[]): string {
 
 /** The shorter form the seat page needs. */
 export function toPassenger(
-  traveller: Traveller,
+  traveller: Pick<Traveller, "id" | "type" | "fullName" | "birthDate">,
   index: number,
   departDate: string,
 ): Passenger {

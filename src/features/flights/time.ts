@@ -70,6 +70,19 @@ export function formatDate(local: string): string {
   return `${weekday} ${day} ${month}`;
 }
 
+/** "1st", "22nd", "13th" */
+export function formatDayOrdinal(day: number): string {
+  const isTeen = day >= 11 && day <= 13;
+  const suffix = (!isTeen && ["th", "st", "nd", "rd"][day % 10]) || "th";
+  return `${day}${suffix}`;
+}
+
+/** "17 Dec 2026, 14:32" */
+export function formatDateTime(local: string): string {
+  const { day, month, year } = dateParts(local);
+  return `${day} ${month} ${year}, ${local.slice(11, 16)}`;
+}
+
 /** "13–15 Nov", or "30 Nov–2 Dec" across two months. */
 export function formatDateRange(from: string, to: string): string {
   const start = dateParts(from);

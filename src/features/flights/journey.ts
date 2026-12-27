@@ -1,10 +1,21 @@
 import { AIRLINE_NAMES, AIRPORTS } from "./places";
-import { minutesBetween } from "./time";
+import { addMinutes, minutesBetween } from "./time";
 import type { AirportCode, Journey, Leg, Offer } from "./types";
 
 export const firstLeg = (journey: Journey): Leg => journey.legs[0];
 export const lastLeg = (journey: Journey): Leg =>
   journey.legs[journey.legs.length - 1];
+
+/** Local time at the airport where the plane lands. */
+export function landingTime(
+  departs: string,
+  minutes: number,
+  from: AirportCode,
+  to: AirportCode,
+): string {
+  const clockChange = (AIRPORTS[to].utcOffset - AIRPORTS[from].utcOffset) * 60;
+  return addMinutes(departs, minutes + clockChange);
+}
 
 /** Time spent waiting between each pair of planes. */
 export function layovers(
