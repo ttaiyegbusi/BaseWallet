@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: false,
       },
+      // The address the traveller page had before.
+      {
+        source: "/booking/:ref/passengers",
+        destination: "/booking/:ref/travellers",
+        permanent: true,
+      },
     ];
   },
   turbopack: {

@@ -38,7 +38,7 @@ export default async function DetailsPage({
           <>
             <PriceOverview offer={offer}>
               <Link
-                href={`/booking/${offer.reference}/passengers`}
+                href={`/booking/${offer.reference}/travellers`}
                 className={continueButton}
               >
                 Continue to Traveller details

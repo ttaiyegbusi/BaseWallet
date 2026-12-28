@@ -58,7 +58,7 @@ function DirectionSwitch({
   );
 }
 
-export const PASSENGERS_ID = "passengers";
+export const PASSENGERS_ID = "travellers";
 
 /** Scrolls to the passengers, where each one's bags are listed. */
 export function showPassengers() {

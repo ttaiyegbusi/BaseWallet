@@ -22,7 +22,7 @@ Open http://localhost:3000. It opens on the flight search.
 | Search                | `/`                         |
 | Available flights     | `/flights?q=[search]`       |
 | Flight details        | `/booking/[ref]/details`    |
-| Traveller information | `/booking/[ref]/passengers` |
+| Traveller information | `/booking/[ref]/travellers` |
 | Select Seat           | `/booking/[ref]/seats`      |
 | Review and Pay        | `/booking/[ref]/review`     |
 

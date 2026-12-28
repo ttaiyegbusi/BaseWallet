@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Traveller information" };
 
 export default async function PassengersPage({
   params,
-}: PageProps<"/booking/[ref]/passengers">) {
+}: PageProps<"/booking/[ref]/travellers">) {
   const { ref } = await params;
   const offer = await getOffer(ref);
   if (!offer) notFound();

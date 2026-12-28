@@ -26,7 +26,7 @@ function stepHref(step: Step, bookingReference: string): string {
     case "Flight details":
       return `${booking}/details`;
     case "Traveller information":
-      return `${booking}/passengers`;
+      return `${booking}/travellers`;
     case "Select Seat":
       return `${booking}/seats`;
     case "Review and Pay":
