@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from "react";
 import { formatNaira } from "@/lib/format-naira";
-import { kindFeatures } from "../format";
+import { seatFeatures } from "../format";
 import { canSitIn } from "../rules";
 import type { Passenger, Seat } from "../types";
 import { useBesideSeat } from "./use-beside-seat";
@@ -30,6 +30,7 @@ export function SeatCard({
   onClose,
 }: SeatCardProps) {
   const ref = useBesideSeat<HTMLDivElement>(pillRef);
+  const [position, ...features] = seatFeatures(seat);
   const isAllowed = canSitIn(passenger, seat);
   const fee = price === 0 ? "Included in your fare" : formatNaira(price);
 
@@ -57,8 +58,8 @@ export function SeatCard({
     >
       <p className="font-medium">Seat {seat.id}</p>
       <p className="mt-0.5 text-xs text-muted">
-        <span className="text-body">{seat.position}</span>
-        {kindFeatures[seat.kind].map((feature) => ` • ${feature}`)}
+        <span className="text-body">{position}</span>
+        {features.map((feature) => ` • ${feature}`)}
       </p>
 
       {owner ? (

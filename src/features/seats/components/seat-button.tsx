@@ -1,15 +1,10 @@
 import { X } from "lucide-react";
 import { type RefObject, useRef } from "react";
-import { formatSeatFee, kindDescription } from "../format";
-import type { Passenger, Seat, SeatKind } from "../types";
+import { formatSeatFee, seatFeatures } from "../format";
+import type { Passenger, Seat } from "../types";
+import { seatColors } from "./seat-colors";
 import { SeatCard } from "./seat-card";
 import { SeatLabel } from "./seat-label";
-
-const seatColors: Record<SeatKind, string> = {
-  standard: "bg-seat-standard",
-  comfort: "bg-seat-comfort",
-  exit: "bg-seat-exit",
-};
 
 interface SeatButtonProps {
   seat: Seat;
@@ -93,7 +88,7 @@ export function SeatButton({
         aria-label={
           owner
             ? `Seat ${seat.id}, ${owner.fullName}`
-            : `Seat ${seat.id}, ${seat.position}, ${kindDescription[seat.kind]}, ${formatSeatFee(price)}`
+            : `Seat ${[seat.id, ...seatFeatures(seat), formatSeatFee(price)].join(", ")}`
         }
         onClick={onToggle}
         onMouseEnter={() => onHover(seat.id)}

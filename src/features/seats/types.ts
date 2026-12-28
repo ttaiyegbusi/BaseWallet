@@ -1,6 +1,8 @@
 import type { TravellerType } from "@/features/travellers/types";
 
-export type SeatKind = "standard" | "comfort" | "exit";
+/** What a seat is sold as. It decides the colour and the price. */
+export type SeatKind =
+  "standard" | "exit" | "front" | "aisle" | "window" | "rear";
 export type SeatPosition = "Window" | "Middle" | "Aisle";
 
 export interface Seat {
@@ -16,6 +18,8 @@ export interface SeatRow {
   number: number;
   /** One list per block of seats, left to right, with an aisle between each. */
   blocks: Seat[][];
+  /** Has an emergency exit at each side. */
+  hasExits: boolean;
 }
 
 export type Facility = "toilet" | "galley";
@@ -26,10 +30,9 @@ export interface FacilityRow {
   id: string;
   /** What fills each seat block, or null where it is empty. */
   blocks: (Facility | null)[];
-  hasExitDoors: boolean;
 }
 
-/** A wall or curtain between two parts of the cabin. */
+/** The space between two parts of the cabin. */
 export interface CabinDivider {
   type: "divider";
   id: string;
@@ -50,8 +53,8 @@ export interface Flight {
   columns: string[][];
   /** Everything in the cabin, front to back. */
   cabin: CabinItem[];
-  /** First and last rows beside the wing. */
-  wingRows: [number, number];
+  /** First and last rows of each stretch beside the wing. */
+  wings: [number, number][];
 }
 
 export interface Passenger {

@@ -39,7 +39,7 @@ export function ChangeSeats({ booking, seatBooking }: ChangeSeatsProps) {
           title="Select seats"
           description="Pick a passenger, then tap a seat. Choose seats for each flight."
         >
-          <div className="mx-auto mt-5 flex max-w-[985px] px-2">
+          <div className="mx-auto mt-5 flex max-w-[1083px] px-2">
             <Link href={href} className={stepRowButton}>
               <ChevronLeft aria-hidden="true" className="size-4" />
               Back to your booking

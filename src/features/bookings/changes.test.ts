@@ -36,7 +36,7 @@ describe("refundFor", () => {
     const seatBooking = await getBookingSeats(lagos);
     const priced = {
       ...seatBooking,
-      prices: { standard: 25_000, comfort: 25_000, exit: 25_000 },
+      prices: { ...seatBooking.prices, standard: 25_000 },
     };
     const paid = {
       ...lagos,
