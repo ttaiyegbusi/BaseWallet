@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Panel } from "@/components/panel";
 import { ScrollTarget } from "@/components/scroll-target";
-import { firstLeg } from "@/features/flights/journey";
+import { departDateOf } from "@/features/flights/search";
 import type { Offer } from "@/features/flights/types";
 import { FlightSeatList } from "@/features/seats/components/flight-seat-list";
 import { countSeated, totalFee } from "@/features/seats/rules";
@@ -11,6 +11,7 @@ import type { SeatBooking } from "@/features/seats/types";
 import { groupSummary, toPassenger } from "@/features/travellers/format";
 import { useBookingDraft } from "../draft-provider";
 import { tripTotal } from "../price";
+import { useTravellers } from "../use-travellers";
 import { BookingColumns } from "./booking-columns";
 import { FareInfo } from "./fare-info";
 import { JourneysCard } from "./journeys-card";
@@ -26,8 +27,9 @@ interface ReviewBookingProps {
 
 /** Everything chosen so far, with one payment for flights and seats. */
 export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
-  const { travellers, seats: savedSeats } = useBookingDraft().draft;
-  const departDate = firstLeg(offer.outbound).departs.slice(0, 10);
+  const { seats: savedSeats } = useBookingDraft().draft;
+  const travellers = useTravellers(offer.search);
+  const departDate = departDateOf(offer.search);
   const booking: SeatBooking = {
     ...seatBooking,
     passengers: travellers.map((traveller, index) =>

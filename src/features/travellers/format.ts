@@ -1,3 +1,4 @@
+import type { GroupSize } from "@/features/flights/types";
 import { ageOn, toIsoDate } from "./birth-date";
 import type { Traveller, TravellerType } from "./types";
 import type { Passenger } from "@/features/seats/types";
@@ -12,12 +13,22 @@ export const typeName = (type: TravellerType): string => TYPE_NAMES[type][0];
 
 /** "3 Adults, 2 Children, 1 Infant" */
 export function groupSummary(group: { type: TravellerType }[]): string {
+  const count = (type: TravellerType) =>
+    group.filter((person) => person.type === type).length;
+  return groupSizeSummary({
+    adult: count("adult"),
+    child: count("child"),
+    infant: count("infant"),
+  });
+}
+
+/** The same, from how many there are of each. */
+export function groupSizeSummary(size: GroupSize): string {
   return (Object.keys(TYPE_NAMES) as TravellerType[])
-    .map((type) => {
-      const count = group.filter((person) => person.type === type).length;
-      return count > 0 && `${count} ${TYPE_NAMES[type][count === 1 ? 0 : 1]}`;
-    })
-    .filter(Boolean)
+    .filter((type) => size[type] > 0)
+    .map(
+      (type) => `${size[type]} ${TYPE_NAMES[type][size[type] === 1 ? 0 : 1]}`,
+    )
     .join(", ");
 }
 

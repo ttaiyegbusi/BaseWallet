@@ -20,13 +20,13 @@ function isPhone({ number }: Phone): boolean {
 function birthDateError(
   traveller: Traveller,
   departDate: string,
-  returnDate: string,
+  lastDate: string,
 ): string | null {
   const birth = toIsoDate(traveller.birthDate);
   if (!birth) return "Enter a date as DD-MM-YYYY";
   if (birth > departDate) return "Date of birth must be before you fly";
-  // Children and infants must still be that age on the way back.
-  const lastDay = traveller.type === "adult" ? departDate : returnDate;
+  // Children and infants must still be that age on the last flight.
+  const lastDay = traveller.type === "adult" ? departDate : lastDate;
   const fits =
     typeForAge(ageOn(birth, departDate)) === traveller.type &&
     typeForAge(ageOn(birth, lastDay)) === traveller.type;
@@ -37,7 +37,8 @@ export function validateTravellers(
   contact: Contact,
   travellers: Traveller[],
   departDate: string,
-  returnDate: string,
+  /** The day of the last flight. */
+  lastDate: string,
 ): FieldErrors {
   const errors: FieldErrors = {};
 
@@ -59,7 +60,7 @@ export function validateTravellers(
     }
     if (!traveller.gender) errors[`${id}.gender`] = "Select a gender";
 
-    const dateError = birthDateError(traveller, departDate, returnDate);
+    const dateError = birthDateError(traveller, departDate, lastDate);
     if (dateError) errors[`${id}.birthDate`] = dateError;
 
     // Each traveller's own email and phone are optional.

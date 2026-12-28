@@ -1,7 +1,8 @@
 # BaseWallet
 
 Flight booking for the web, built with Next.js (App Router), TypeScript and
-Tailwind CSS. It takes a group from flight results to payment on a return trip.
+Tailwind CSS. It takes a group from a flight search to payment, one way, return or
+multi city.
 
 ## Run it
 
@@ -12,19 +13,25 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. It takes you to the flight results.
+Open http://localhost:3000. It opens on the flight search.
 
 ## The booking flow
 
 | Step                  | Page                        |
 | --------------------- | --------------------------- |
-| Available flights     | `/flights`                  |
+| Search                | `/`                         |
+| Available flights     | `/flights?q=[search]`       |
 | Flight details        | `/booking/[ref]/details`    |
 | Passenger information | `/booking/[ref]/passengers` |
 | Select Seat           | `/booking/[ref]/seats`      |
 | Review and Pay        | `/booking/[ref]/review`     |
 
-`[ref]` is the chosen flight, for example `air-france-2026-11-13`.
+`[search]` is the whole search as text, for example
+`los-lhr-2027-01-12_lhr-los-2027-01-19_economy_2-1-0_1`: each flight, the cabin,
+the adults, children and infants, then checked bags. `[ref]` is the airline and
+the same text. Both can be reloaded or shared. `/?q=[search]` opens the search
+page with it filled in. `search.ts` in `src/features/flights` reads and writes
+them.
 
 `/bookings` lists the flights already booked. It opens from the menu under the
 profile picture. `/bookings/[ref]` shows one booking, for example
@@ -41,6 +48,8 @@ correcting a name and cancelling open as pop-ups on the booking.
 
 ## Where things are
 
+- `src/features/search` has the home page. `form.ts` decides what each field
+  changes and when Search can be pressed.
 - `src/features/flights` has the flights, filters, sorting and the results page.
   `filters.ts` decides what is shown. `smart-filters.ts` reads the sentence typed
   into Smart Filters.
@@ -61,12 +70,14 @@ correcting a name and cancelling open as pop-ups on the booking.
 
 ## Not connected yet
 
-- Flights and seat maps are sample data. Connecting trips have one seat map in
+- Flights and seat maps are sample data. Lagos to London has the times and fares
+  from the design. Other routes are worked out from the distance, with the same
+  airlines. Connecting trips have one seat map in
   each direction, not one for each plane.
-- The six travellers start filled in from
+- The first three adults, two children and one infant start filled in from
   `src/features/travellers/data/sample-travellers.ts`, so the flow is quick to
-  try. Empty those fields for real customers.
-- Everything chosen is lost when the page reloads.
+  try. Empty that list for real customers.
+- Names, seats and filters are lost when the page reloads. The search is kept.
 - Booked flights are sample data, and paying for a trip does not add one. On a
   booking, Change flight, Contact support, Check In and the buttons below them
   don't work yet, and neither do the other account menu items.
@@ -77,11 +88,14 @@ correcting a name and cancelling open as pop-ups on the booking.
   route.
 - Review and Pay is put together from the other pages' cards until it is
   designed.
-- "Back to search", "Edit Search", "Sign in" and the header items have no pages
-  yet.
+- "Sign in", "Plan the whole trip with AI" and the other header items have no
+  pages yet.
+- The menus that open from the search fields are simple versions, until their
+  designs are ready.
 - The logo, clouds, profile picture, airline logos and the pictures in
-  `public/illustrations` were redrawn or cropped from screenshots. Replace them
-  with the original files.
+  `public/illustrations` were redrawn or cropped from screenshots. The plane,
+  tower and bushes on the home page are drawings made from its design. Replace
+  them with the original files.
 
 ## Deploy
 

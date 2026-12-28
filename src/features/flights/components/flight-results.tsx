@@ -4,8 +4,16 @@ import { SlidersHorizontal } from "lucide-react";
 import { useId, useState } from "react";
 import { BookingHeader } from "@/components/booking-header";
 import { useBookingDraft } from "@/features/booking/draft-provider";
-import { type Filters, matches, NO_FILTERS, sortOffers } from "../filters";
-import type { AirlineId, DateOffers } from "../types";
+import {
+  type Filters,
+  filtersFor,
+  matches,
+  NO_FILTERS,
+  sortOffers,
+} from "../filters";
+import { AIRPORTS } from "../places";
+import { departDateOf, tripType } from "../search";
+import type { AirlineId, DateOffers, FlightSearch } from "../types";
 import { DateStrip } from "./date-strip";
 import { FilterSidebar } from "./filter-sidebar";
 import { OfferCard } from "./offer-card";
@@ -13,21 +21,34 @@ import { SortTabs } from "./sort-tabs";
 import { TripBar } from "./trip-bar";
 
 interface FlightResultsProps {
+  search: FlightSearch;
+  /** The dates searched for and the days around them. */
   dates: DateOffers[];
-  /** Shown until the user picks another date. */
-  searchedDate: string;
 }
 
-export function FlightResults({ dates, searchedDate }: FlightResultsProps) {
+function describeTrip(search: FlightSearch): string {
+  const type = tripType(search);
+  if (type === "multi-city") {
+    return `Compare fares, schedules and stops for all ${search.flights.length} flights.`;
+  }
+  const { city, shortName = city } = AIRPORTS[search.flights[0].to];
+  const fares = type === "return" ? "round-trip" : "one-way";
+  return `Compare ${fares} fares, schedules and stops to ${shortName}.`;
+}
+
+export function FlightResults({ search, dates }: FlightResultsProps) {
   const { draft, updateDraft } = useBookingDraft();
-  const { filters, sort } = draft;
+  const { sort } = draft;
+  const startFilters = filtersFor(search);
+  const filters = draft.filters ?? startFilters;
   const filtersId = useId();
   // Only matters on small screens, where the filters start hidden.
   const [showFilters, setShowFilters] = useState(false);
 
-  const departDate = draft.departDate ?? searchedDate;
+  const onDate = (departDate: string | null) =>
+    dates.find((date) => departDateOf(date.search) === departDate);
   const selected =
-    dates.find((date) => date.departDate === departDate) ?? dates[0];
+    onDate(draft.departDate) ?? onDate(departDateOf(search)) ?? dates[0];
   const offers = sortOffers(
     selected.offers.filter((offer) => matches(offer, filters)),
     sort,
@@ -38,7 +59,9 @@ export function FlightResults({ dates, searchedDate }: FlightResultsProps) {
   );
 
   const changeFilters = (change: Partial<Filters>) =>
-    updateDraft((current) => ({ filters: { ...current.filters, ...change } }));
+    updateDraft((current) => ({
+      filters: { ...(current.filters ?? startFilters), ...change },
+    }));
   const clearFilters = () => updateDraft(() => ({ filters: NO_FILTERS }));
   const isFiltered = Object.entries(filters).some(([, value]) =>
     Array.isArray(value) ? value.length > 0 : Boolean(value),
@@ -50,7 +73,7 @@ export function FlightResults({ dates, searchedDate }: FlightResultsProps) {
         title="Available Flight Results"
         description={
           <>
-            Compare round-trip fares, schedules and stops to London Heathrow.
+            {describeTrip(search)}
             <br className="max-sm:hidden" /> Sample fares are per adult in NGN.
             All times are local.
           </>
@@ -58,32 +81,34 @@ export function FlightResults({ dates, searchedDate }: FlightResultsProps) {
         currentStep="Available flights"
       />
       <main className="relative mx-auto mt-3 max-w-[985px] px-2 pb-20">
-        <TripBar
-          departDate={selected.departDate}
-          returnDate={selected.returnDate}
-        />
+        <TripBar search={selected.search} />
         <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-10">
-          <button
-            type="button"
-            aria-expanded={showFilters}
-            aria-controls={filtersId}
-            onClick={() => setShowFilters(!showFilters)}
-            className="flex h-11 items-center justify-center gap-2 rounded-2xl bg-white text-sm font-medium lg:hidden"
-          >
-            <SlidersHorizontal aria-hidden="true" className="size-4" />
-            {showFilters ? "Hide filters" : "Show filters"}
-          </button>
-          <aside
-            id={filtersId}
-            aria-label="Filters"
-            className={`shrink-0 lg:block lg:w-[259px] ${showFilters ? "" : "max-lg:hidden"}`}
-          >
-            <FilterSidebar
-              offers={selected.offers}
-              filters={filters}
-              onChange={changeFilters}
-            />
-          </aside>
+          {selected.offers.length > 0 && (
+            <>
+              <button
+                type="button"
+                aria-expanded={showFilters}
+                aria-controls={filtersId}
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex h-11 items-center justify-center gap-2 rounded-2xl bg-white text-sm font-medium lg:hidden"
+              >
+                <SlidersHorizontal aria-hidden="true" className="size-4" />
+                {showFilters ? "Hide filters" : "Show filters"}
+              </button>
+              <aside
+                id={filtersId}
+                aria-label="Filters"
+                className={`shrink-0 lg:block lg:w-[259px] ${showFilters ? "" : "max-lg:hidden"}`}
+              >
+                <FilterSidebar
+                  search={selected.search}
+                  offers={selected.offers}
+                  filters={filters}
+                  onChange={changeFilters}
+                />
+              </aside>
+            </>
+          )}
 
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <DateStrip
@@ -131,7 +156,9 @@ export function FlightResults({ dates, searchedDate }: FlightResultsProps) {
             ))}
             {offers.length === 0 && (
               <p className="rounded-2xl bg-white px-6 py-12 text-center text-sm text-body">
-                No flights match these filters. Try removing one.
+                {selected.offers.length > 0
+                  ? "No flights match these filters. Try removing one."
+                  : "No flights fit these dates. Pick another day above or edit your search."}
               </p>
             )}
           </div>

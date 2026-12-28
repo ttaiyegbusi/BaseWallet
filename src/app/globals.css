@@ -40,6 +40,7 @@
 
 @theme inline {
   --font-sans: var(--font-inter);
+  --font-heading: var(--font-reddit-sans);
 }
 
 @layer base {

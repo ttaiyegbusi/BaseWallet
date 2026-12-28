@@ -6,6 +6,9 @@ import { Checkbox } from "@/components/checkbox";
 import { Panel, panelCard } from "@/components/panel";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { continueButton } from "@/features/booking/components/price-overview";
+import { useTravellers } from "@/features/booking/use-travellers";
+import { departDateOf, lastDateOf } from "@/features/flights/search";
+import type { FlightSearch } from "@/features/flights/types";
 import type { Contact, Traveller } from "../types";
 import { validateTravellers } from "../validate";
 import { PhoneField, TextField } from "./fields";
@@ -14,21 +17,21 @@ import { TravellerFields } from "./traveller-fields";
 interface TravellerFormProps {
   /** Lets a button outside the form submit it. */
   formId: string;
-  departDate: string;
-  returnDate: string;
+  search: FlightSearch;
   nextHref: string;
 }
 
 export function TravellerForm({
   formId,
-  departDate,
-  returnDate,
+  search,
   nextHref,
 }: TravellerFormProps) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const { draft, updateDraft } = useBookingDraft();
-  const { contact, travellers } = draft;
+  const { contact } = draft;
+  const travellers = useTravellers(search);
+  const departDate = departDateOf(search);
   // Counts attempts to continue. Messages stay hidden until the first one.
   const [attempts, setAttempts] = useState(0);
 
@@ -36,7 +39,7 @@ export function TravellerForm({
     contact,
     travellers,
     departDate,
-    returnDate,
+    lastDateOf(search),
   );
   const errors = attempts > 0 ? problems : {};
 
@@ -56,11 +59,15 @@ export function TravellerForm({
 
   const changeContact = (change: Partial<Contact>) =>
     updateDraft((current) => ({ contact: { ...current.contact, ...change } }));
-  const changeTraveller = (id: string, change: Partial<Traveller>) =>
-    updateDraft((current) => ({
-      travellers: current.travellers.map((traveller) =>
-        traveller.id === id ? { ...traveller, ...change } : traveller,
-      ),
+  const changeTraveller = (traveller: Traveller, change: Partial<Traveller>) =>
+    updateDraft(({ travellers: typedIn }) => ({
+      travellers: {
+        ...typedIn,
+        [traveller.id]: {
+          ...(typedIn[traveller.id] ?? traveller),
+          ...change,
+        },
+      },
     }));
 
   return (
@@ -112,7 +119,7 @@ export function TravellerForm({
               number={index + 1}
               errors={errors}
               departDate={departDate}
-              onChange={(change) => changeTraveller(traveller.id, change)}
+              onChange={(change) => changeTraveller(traveller, change)}
             />
           ))}
         </div>

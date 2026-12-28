@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { sampleDateOffers } from "./data/sample-offers";
+import { sampleDateOffers, sampleOffers } from "./data/sample-offers";
 import { type Filters, matches, NO_FILTERS, sortOffers } from "./filters";
 import { farePrice, firstLeg, journeyMinutes, lastLeg } from "./journey";
 import { readSmartFilters } from "./smart-filters";
 import { formatDate, formatDuration, formatTime } from "./time";
-import type { AirlineId } from "./types";
+import type { AirlineId, AirportCode, FlightSearch } from "./types";
 
-const { offers } = sampleDateOffers[2];
+const lagosLondon: FlightSearch = {
+  flights: [
+    { from: "LOS", to: "LHR", date: "2026-11-13" },
+    { from: "LHR", to: "LOS", date: "2026-11-15" },
+  ],
+  cabin: "economy",
+  group: { adult: 3, child: 2, infant: 1 },
+  checkedBags: 0,
+};
+const offers = sampleOffers(lagosLondon);
 const airFrance = offers[0];
 const airlines = (filters: Partial<Filters>): AirlineId[] =>
   offers
@@ -15,15 +24,18 @@ const airlines = (filters: Partial<Filters>): AirlineId[] =>
 
 describe("sample flights", () => {
   it("lands at the time in the design", () => {
-    const landing = lastLeg(airFrance.outbound).arrives;
-    expect(formatTime(firstLeg(airFrance.outbound).departs)).toBe("11:00pm");
+    const landing = lastLeg(airFrance.journeys[0]).arrives;
+    expect(formatTime(firstLeg(airFrance.journeys[0]).departs)).toBe("11:00pm");
     expect(formatTime(landing)).toBe("9:20am");
     expect(formatDate(landing)).toBe("Sat 14 Nov");
-    expect(formatDuration(journeyMinutes(airFrance.outbound))).toBe("11h 20m");
+    expect(formatDuration(journeyMinutes(airFrance.journeys[0]))).toBe(
+      "11h 20m",
+    );
   });
 
   it("flies from Lagos to London and back, with joined-up planes", () => {
-    for (const { outbound, inbound } of offers) {
+    for (const { journeys } of offers) {
+      const [outbound, inbound] = journeys;
       expect(firstLeg(outbound).from).toBe("LOS");
       expect(lastLeg(outbound).to).toBe("LHR");
       expect(firstLeg(inbound).from).toBe("LHR");
@@ -33,14 +45,74 @@ describe("sample flights", () => {
   });
 
   it("takes the same time in both directions", () => {
-    for (const { outbound, inbound } of offers) {
+    for (const { journeys } of offers) {
+      const [outbound, inbound] = journeys;
       expect(journeyMinutes(inbound)).toBe(journeyMinutes(outbound));
     }
   });
 
   it("gives every offer its own reference", () => {
-    const all = sampleDateOffers.flatMap((date) => date.offers);
+    const all = sampleDateOffers(lagosLondon).flatMap((date) => date.offers);
     expect(new Set(all.map((offer) => offer.reference)).size).toBe(all.length);
+  });
+});
+
+describe("flights for any search", () => {
+  const oneWay = (from: AirportCode, to: AirportCode, date = "2027-07-02") =>
+    sampleOffers({ ...lagosLondon, flights: [{ from, to, date }] });
+
+  it("goes where and when the search says", () => {
+    const found = oneWay("LOS", "DXB");
+    expect(found.length).toBeGreaterThan(5);
+    for (const { journeys } of found) {
+      expect(journeys).toHaveLength(1);
+      expect(firstLeg(journeys[0]).from).toBe("LOS");
+      expect(lastLeg(journeys[0]).to).toBe("DXB");
+      expect(firstLeg(journeys[0]).departs).toMatch(/^2027-07-02/);
+    }
+  });
+
+  it("does not send a short flight through a far away airport", () => {
+    for (const { journeys } of oneWay("LOS", "ABV")) {
+      expect(journeys[0].legs).toHaveLength(1);
+    }
+  });
+
+  it("allows for summer time", () => {
+    const landing = (date: string) => {
+      const direct = oneWay("LOS", "LHR", date).find(
+        ({ airline }) => airline === "virgin-atlantic",
+      )!;
+      return formatTime(lastLeg(direct.journeys[0]).arrives);
+    };
+    expect(landing("2027-01-08")).toBe("4:35pm");
+    expect(landing("2027-07-02")).toBe("5:35pm");
+  });
+
+  it("never leaves before the flight in front has landed", () => {
+    const sameDay = sampleOffers({
+      ...lagosLondon,
+      flights: lagosLondon.flights.map((flight) => ({
+        ...flight,
+        date: "2026-11-13",
+      })),
+    });
+    for (const { journeys } of sameDay) {
+      expect(firstLeg(journeys[1]).departs > lastLeg(journeys[0]).arrives).toBe(
+        true,
+      );
+    }
+  });
+
+  it("charges more for a better cabin, and less for one way", () => {
+    const fare = (search: FlightSearch) => farePrice(sampleOffers(search)[1]);
+    const economy = fare(lagosLondon);
+    expect(fare({ ...lagosLondon, cabin: "business" })).toBeGreaterThan(
+      economy,
+    );
+    expect(
+      fare({ ...lagosLondon, flights: lagosLondon.flights.slice(0, 1) }),
+    ).toBeLessThan(economy);
   });
 });
 
@@ -106,14 +178,14 @@ describe("smart filters", () => {
     ],
     ["under 900k", { maxPrice: 900_000 }],
   ])("reads %j", (sentence, expected) => {
-    expect(readSmartFilters(sentence)).toEqual(expected);
+    expect(readSmartFilters(sentence, "London")).toEqual(expected);
   });
 
   it("does not take a time or a duration for a price", () => {
-    expect(readSmartFilters("under 8 hours")).toBeNull();
+    expect(readSmartFilters("under 8 hours", "London")).toBeNull();
   });
 
   it("says so when it understands nothing", () => {
-    expect(readSmartFilters("somewhere warm")).toBeNull();
+    expect(readSmartFilters("somewhere warm", "London")).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import type { Contact, Phone, Traveller } from "../types";
 
-const EMPTY_PHONE: Phone = { country: "NG", number: "" };
+export const EMPTY_PHONE: Phone = { country: "NG", number: "" };
 
 export const emptyContact: Contact = {
   email: "",
@@ -9,8 +9,8 @@ export const emptyContact: Contact = {
 };
 
 /**
- * The sample group, filled in so the flow can be tried quickly. For real
- * customers, start with the same types and empty strings.
+ * Fill the first places in every group, so the flow can be tried quickly. For
+ * real customers, empty this list.
  */
 export const sampleTravellers: Traveller[] = [
   {

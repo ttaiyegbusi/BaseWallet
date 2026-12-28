@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleDateOffers } from "@/features/flights/data/sample-offers";
+import { sampleOffers } from "@/features/flights/data/sample-offers";
 import { buildSampleBooking } from "./data/sample-booking";
 import { findSeat, totalFee } from "./rules";
 import {
@@ -13,7 +13,17 @@ import {
 } from "./seat-reducer";
 import type { SeatBooking } from "./types";
 
-const sampleBooking = buildSampleBooking(sampleDateOffers[2].offers[0]);
+const sampleBooking = buildSampleBooking(
+  sampleOffers({
+    flights: [
+      { from: "LOS", to: "LHR", date: "2026-11-13" },
+      { from: "LHR", to: "LOS", date: "2026-11-15" },
+    ],
+    cabin: "economy",
+    group: { adult: 3, child: 2, infant: 1 },
+    checkedBags: 0,
+  })[0],
+);
 const GROUP = ["4C", "4D", "5A", "5B", "12A", "12B"];
 const next: SeatAction = { type: "next" };
 const back: SeatAction = { type: "back" };

@@ -1,16 +1,14 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Panel, panelCard } from "@/components/panel";
+import { TRIP_NAMES, groupTotal, tripType } from "@/features/flights/search";
 import type { Offer } from "@/features/flights/types";
 import { formatNaira } from "@/lib/format-naira";
-import { useBookingDraft } from "../draft-provider";
 import { priceLines, tripTotal } from "../price";
 
 /** For example "6 Travellers · Round Trip". */
-export function useTripNote(): string {
-  const count = useBookingDraft().draft.travellers.length;
-  return `${count} ${count === 1 ? "Traveller" : "Travellers"} · Round Trip`;
+export function tripNote({ search }: Offer): string {
+  const count = groupTotal(search.group);
+  return `${count} ${count === 1 ? "Traveller" : "Travellers"} · ${TRIP_NAMES[tripType(search)]}`;
 }
 
 interface PriceOverviewProps {
@@ -26,11 +24,11 @@ export function PriceOverview({
   seatFee,
   children,
 }: PriceOverviewProps) {
-  const count = useBookingDraft().draft.travellers.length;
+  const count = groupTotal(offer.search.group);
   const row = "flex min-h-[30px] items-center justify-between gap-3";
 
   return (
-    <Panel title="Price Overview" note={useTripNote()}>
+    <Panel title="Price Overview" note={tripNote(offer)}>
       <div className={`${panelCard} px-3 pt-[7px] pb-2.5`}>
         <dl>
           {priceLines(offer, count).map((line) => (

@@ -60,7 +60,7 @@ export function SortTabs({ offers, sort, onSort }: SortTabsProps) {
                 <>
                   {formatNairaShort(farePrice(first))}
                   <Dot />
-                  {formatDuration(journeyMinutes(first.outbound))}
+                  {formatDuration(journeyMinutes(first.journeys[0]))}
                 </>
               ) : (
                 "No results"

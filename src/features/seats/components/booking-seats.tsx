@@ -2,7 +2,9 @@
 
 import { useMemo } from "react";
 import { BackToSearch, BookingHeader } from "@/components/booking-header";
-import { useBookingDraft } from "@/features/booking/draft-provider";
+import { useTravellers } from "@/features/booking/use-travellers";
+import { departDateOf } from "@/features/flights/search";
+import type { FlightSearch } from "@/features/flights/types";
 import { toPassenger } from "@/features/travellers/format";
 import type { SeatBooking } from "../types";
 import { REVIEW_SEATS_ID } from "@/features/booking/components/review-booking";
@@ -11,16 +13,17 @@ import { SkipSeats } from "./skip-seats";
 
 interface BookingSeatsProps {
   booking: SeatBooking;
-  /** Used to work out how old each child is. */
-  departDate: string;
+  search: FlightSearch;
 }
 
 /** Choosing seats as a step of a new booking. */
 export function BookingSeats({
   booking: savedBooking,
-  departDate,
+  search,
 }: BookingSeatsProps) {
-  const { travellers } = useBookingDraft().draft;
+  const travellers = useTravellers(search);
+  // Used to work out how old each child is.
+  const departDate = departDateOf(search);
   // Show the names typed on the passenger page.
   const booking = useMemo(
     () => ({
@@ -48,7 +51,7 @@ export function BookingSeats({
           description="Pick a passenger, then tap a seat. Choose seats for each flight."
           currentStep="Select Seat"
           bookingReference={booking.reference}
-          before={<BackToSearch />}
+          before={<BackToSearch bookingReference={booking.reference} />}
           after={
             <SkipSeats
               href={reviewHref}

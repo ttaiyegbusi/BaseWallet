@@ -15,7 +15,8 @@ import {
 import { journeyMinutes, layovers, stopAirports } from "../journey";
 import { AIRLINE_NAMES, AIRPORTS } from "../places";
 import { formatDuration, formatMinuteOfDay } from "../time";
-import type { Cabin, Offer } from "../types";
+import { tripType } from "../search";
+import type { Cabin, FlightSearch, Offer } from "../types";
 import { SmartFilters } from "./smart-filters";
 
 const AIRPORTS_SHOWN = 4;
@@ -114,14 +115,18 @@ function limitsOf(values: number[]): Range {
   ];
 }
 
+const airportsOf = (offer: Offer) => offer.journeys.flatMap(stopAirports);
+
 interface FilterSidebarProps {
-  /** Every flight on the chosen date, before filtering. */
+  search: FlightSearch;
+  /** Every flight on the chosen date, before filtering. There is at least one. */
   offers: Offer[];
   filters: Filters;
   onChange: (change: Partial<Filters>) => void;
 }
 
 export function FilterSidebar({
+  search,
   offers,
   filters,
   onChange,
@@ -132,20 +137,17 @@ export function FilterSidebar({
     const fare = lowestFare(matching);
     return fare === null ? "No results" : `From ${formatNaira(fare)}`;
   };
-  const airports = unique(offers.flatMap((o) => stopAirports(o.outbound)));
+  const airports = unique(offers.flatMap(airportsOf));
   const airlines = unique(offers.map((offer) => offer.airline));
-  const longestWait = limitsOf(
-    offers.flatMap((offer) =>
-      [...layovers(offer.outbound), ...layovers(offer.inbound)].map(
-        (stop) => stop.minutes,
-      ),
-    ),
-  )[1];
+  const waits = offers.flatMap((offer) =>
+    offer.journeys.flatMap(layovers).map((stop) => stop.minutes),
+  );
+  const durations = limitsOf(offers.map((o) => journeyMinutes(o.journeys[0])));
   const group = `${panelCard} px-3 py-2`;
 
   return (
     <div className="flex flex-col gap-2">
-      <SmartFilters onApply={onChange} />
+      <SmartFilters flight={search.flights[0]} onApply={onChange} />
 
       <Panel title="Stops" collapsible>
         <div className={group}>
@@ -230,74 +232,81 @@ export function FilterSidebar({
             format={formatClock}
             onChange={(outboundTime) => onChange({ outboundTime })}
           />
-          <RangeFilter
-            name="Return"
-            limits={[0, DAY_END]}
-            step={30}
-            value={filters.returnTime}
-            format={formatClock}
-            onChange={(returnTime) => onChange({ returnTime })}
-          />
-        </div>
-      </Panel>
-
-      <Panel title="Flight duration" collapsible>
-        <div className={group}>
-          <RangeFilter
-            name="Duration"
-            limits={limitsOf(offers.map((o) => journeyMinutes(o.outbound)))}
-            step={SLIDER_MINUTES}
-            value={filters.duration}
-            format={formatDuration}
-            onChange={(duration) => onChange({ duration })}
-          />
-        </div>
-      </Panel>
-
-      <Panel title="Layovers" collapsible>
-        <div className={group}>
-          <RangeFilter
-            name="Layover duration"
-            limits={[0, longestWait]}
-            step={SLIDER_MINUTES}
-            value={filters.layover}
-            format={formatDuration}
-            onChange={(layover) => onChange({ layover })}
-          />
-        </div>
-      </Panel>
-
-      <Panel title="Connection airports" collapsible>
-        <div className={group}>
-          {airports
-            .slice(0, showAllAirports ? undefined : AIRPORTS_SHOWN)
-            .map((code) => (
-              <Option
-                key={code}
-                name={`${AIRPORTS[code].city} (${code})`}
-                note={fromPrice(
-                  offers.filter((o) => stopAirports(o.outbound).includes(code)),
-                )}
-                checked={filters.airports.includes(code)}
-                onChange={() =>
-                  onChange({ airports: toggle(filters.airports, code) })
-                }
-              />
-            ))}
-          {airports.length > AIRPORTS_SHOWN && (
-            <button
-              type="button"
-              aria-expanded={showAllAirports}
-              onClick={() => setShowAllAirports(!showAllAirports)}
-              className="w-full py-1 text-center text-xs text-brand-text"
-            >
-              {showAllAirports
-                ? "Show fewer airports"
-                : `Show all airports (${airports.length})`}
-            </button>
+          {tripType(search) === "return" && (
+            <RangeFilter
+              name="Return"
+              limits={[0, DAY_END]}
+              step={30}
+              value={filters.returnTime}
+              format={formatClock}
+              onChange={(returnTime) => onChange({ returnTime })}
+            />
           )}
         </div>
       </Panel>
+
+      {durations[0] < durations[1] && (
+        <Panel title="Flight duration" collapsible>
+          <div className={group}>
+            <RangeFilter
+              name="Duration"
+              limits={durations}
+              step={SLIDER_MINUTES}
+              value={filters.duration}
+              format={formatDuration}
+              onChange={(duration) => onChange({ duration })}
+            />
+          </div>
+        </Panel>
+      )}
+
+      {waits.length > 0 && (
+        <>
+          <Panel title="Layovers" collapsible>
+            <div className={group}>
+              <RangeFilter
+                name="Layover duration"
+                limits={[0, limitsOf(waits)[1]]}
+                step={SLIDER_MINUTES}
+                value={filters.layover}
+                format={formatDuration}
+                onChange={(layover) => onChange({ layover })}
+              />
+            </div>
+          </Panel>
+          <Panel title="Connection airports" collapsible>
+            <div className={group}>
+              {airports
+                .slice(0, showAllAirports ? undefined : AIRPORTS_SHOWN)
+                .map((code) => (
+                  <Option
+                    key={code}
+                    name={`${AIRPORTS[code].city} (${code})`}
+                    note={fromPrice(
+                      offers.filter((o) => airportsOf(o).includes(code)),
+                    )}
+                    checked={filters.airports.includes(code)}
+                    onChange={() =>
+                      onChange({ airports: toggle(filters.airports, code) })
+                    }
+                  />
+                ))}
+              {airports.length > AIRPORTS_SHOWN && (
+                <button
+                  type="button"
+                  aria-expanded={showAllAirports}
+                  onClick={() => setShowAllAirports(!showAllAirports)}
+                  className="w-full py-1 text-center text-xs text-brand-text"
+                >
+                  {showAllAirports
+                    ? "Show fewer airports"
+                    : `Show all airports (${airports.length})`}
+                </button>
+              )}
+            </div>
+          </Panel>
+        </>
+      )}
 
       <Panel title="Airlines" collapsible>
         <div className={group}>

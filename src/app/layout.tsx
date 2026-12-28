@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Reddit_Sans } from "next/font/google";
 import { BookingDraftProvider } from "@/features/booking/draft-provider";
 import "./globals.css";
 
@@ -9,6 +9,12 @@ const inter = Inter({
   axes: ["opsz"],
 });
 
+/** For the large headings on the home page. */
+const redditSans = Reddit_Sans({
+  variable: "--font-reddit-sans",
+  subsets: ["latin", "latin-ext"],
+});
+
 export const metadata: Metadata = {
   title: { default: "Basewallet", template: "%s | Basewallet" },
   description: "Book flights and manage your trips.",
@@ -16,7 +22,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${redditSans.variable} antialiased`}
+    >
       <body className="min-h-dvh font-sans">
         <BookingDraftProvider>{children}</BookingDraftProvider>
       </body>

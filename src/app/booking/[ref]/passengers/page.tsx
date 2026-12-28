@@ -22,7 +22,7 @@ export default async function PassengersPage({
         description="Review your itinerary, baggage and fare rules before you continue."
         currentStep="Passenger information"
         bookingReference={offer.reference}
-        before={<BackToSearch />}
+        before={<BackToSearch bookingReference={offer.reference} />}
       />
       <PassengerPage offer={offer} />
     </>

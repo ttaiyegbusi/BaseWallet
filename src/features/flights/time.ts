@@ -36,6 +36,39 @@ export function addDays(date: string, days: number): string {
   return addMinutes(`${date}T00:00`, days * 24 * 60).slice(0, 10);
 }
 
+const zoneFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** Local time in a time zone, allowing for summer time. */
+function toLocal(date: Date, timeZone: string): string {
+  let format = zoneFormats.get(timeZone);
+  if (!format) {
+    // Swedish dates are already written as 2026-11-13 23:00.
+    format = new Intl.DateTimeFormat("sv-SE", {
+      timeZone,
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+    zoneFormats.set(timeZone, format);
+  }
+  return format.format(date).replace(" ", "T");
+}
+
+export const localNow = (timeZone: string): string =>
+  toLocal(new Date(), timeZone);
+
+/** Local time in one zone, some minutes after a local time in another. */
+export function addMinutesAcrossZones(
+  local: string,
+  minutes: number,
+  fromZone: string,
+  toZone: string,
+): string {
+  const asUtc = read(local);
+  const zoneAhead = minutesBetween(local, toLocal(asUtc, fromZone));
+  const start = asUtc.getTime() - zoneAhead * MINUTE;
+  return toLocal(new Date(start + minutes * MINUTE), toZone);
+}
+
 export function minuteOfDay(local: string): number {
   const date = read(local);
   return date.getUTCHours() * 60 + date.getUTCMinutes();
@@ -87,6 +120,7 @@ export function formatDateTime(local: string): string {
 export function formatDateRange(from: string, to: string): string {
   const start = dateParts(from);
   const end = dateParts(to);
+  if (from === to) return formatDate(from);
   return start.month === end.month
     ? `${start.day}–${end.day} ${end.month}`
     : `${start.day} ${start.month}–${end.day} ${end.month}`;

@@ -1,8 +1,9 @@
 import { firstLeg, lastLeg } from "@/features/flights/journey";
+import { departDateOf } from "@/features/flights/search";
 import { AIRPORTS } from "@/features/flights/places";
 import { formatDate } from "@/features/flights/time";
 import type { Journey, Offer } from "@/features/flights/types";
-import { sampleTravellers } from "@/features/travellers/data/sample-travellers";
+import { travellersFor } from "@/features/travellers/group";
 import { toPassenger } from "@/features/travellers/format";
 import type {
   CabinItem,
@@ -136,7 +137,7 @@ function buildFlight(id: string, journey: Journey, sold: SoldSeats): Flight {
   };
 }
 
-/** The first journey is the way out and the second, if any, the way back. */
+/** Every second flight has different seats sold. */
 export function buildSampleSeats(
   reference: string,
   journeys: Journey[],
@@ -146,20 +147,22 @@ export function buildSampleSeats(
     reference,
     prices: { standard: 0, comfort: 15_000, exit: 25_000 },
     flights: journeys.map((journey, index) =>
-      index === 0
-        ? buildFlight("outbound", journey, soldOutbound)
-        : buildFlight("return", journey, soldReturn),
+      buildFlight(
+        `flight-${index + 1}`,
+        journey,
+        index % 2 === 0 ? soldOutbound : soldReturn,
+      ),
     ),
     passengers,
   };
 }
 
 export function buildSampleBooking(offer: Offer): SeatBooking {
-  const departDate = firstLeg(offer.outbound).departs.slice(0, 10);
+  const departDate = departDateOf(offer.search);
   return buildSampleSeats(
     offer.reference,
-    [offer.outbound, offer.inbound],
-    sampleTravellers.map((traveller, index) =>
+    offer.journeys,
+    travellersFor(offer.search.group).map((traveller, index) =>
       toPassenger(traveller, index, departDate),
     ),
   );

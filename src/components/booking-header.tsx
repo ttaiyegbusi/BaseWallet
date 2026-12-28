@@ -1,6 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  editSearchHref,
+  readReference,
+  resultsHref,
+} from "@/features/flights/search";
 import { PageHeader } from "./page-header";
 
 const STEPS = [
@@ -14,9 +19,10 @@ type Step = (typeof STEPS)[number];
 
 function stepHref(step: Step, bookingReference: string): string {
   const booking = `/booking/${bookingReference}`;
+  const search = readReference(bookingReference)?.search;
   switch (step) {
     case "Available flights":
-      return "/flights";
+      return search ? resultsHref(search) : "/";
     case "Flight details":
       return `${booking}/details`;
     case "Passenger information":
@@ -32,18 +38,21 @@ function stepHref(step: Step, bookingReference: string): string {
 export const stepRowButton =
   "flex h-[35px] items-center gap-2 rounded-lg bg-white px-2 text-sm text-body";
 
-/** Turn this into a link when the search page exists. */
-export function BackToSearch() {
+/** Opens the search page with this booking's search filled in. */
+export function BackToSearch({
+  bookingReference,
+}: {
+  bookingReference: string;
+}) {
+  const search = readReference(bookingReference)?.search;
   return (
-    <button
-      type="button"
-      disabled
-      title="The search page isn't built yet"
+    <Link
+      href={search ? editSearchHref(search) : "/"}
       className={stepRowButton}
     >
       <ChevronLeft aria-hidden="true" className="size-4" />
       Back to search
-    </button>
+    </Link>
   );
 }
 

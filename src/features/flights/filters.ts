@@ -7,8 +7,15 @@ import {
   stopAirports,
   stopCount,
 } from "./journey";
+import { tripType } from "./search";
 import { minuteOfDay } from "./time";
-import type { AirlineId, AirportCode, Cabin, Offer } from "./types";
+import type {
+  AirlineId,
+  AirportCode,
+  Cabin,
+  FlightSearch,
+  Offer,
+} from "./types";
 
 export type StopFilter = "0" | "1" | "2+";
 export type Range = [from: number, to: number];
@@ -51,6 +58,12 @@ export const NO_FILTERS: Filters = {
   maxPrice: null,
 };
 
+/** What is ticked when the results open. */
+export const filtersFor = (search: FlightSearch): Filters => ({
+  ...NO_FILTERS,
+  checkedBag: search.checkedBags > 0,
+});
+
 export const SORTS = {
   cheapest: "Cheapest",
   best: "Best",
@@ -68,23 +81,26 @@ const LONG_TRIP_MINUTES = 11 * 60;
 const RED_EYE_FROM = 21 * 60;
 
 export function stopFilterOf(offer: Offer): StopFilter {
-  const stops = stopCount(offer.outbound);
+  const stops = Math.max(...offer.journeys.map(stopCount));
   return stops >= 2 ? "2+" : stops === 1 ? "1" : "0";
 }
 
 export const isLongTrip = (offer: Offer): boolean =>
-  journeyMinutes(offer.outbound) > LONG_TRIP_MINUTES;
+  journeyMinutes(offer.journeys[0]) > LONG_TRIP_MINUTES;
 
 function isRedEye(offer: Offer): boolean {
-  const { departs } = firstLeg(offer.outbound);
+  const [outbound] = offer.journeys;
+  const { departs } = firstLeg(outbound);
   return (
     minuteOfDay(departs) >= RED_EYE_FROM &&
-    lastLeg(offer.outbound).arrives.slice(0, 10) > departs.slice(0, 10)
+    lastLeg(outbound).arrives.slice(0, 10) > departs.slice(0, 10)
   );
 }
 
 const mixesAirlines = (offer: Offer): boolean =>
-  new Set(offer.outbound.legs.map((leg) => leg.airline)).size > 1;
+  offer.journeys.some(
+    ({ legs }) => new Set(legs.map((leg) => leg.airline)).size > 1,
+  );
 
 const allows = <T>(chosen: T[], value: T) =>
   chosen.length === 0 || chosen.includes(value);
@@ -93,7 +109,9 @@ const inRange = (range: Range | null, value: number) =>
   range === null || (value >= range[0] && value <= range[1]);
 
 export function matches(offer: Offer, filters: Filters): boolean {
-  const { outbound, inbound } = offer;
+  const { journeys } = offer;
+  const [outbound, inbound] = journeys;
+  const isReturnTrip = tripType(offer.search) === "return";
   return (
     allows(filters.stops, stopFilterOf(offer)) &&
     (!filters.cabinBag || offer.cabinBagKg > 0) &&
@@ -104,13 +122,16 @@ export function matches(offer: Offer, filters: Filters): boolean {
     (!filters.redEye || isRedEye(offer)) &&
     (!filters.longer || isLongTrip(offer)) &&
     inRange(filters.outboundTime, minuteOfDay(firstLeg(outbound).departs)) &&
-    inRange(filters.returnTime, minuteOfDay(firstLeg(inbound).departs)) &&
+    (!isReturnTrip ||
+      inRange(filters.returnTime, minuteOfDay(firstLeg(inbound).departs))) &&
     inRange(filters.duration, journeyMinutes(outbound)) &&
-    [...layovers(outbound), ...layovers(inbound)].every((stop) =>
-      inRange(filters.layover, stop.minutes),
-    ) &&
+    journeys
+      .flatMap(layovers)
+      .every((stop) => inRange(filters.layover, stop.minutes)) &&
     (filters.airports.length === 0 ||
-      stopAirports(outbound).some((code) => filters.airports.includes(code))) &&
+      journeys
+        .flatMap(stopAirports)
+        .some((code) => filters.airports.includes(code))) &&
     allows(filters.airlines, offer.airline) &&
     (filters.maxPrice === null || farePrice(offer) <= filters.maxPrice)
   );
@@ -118,20 +139,24 @@ export function matches(offer: Offer, filters: Filters): boolean {
 
 const byPrice = (a: Offer, b: Offer) => farePrice(a) - farePrice(b);
 const byDuration = (a: Offer, b: Offer) =>
-  journeyMinutes(a.outbound) - journeyMinutes(b.outbound);
+  journeyMinutes(a.journeys[0]) - journeyMinutes(b.journeys[0]);
 const byDeparture = (a: Offer, b: Offer) =>
-  firstLeg(a.outbound).departs.localeCompare(firstLeg(b.outbound).departs);
+  firstLeg(a.journeys[0]).departs.localeCompare(
+    firstLeg(b.journeys[0]).departs,
+  );
 
 const COMPARE: Record<Sort, (a: Offer, b: Offer) => number> = {
   cheapest: byPrice,
   // Fewest stops first, then the lowest fare.
   best: (a, b) =>
-    stopCount(a.outbound) - stopCount(b.outbound) || byPrice(a, b),
+    stopCount(a.journeys[0]) - stopCount(b.journeys[0]) || byPrice(a, b),
   fastest: (a, b) => byDuration(a, b) || byPrice(a, b),
   "earliest-departure": byDeparture,
   "latest-departure": (a, b) => byDeparture(b, a),
   "earliest-arrival": (a, b) =>
-    lastLeg(a.outbound).arrives.localeCompare(lastLeg(b.outbound).arrives),
+    lastLeg(a.journeys[0]).arrives.localeCompare(
+      lastLeg(b.journeys[0]).arrives,
+    ),
 };
 
 export function sortOffers(offers: Offer[], sort: Sort): Offer[] {

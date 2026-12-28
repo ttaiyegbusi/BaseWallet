@@ -8,7 +8,6 @@ import {
   continueButton,
   PriceOverview,
 } from "@/features/booking/components/price-overview";
-import { firstLeg } from "@/features/flights/journey";
 import type { Offer } from "@/features/flights/types";
 import { TravellerForm } from "./traveller-form";
 
@@ -32,8 +31,7 @@ export function PassengerPage({ offer }: { offer: Offer }) {
     >
       <TravellerForm
         formId={formId}
-        departDate={firstLeg(offer.outbound).departs.slice(0, 10)}
-        returnDate={firstLeg(offer.inbound).departs.slice(0, 10)}
+        search={offer.search}
         nextHref={`/booking/${offer.reference}/seats`}
       />
     </BookingColumns>
