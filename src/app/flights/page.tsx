@@ -20,7 +20,7 @@ export default async function FlightsPage({
 
   return (
     <>
-      <SiteHeader account="sign-in" />
+      <SiteHeader />
       <FlightResults
         key={writeSearch(search)}
         search={search}

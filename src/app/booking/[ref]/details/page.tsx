@@ -24,7 +24,7 @@ export default async function DetailsPage({
 
   return (
     <>
-      <SiteHeader account="sign-in" />
+      <SiteHeader />
       <BookingHeader
         title="Flight details"
         description="Review your itinerary, baggage and fare rules before you continue."

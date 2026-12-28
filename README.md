@@ -90,7 +90,7 @@ correcting a name and cancelling open as pop-ups on the booking.
   route.
 - Review and Pay is put together from the other pages' cards until it is
   designed.
-- "Sign in", "Plan the whole trip with AI" and the other header items have no
+- "Plan the whole trip with AI" and the other header items have no
   pages yet.
 - The From, To, Cabin class, Travellers and Bags menus are simple versions, until
   their designs are ready.
