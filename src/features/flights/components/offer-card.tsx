@@ -10,6 +10,10 @@ import { AirlineLogo } from "./airline-logo";
 import { Bags } from "./bags";
 import { JourneySummary } from "./journey-summary";
 import { JourneyTimeline } from "./journey-timeline";
+import { OfferDetails } from "./offer-details";
+
+const label =
+  "col-start-1 row-start-1 transition-opacity duration-[250ms] ease-out";
 
 interface OfferCardProps {
   offer: Offer;
@@ -52,26 +56,24 @@ export function OfferCard({ offer, isOpen, onToggle }: OfferCardProps) {
         </div>
       </div>
 
-      {isOpen && (
-        <div id={detailsId} className={`${panelCard} mt-0.5 p-3`}>
-          {offer.journeys.map((journey, index) => (
-            <Fragment key={index}>
-              <h4
-                className={`font-semibold ${index === 0 ? "mb-4" : "mt-4 mb-3 border-t border-line pt-3"}`}
-              >
-                {index === 0 && !isMultiCity
-                  ? "Trip Details"
-                  : flightName(offer.search, index)}
-              </h4>
-              {shown.includes(journey) ? (
-                <JourneyTimeline journey={journey} cabin={offer.cabin} />
-              ) : (
-                <JourneySummary journey={journey} />
-              )}
-            </Fragment>
-          ))}
-        </div>
-      )}
+      <OfferDetails id={detailsId} isOpen={isOpen}>
+        {offer.journeys.map((journey, index) => (
+          <Fragment key={index}>
+            <h4
+              className={`font-semibold ${index === 0 ? "mb-4" : "mt-4 mb-3 border-t border-line pt-3"}`}
+            >
+              {index === 0 && !isMultiCity
+                ? "Trip Details"
+                : flightName(offer.search, index)}
+            </h4>
+            {shown.includes(journey) ? (
+              <JourneyTimeline journey={journey} cabin={offer.cabin} />
+            ) : (
+              <JourneySummary journey={journey} />
+            )}
+          </Fragment>
+        ))}
+      </OfferDetails>
 
       <button
         type="button"
@@ -80,11 +82,21 @@ export function OfferCard({ offer, isOpen, onToggle }: OfferCardProps) {
         onClick={onToggle}
         className="flex h-[34px] w-full items-center justify-center gap-2 text-brand-text"
       >
-        {isOpen ? "View less details" : "View more details"}
-        <span className="sr-only"> for {name}</span>
+        <span className="sr-only">
+          {isOpen ? "View less details" : "View more details"} for {name}
+        </span>
+        {/* Both wordings share one spot and fade into each other. */}
+        <span aria-hidden="true" className="grid text-center">
+          <span className={`${label} ${isOpen ? "opacity-0" : ""}`}>
+            View more details
+          </span>
+          <span className={`${label} ${isOpen ? "" : "opacity-0"}`}>
+            View less details
+          </span>
+        </span>
         <ChevronDown
           aria-hidden="true"
-          className={`size-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`size-4 transition-transform duration-[420ms] ease-glide ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
     </article>
