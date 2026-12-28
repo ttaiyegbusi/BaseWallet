@@ -3,7 +3,7 @@
 import { MapPin, Plus, Send, Sparkles } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, useReducer } from "react";
+import { type FormEvent, useReducer, useState } from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { AIRPORTS } from "@/features/flights/places";
 import {
@@ -11,12 +11,16 @@ import {
   readSearch,
   resultsHref,
 } from "@/features/flights/search";
-import type { AirportCode, Cabin } from "@/features/flights/types";
+import type { AirportCode } from "@/features/flights/types";
 import {
   EMPTY_FORM,
+  type FieldId,
   formFor,
+  type MenuFor,
+  nextField,
   readForm,
   rowsInUse,
+  type SearchAction,
   type SearchForm,
   searchReducer,
 } from "../form";
@@ -40,23 +44,34 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
   const search = readForm(form);
   const isMultiCity = trip === "multi-city";
 
-  const chooseCabin = (cabin: Cabin) =>
-    dispatch({ type: "chooseCabin", cabin });
+  const [openField, setOpenField] = useState<FieldId | null>(null);
 
-  // Multi City has no room for the cabin beside a flight.
-  const multiCityFields = (
-    <>
-      <CabinField asPill value={form.cabin} onChoose={chooseCabin} />
-      <button
-        type="button"
-        disabled={rows.length >= MAX_FLIGHTS}
-        onClick={() => dispatch({ type: "addFlight" })}
-        className="flex h-9 items-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap text-brand-text transition-colors disabled:text-muted"
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        Add flight
-      </button>
-    </>
+  const menuFor: MenuFor = (field) => ({
+    isOpen: openField === field,
+    // Closing one menu must not close another that has just opened.
+    onOpenChange: (isOpen) =>
+      setOpenField((current) =>
+        isOpen ? field : current === field ? null : current,
+      ),
+  });
+
+  /** Fills in a field and opens the next one that is still empty. */
+  function fillIn(field: FieldId, action: SearchAction) {
+    dispatch(action);
+    setOpenField(nextField(searchReducer(form, action), field));
+  }
+
+  /** The cabin has two places, and only the one on show can open. */
+  const cabinField = (asPill: boolean) => (
+    <CabinField
+      asPill={asPill}
+      value={form.cabin}
+      menu={{
+        ...menuFor("cabin"),
+        isOpen: openField === "cabin" && asPill === isMultiCity,
+      }}
+      onChoose={(cabin) => fillIn("cabin", { type: "chooseCabin", cabin })}
+    />
   );
 
   function handleSubmit(event: FormEvent) {
@@ -94,18 +109,15 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
                     }
                     returnDate={form.returnDate}
                     canRemove={isMultiCity && rows.length > 2}
-                    cabin={
-                      index === 0 && (
-                        <CabinField value={form.cabin} onChoose={chooseCabin} />
-                      )
-                    }
-                    onChange={(change) =>
-                      dispatch({ type: "changeRow", index, change })
+                    cabin={index === 0 && cabinField(false)}
+                    menuFor={menuFor}
+                    onChange={(field, change) =>
+                      fillIn(field, { type: "changeRow", index, change })
                     }
                     onSwap={() => dispatch({ type: "swap", index })}
                     onRemove={() => dispatch({ type: "removeFlight", index })}
                     onChooseReturn={(date) =>
-                      dispatch({ type: "chooseReturnDate", date })
+                      fillIn("return", { type: "chooseReturnDate", date })
                     }
                   />
                 </div>
@@ -113,20 +125,7 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
             ))}
           </AnimatePresence>
 
-          {/* On a phone these get a line of their own. */}
-          <div className="sm:hidden">
-            <Reveal
-              isShown={isMultiCity}
-              shownClass="grid-rows-[1fr]"
-              hiddenClass="grid-rows-[0fr]"
-            >
-              <div className="flex items-center gap-2 pb-2.5">
-                {multiCityFields}
-              </div>
-            </Reveal>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 sm:gap-y-2">
             <TravellersField
               value={form.group}
               onChange={(group) => dispatch({ type: "changeGroup", group })}
@@ -137,19 +136,32 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
                 dispatch({ type: "changeBags", checkedBags })
               }
             />
-            <div className="max-sm:hidden">
+            {/* No room for the cabin beside a flight in Multi City. On a phone
+                these get a line of their own. */}
+            <div className="max-sm:order-first max-sm:w-full">
               <Reveal
                 isShown={isMultiCity}
-                shownClass="grid-cols-[1fr]"
-                hiddenClass="grid-cols-[0fr]"
+                shownClass="grid-rows-[1fr] sm:grid-cols-[1fr]"
+                hiddenClass="grid-rows-[0fr] sm:grid-cols-[0fr] sm:grid-rows-[1fr]"
               >
-                <div className="flex items-center gap-2">{multiCityFields}</div>
+                <div className="flex items-center gap-2 max-sm:pb-2.5">
+                  {cabinField(true)}
+                  <button
+                    type="button"
+                    disabled={rows.length >= MAX_FLIGHTS}
+                    onClick={() => dispatch({ type: "addFlight" })}
+                    className="flex h-9 items-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap text-brand-text transition-colors disabled:text-muted"
+                  >
+                    <Plus aria-hidden="true" className="size-4" />
+                    Add flight
+                  </button>
+                </div>
               </Reveal>
             </div>
             <button
               type="submit"
               disabled={!search}
-              className="ml-auto flex h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-medium text-white transition-colors disabled:bg-panel disabled:text-seat-taken max-sm:h-11 max-sm:w-full"
+              className="ml-auto flex h-9 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-medium text-white transition-colors disabled:bg-panel disabled:text-seat-taken max-sm:mt-2 max-sm:h-11 max-sm:w-full"
             >
               Search
               <Send aria-hidden="true" className="size-4" />
@@ -171,7 +183,7 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
               <button
                 type="button"
                 onClick={() =>
-                  dispatch({
+                  fillIn(`to-${rows[0].id}`, {
                     type: "changeRow",
                     index: 0,
                     change: { from: HOME_AIRPORT, to: code },

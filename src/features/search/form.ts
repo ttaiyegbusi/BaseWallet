@@ -1,3 +1,4 @@
+import type { DropdownControl } from "@/components/dropdown";
 import {
   isAllowedGroup,
   MAX_FLIGHTS,
@@ -156,6 +157,34 @@ export function searchReducer(
 /** The rows that count for the kind of trip chosen. */
 export const rowsInUse = ({ trip, rows }: SearchForm): FlightRow[] =>
   trip === "multi-city" ? rows : rows.slice(0, 1);
+
+/** A field with a menu. The numbers are the ids of the rows. */
+export type FieldId =
+  `${"from" | "to" | "date"}-${number}` | "return" | "cabin";
+
+export type MenuFor = (field: FieldId) => DropdownControl;
+
+/**
+ * The empty field to go to after filling one in, or null when none is left.
+ * It finishes the same flight first, then goes on to what comes after it.
+ */
+export function nextField(form: SearchForm, filled: FieldId): FieldId | null {
+  const groups: [FieldId, string | null][][] = rowsInUse(form).map(
+    ({ id, from, to, date }) => [
+      [`from-${id}`, from],
+      [`to-${id}`, to],
+      [`date-${id}`, date],
+    ],
+  );
+  if (form.trip === "return") groups.push([["return", form.returnDate]]);
+  groups.push([["cabin", form.cabin]]);
+
+  const start = groups.findIndex((group) =>
+    group.some(([field]) => field === filled),
+  );
+  const inOrder = [...groups.slice(start), ...groups.slice(0, start)].flat();
+  return inOrder.find(([, value]) => value === null)?.[0] ?? null;
+}
 
 /** The finished search, or null while something still has to be filled in. */
 export function readForm(form: SearchForm): FlightSearch | null {

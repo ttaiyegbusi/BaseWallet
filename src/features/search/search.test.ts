@@ -4,6 +4,7 @@ import {
   EMPTY_FORM,
   formFor,
   type FlightRow,
+  nextField,
   readForm,
   type SearchAction,
   type SearchForm,
@@ -26,6 +27,40 @@ const goMulti: SearchAction = { type: "chooseTrip", trip: "multi-city" };
 const comeBack = (date: string): SearchAction => ({
   type: "chooseReturnDate",
   date,
+});
+
+describe("the next field to fill in", () => {
+  it("goes through one flight in order, whichever end comes first", () => {
+    expect(nextField(run([change(0, { to: "LHR" })]), "to-1")).toBe("from-1");
+    expect(nextField(run([change(0, { from: "LOS" })]), "from-1")).toBe("to-1");
+    expect(nextField(run([route]), "from-1")).toBe("date-1");
+    expect(nextField(run([route, depart]), "date-1")).toBe("cabin");
+    expect(nextField(run([depart]), "date-1")).toBe("from-1");
+  });
+
+  it("asks for the way back before the cabin", () => {
+    const form = run([goReturn, route, depart]);
+    expect(nextField(form, "date-1")).toBe("return");
+    expect(nextField(run([comeBack("2027-01-19")], form), "return")).toBe(
+      "cabin",
+    );
+  });
+
+  it("finishes each flight of a multi city trip in turn", () => {
+    const form = run([goMulti, route, depart]);
+    // The second flight already leaves from London.
+    expect(nextField(form, "date-1")).toBe("to-2");
+    const second = run([change(1, { to: "ACC" })], form);
+    expect(nextField(second, "to-2")).toBe("date-2");
+  });
+
+  it("comes back for a field that was skipped", () => {
+    expect(nextField(run([route, economy]), "cabin")).toBe("date-1");
+  });
+
+  it("stops when everything is filled in", () => {
+    expect(nextField(run([route, depart, economy]), "to-1")).toBeNull();
+  });
 });
 
 describe("finishing the form", () => {

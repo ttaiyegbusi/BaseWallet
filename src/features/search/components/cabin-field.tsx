@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from "lucide-react";
-import { Dropdown } from "@/components/dropdown";
+import { Dropdown, type DropdownControl } from "@/components/dropdown";
 import { CABIN_NAMES } from "@/features/flights/components/journey-timeline";
 import type { Cabin } from "@/features/flights/types";
 import { fieldCard, fieldPill, FieldText } from "./field";
@@ -8,17 +8,19 @@ interface CabinFieldProps {
   value: Cabin | null;
   /** A pill takes less room, for when there are several flights. */
   asPill?: boolean;
+  menu: DropdownControl;
   onChoose: (cabin: Cabin) => void;
 }
 
-export function CabinField({ value, asPill, onChoose }: CabinFieldProps) {
+export function CabinField({ value, asPill, menu, onChoose }: CabinFieldProps) {
   const name = value && CABIN_NAMES[value];
   const arrow = (
     <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
   );
   return (
     <Dropdown
-      align="right"
+      control={menu}
+      align={asPill ? "left" : "right"}
       className={asPill ? "" : `${fieldCard} size-full`}
       trigger={
         asPill ? (
@@ -46,10 +48,13 @@ export function CabinField({ value, asPill, onChoose }: CabinFieldProps) {
     >
       {(close) => (
         <ul aria-label="Cabin class">
-          {(Object.keys(CABIN_NAMES) as Cabin[]).map((cabin) => (
+          {(Object.keys(CABIN_NAMES) as Cabin[]).map((cabin, index) => (
             <li key={cabin}>
               <button
                 type="button"
+                data-autofocus={
+                  (value ? cabin === value : index === 0) || undefined
+                }
                 aria-pressed={cabin === value}
                 onClick={() => {
                   onChoose(cabin);

@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TripType } from "@/features/flights/types";
-import type { FlightRow } from "../form";
+import type { FieldId, FlightRow, MenuFor } from "../form";
 import { DateField } from "./date-field";
 import { glideClass, Reveal } from "./reveal";
 import { RouteField } from "./route-field";
@@ -37,7 +37,8 @@ interface FlightFieldsProps {
   canRemove: boolean;
   /** Only the first flight has it. */
   cabin?: ReactNode;
-  onChange: (change: Partial<FlightRow>) => void;
+  menuFor: MenuFor;
+  onChange: (field: FieldId, change: Partial<FlightRow>) => void;
   onSwap: () => void;
   onRemove: () => void;
   onChooseReturn: (date: string) => void;
@@ -52,6 +53,7 @@ export function FlightFields({
   returnDate = null,
   canRemove,
   cabin,
+  menuFor,
   onChange,
   onSwap,
   onRemove,
@@ -69,6 +71,7 @@ export function FlightFields({
     >
       <RouteField
         row={row}
+        menuFor={menuFor}
         className={`min-w-0 lg:basis-0 ${glideClass} ${ROUTE[trip]}`}
         onChange={onChange}
         onSwap={onSwap}
@@ -81,12 +84,13 @@ export function FlightFields({
         >
           <DateField
             label="Departure"
+            menu={menuFor(`date-${row.id}`)}
             isNarrow={isReturn}
             className="min-w-0 grow basis-0"
             value={row.date}
             marked={isReturn ? returnDate : undefined}
             earliest={earliest}
-            onChoose={(date) => onChange({ date })}
+            onChoose={(date) => onChange(`date-${row.id}`, { date })}
           />
           {isFirst && (
             <Reveal
@@ -96,6 +100,8 @@ export function FlightFields({
             >
               <DateField
                 label="Return"
+                menu={menuFor("return")}
+                align="right"
                 isNarrow
                 value={returnDate}
                 marked={row.date}

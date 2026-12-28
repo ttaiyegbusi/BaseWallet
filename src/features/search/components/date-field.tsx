@@ -1,20 +1,25 @@
 import { Calendar as CalendarIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { Dropdown } from "@/components/dropdown";
+import { Dropdown, type DropdownControl } from "@/components/dropdown";
 import { dateParts, formatDate } from "@/features/flights/time";
 import { Calendar } from "./calendar";
 import { fieldCard, FieldText } from "./field";
 
 interface DateFieldProps extends ComponentProps<typeof Calendar> {
   label: string;
+  menu: DropdownControl;
   /** Leaves out the picture on phones, where two dates share a line. */
   isNarrow?: boolean;
+  /** The side of the field that the calendar lines up with. */
+  align?: "left" | "right";
   className?: string;
 }
 
 export function DateField({
   label,
+  menu,
   isNarrow,
+  align = "left",
   className = "",
   onChoose,
   ...calendar
@@ -22,7 +27,8 @@ export function DateField({
   const { value } = calendar;
   return (
     <Dropdown
-      align="left"
+      control={menu}
+      align={align}
       className={`${fieldCard} ${className}`}
       trigger={
         <>

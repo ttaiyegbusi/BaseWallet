@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { useId, useState } from "react";
-import { Dropdown } from "@/components/dropdown";
+import { Dropdown, type DropdownControl } from "@/components/dropdown";
 import { AIRPORTS } from "@/features/flights/places";
 import type { AirportCode } from "@/features/flights/types";
 import { findAirports } from "../find-airports";
@@ -34,7 +34,7 @@ function AirportList({ label, value, exclude, onChoose }: AirportListProps) {
   return (
     <div className="p-2 text-left">
       <input
-        autoFocus
+        data-autofocus
         role="combobox"
         aria-label={`${label}: city or airport`}
         aria-expanded="true"
@@ -110,17 +110,20 @@ function AirportList({ label, value, exclude, onChoose }: AirportListProps) {
 interface AirportFieldProps extends AirportListProps {
   Icon: LucideIcon;
   align: "left" | "right";
+  menu: DropdownControl;
 }
 
 export function AirportField({
   Icon,
   align,
+  menu,
   onChoose,
   ...list
 }: AirportFieldProps) {
   const { label, value } = list;
   return (
     <Dropdown
+      control={menu}
       align={align}
       className="min-w-0 flex-1"
       trigger={

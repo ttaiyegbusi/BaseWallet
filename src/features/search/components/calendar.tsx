@@ -145,6 +145,7 @@ export function Calendar({ value, marked, earliest, onChoose }: CalendarProps) {
               key={day}
               type="button"
               data-day={day}
+              data-autofocus={day === focused || undefined}
               aria-label={formatDay(day)}
               aria-pressed={day === value}
               disabled={day < first || day > last}

@@ -1,12 +1,13 @@
 import { ArrowRightLeft, PlaneLanding, PlaneTakeoff } from "lucide-react";
-import type { FlightRow } from "../form";
+import type { FieldId, FlightRow, MenuFor } from "../form";
 import { AirportField } from "./airport-field";
 import { fieldCard } from "./field";
 
 interface RouteFieldProps {
   row: FlightRow;
   className: string;
-  onChange: (change: Partial<FlightRow>) => void;
+  menuFor: MenuFor;
+  onChange: (field: FieldId, change: Partial<FlightRow>) => void;
   onSwap: () => void;
 }
 
@@ -14,6 +15,7 @@ interface RouteFieldProps {
 export function RouteField({
   row,
   className,
+  menuFor,
   onChange,
   onSwap,
 }: RouteFieldProps) {
@@ -22,11 +24,12 @@ export function RouteField({
     <div className={`${fieldCard} flex items-center gap-2 ${className}`}>
       <AirportField
         label="From"
+        menu={menuFor(`from-${row.id}`)}
         Icon={PlaneTakeoff}
         align="left"
         value={row.from}
         exclude={row.to}
-        onChoose={(from) => onChange({ from })}
+        onChoose={(from) => onChange(`from-${row.id}`, { from })}
       />
       <span aria-hidden="true" className={line} />
       <button
@@ -41,11 +44,12 @@ export function RouteField({
       <span aria-hidden="true" className={line} />
       <AirportField
         label="To"
+        menu={menuFor(`to-${row.id}`)}
         Icon={PlaneLanding}
         align="right"
         value={row.to}
         exclude={row.from}
-        onChoose={(to) => onChange({ to })}
+        onChoose={(to) => onChange(`to-${row.id}`, { to })}
       />
     </div>
   );
