@@ -1,5 +1,31 @@
+import type { TravellerType } from "@/features/travellers/types";
+
 export type AirportCode =
-  "LOS" | "LHR" | "CMN" | "CDG" | "AMS" | "FRA" | "ADD" | "MAD";
+  | "LOS"
+  | "ABV"
+  | "PHC"
+  | "KAN"
+  | "ACC"
+  | "NBO"
+  | "ADD"
+  | "CMN"
+  | "RAK"
+  | "CAI"
+  | "JNB"
+  | "CPT"
+  | "ZNZ"
+  | "LHR"
+  | "MAN"
+  | "CDG"
+  | "AMS"
+  | "FRA"
+  | "MAD"
+  | "IST"
+  | "DXB"
+  | "DOH"
+  | "JFK"
+  | "IAH"
+  | "YYZ";
 
 export type AirlineId =
   | "air-france"
@@ -35,13 +61,37 @@ export interface Journey {
   legs: Leg[];
 }
 
-/** A return trip that can be booked. Prices are in naira, per traveller. */
+export type TripType = "one-way" | "return" | "multi-city";
+
+/** One flight asked for in a search. */
+export interface SearchedFlight {
+  from: AirportCode;
+  to: AirportCode;
+  /** For example "2026-11-13". */
+  date: string;
+}
+
+/** How many of each are flying. */
+export type GroupSize = Record<TravellerType, number>;
+
+export interface FlightSearch {
+  /** In travel order. A return trip has two. */
+  flights: SearchedFlight[];
+  cabin: Cabin;
+  group: GroupSize;
+  /** Checked bags wanted for each traveller. */
+  checkedBags: number;
+}
+
+/** A trip that can be booked. Prices are in naira, per traveller. */
 export interface Offer {
   /** Used in the address of every booking page. */
   reference: string;
+  /** The search this trip answers. */
+  search: FlightSearch;
   airline: AirlineId;
-  outbound: Journey;
-  inbound: Journey;
+  /** One for each flight searched for, in the same order. */
+  journeys: Journey[];
   baseFare: number;
   taxes: number;
   flexibleTicket: number;
@@ -52,9 +102,8 @@ export interface Offer {
   hasWifi: boolean;
 }
 
-/** Every offer for one pair of travel dates. */
+/** Every offer for one set of travel dates. */
 export interface DateOffers {
-  departDate: string;
-  returnDate: string;
+  search: FlightSearch;
   offers: Offer[];
 }

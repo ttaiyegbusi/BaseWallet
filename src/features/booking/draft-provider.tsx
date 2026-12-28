@@ -8,17 +8,10 @@ import {
   useMemo,
   useState,
 } from "react";
-import {
-  type Filters,
-  NO_FILTERS,
-  type Sort,
-} from "@/features/flights/filters";
+import type { Filters, Sort } from "@/features/flights/filters";
 import type { BookingChanges } from "@/features/bookings/changes";
 import type { FlightSeats } from "@/features/seats/rules";
-import {
-  emptyContact,
-  sampleTravellers,
-} from "@/features/travellers/data/sample-travellers";
+import { emptyContact } from "@/features/travellers/data/sample-travellers";
 import type { Contact, Traveller } from "@/features/travellers/types";
 
 /** What the user has chosen so far. It is lost when the page reloads. */
@@ -26,9 +19,11 @@ export interface BookingDraft {
   /** Null until another date than the one searched for is picked. */
   departDate: string | null;
   sort: Sort;
-  filters: Filters;
+  /** Null until the user changes the ones the search starts with. */
+  filters: Filters | null;
   contact: Contact;
-  travellers: Traveller[];
+  /** Details typed in, by traveller. */
+  travellers: Record<string, Traveller>;
   /** Seats on each flight, by booking reference. */
   seats: Record<string, FlightSeats[]>;
   /** Bags, names and cancellations on booked flights, by reference. */
@@ -38,9 +33,9 @@ export interface BookingDraft {
 const EMPTY_DRAFT: BookingDraft = {
   departDate: null,
   sort: "cheapest",
-  filters: NO_FILTERS,
+  filters: null,
   contact: emptyContact,
-  travellers: sampleTravellers,
+  travellers: {},
   seats: {},
   changes: {},
 };

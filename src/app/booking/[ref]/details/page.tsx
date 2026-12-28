@@ -30,7 +30,7 @@ export default async function DetailsPage({
         description="Review your itinerary, baggage and fare rules before you continue."
         currentStep="Flight details"
         bookingReference={offer.reference}
-        before={<BackToSearch />}
+        before={<BackToSearch bookingReference={offer.reference} />}
       />
       <BookingColumns
         offer={offer}

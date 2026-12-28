@@ -42,7 +42,12 @@ export function everyoneSeated({
   passengers,
   flights,
 }: Pick<SeatBooking, "passengers" | "flights">): string {
-  const where = flights.length === 1 ? "this flight" : "both flights";
+  const where =
+    flights.length === 1
+      ? "this flight"
+      : flights.length === 2
+        ? "both flights"
+        : `all ${flights.length} flights`;
   if (passengers.length === 1) {
     return `${passengers[0].fullName} has a seat on ${where}`;
   }

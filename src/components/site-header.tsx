@@ -5,16 +5,17 @@ import {
   Radar,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 import { AccountMenu } from "./account-menu";
 import { Flag } from "./flag";
 import { Logo } from "./logo";
 
-// These become links once the pages behind them exist.
+// The others become links once the pages behind them exist.
 const NAV_ITEMS = [
-  { name: "Flights", Icon: Plane, isCurrent: true },
-  { name: "Trip Planner", Icon: Sparkles, isCurrent: false },
-  { name: "Flight Tracker", Icon: Radar, isCurrent: false },
+  { name: "Trip Planner", Icon: Sparkles },
+  { name: "Flight Tracker", Icon: Radar },
 ];
+const NAV_ITEM = "flex h-8 items-center gap-2 rounded-full px-2.5";
 
 interface SiteHeaderProps {
   /** Hidden while the user fills in a form. */
@@ -28,14 +29,17 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   return (
     <header className="relative flex h-17 items-center justify-between bg-white px-4 lg:pr-7 lg:pl-11">
-      <Logo />
+      <Link href="/" className="rounded-sm">
+        <Logo />
+      </Link>
       {showNav && (
         <div className="absolute left-1/2 hidden -translate-x-[calc(50%+23px)] gap-2 text-sm font-medium text-muted lg:flex">
-          {NAV_ITEMS.map(({ name, Icon, isCurrent }) => (
-            <span
-              key={name}
-              className={`flex h-8 items-center gap-2 rounded-full px-2.5 ${isCurrent ? "bg-brand-soft text-brand" : ""}`}
-            >
+          <Link href="/" className={`${NAV_ITEM} bg-brand-soft text-brand`}>
+            <Plane aria-hidden="true" className="size-[18px]" />
+            Flights
+          </Link>
+          {NAV_ITEMS.map(({ name, Icon }) => (
+            <span key={name} className={NAV_ITEM}>
               <Icon aria-hidden="true" className="size-[18px]" />
               {name}
             </span>

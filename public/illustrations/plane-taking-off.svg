@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 838 350 134" width="312" height="119">
+  <defs>
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="840" x2="0" y2="918"><stop stop-color="#66c7ee"/><stop offset="1" stop-color="#9adff5"/></linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="0" y1="850" x2="0" y2="918"><stop stop-color="#559cf7"/><stop offset="1" stop-color="#8abcfa"/></linearGradient>
+    <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="302" y1="916" x2="130" y2="960"><stop stop-color="#cbe2fd"/><stop offset="1" stop-color="#e9f4fe"/></linearGradient>
+  </defs>
+  <path fill="url(#c)" d="m302 916-168 38 8 4 58-2.500L298 919ZM200 956.500l-42 13.500 40-10Z"/>
+  <g stroke="#4c86c6" stroke-width=".9" stroke-linejoin="round">
+    <path fill="url(#a)" d="m386 893 24-10-2 33-5.500 1.500Z"/>
+    <path fill="url(#a)" d="m384 872-64-14-8.500-9-3 3 7.500 11.500 44 18.500Z"/>
+    <path fill="url(#b)" d="m327 897-24.500-16.500-7.500 4 6.500 19 12 .5Z"/>
+    <path fill="url(#b)" d="m302.500 911 12-7L450 842.500c5-2 11-2 14 .5l8 .200c5 .500 6 3 4 6.800-6 10-27 20-60 34L362 906c-13 5-26 8-34 9.500l-25 1Z"/>
+    <path fill="url(#a)" stroke="none" d="M329 897 450 843c5-2 11-2 14 .5l8 .2c5 .5 5 3 3 6.800l-2.500 3.500c-15 1-35 10-62 22.500-20 9-36 19-50 21.500-13 3-21 4-32-1Z"/>
+    <path fill="none" d="m302.500 911 12-7L450 842.500c5-2 11-2 14 .5l8 .200c5 .500 6 3 4 6.800-6 10-27 20-60 34L362 906c-13 5-26 8-34 9.500l-25 1Z"/>
+    <path fill="url(#a)" d="m314.500 904.500-34-5-1.500 2 23.500 10.500Z"/>
+    <path fill="#e9f7fd" d="m455.500 844.500 9-1.500-7 3.500c-1.500.5-3-1-2-2Z"/>
+  </g>
+  <path stroke="#fff" stroke-width="2.200" stroke-linecap="round" d="m328 902.500 34.500-15.500M404 867.500l37-16.500"/>
+</svg>

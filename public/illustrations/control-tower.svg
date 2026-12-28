@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1396 460 192 460" width="171" height="410">
+  <g stroke="#4c86c6" stroke-width=".9" stroke-linejoin="round">
+    <path fill="#f6faff" stroke="none" d="M1447.500 731h88v189h-88z"/>
+    <path fill="#bddbfc" stroke="none" d="M1517 731h18.500v81l-20 13c4-26 4-60 1.500-94Z"/>
+    <path fill="none" d="M1447.500 731l-1 189M1535.500 731v189"/>
+    <path fill="#f6faff" d="M1427 551.500 1403 567l-3 30 24 24 16 29 7.500 30v24h-5.500l3 9v17h92v-17l2-9-4.500-1.500V680l7.500-31 18-29 22-24v-29l-26-15.500-65-4Z"/>
+    <path fill="#bddbfc" stroke="none" d="m1555 552 26 15.500v29L1559 620l-18 28.500-23.500-3L1553 586Z"/>
+    <path fill="#a2cff7" stroke="none" d="m1440.500 651 26.500-4v33l-19.500.5ZM1514.500 646l27 3-7.500 31.500-19.500-.5Z"/>
+    <path fill="#dbf2f7" stroke="none" d="m1467 647 23-5.500 24.500 4.500c3 11 3 23 .5 34h-49c-1-11-1-22 1-33Z"/>
+    <path stroke="#a2cbfa" stroke-width="2" d="M1490 641.500V680"/>
+    <path fill="#a2cbfa" stroke="none" d="M1443 705h13v24h-11v-15ZM1526 704l12.500 1-1.500 9v15h-11Z"/>
+    <path stroke="#3a6fb3" stroke-width="2.600" d="M1445 729h92"/>
+    <path fill="none" d="M1427 551.500 1403 567l-3 30 24 24 16 29 7.500 30v24h-5.500l3 9v17M1537 730v-17l2-9-4.500-1.500V680l7.500-31 18-29 22-24v-29l-26-15.500"/>
+    <path fill="#6dadf8" stroke="none" d="M1451.500 549.500h14.500v8h-14.500ZM1516 549.500h15v9l-15-1ZM1410 563l4.500-3v2.500l-4.500 2.500ZM1567.500 560l5 3v2l-5-2.500Z"/>
+    <path fill="#b8e5f6" d="M1451.500 562l15.500-.5v13l9 54.500-13.500 1-11-55ZM1516 561l15 .5v13l-11.500 55-13.500-.500 10-55ZM1410 569.500l5-2.500v20.500l18 24.500 10.500 19-4 3-10-18-19.500-25Z"/>
+    <path fill="#b0dce9" d="m1573 569.500-6-2.500v20.500l-19 24.500-10 19 5.500 3.500 9-18 20-26Z"/>
+    <path fill="#b8e5f6" d="M1450.500 687h5v15h-5zM1466 686h18v16h-18zM1497.500 685.500h17.500v16.500h-17.500zM1526.500 686h4v16h-4zM1450.500 693.500h5M1466 693h18M1497.500 693.500h17.500M1526.500 694.500h4"/>
+    <path fill="#f6faff" d="m1491 494-65 6-28 24 7 16h4l22-20 60-6Z"/>
+    <path fill="#bddbfc" stroke="none" d="m1491 494 67 6 28 23-6 16h-6l-17-19-66-6Z"/>
+    <path fill="#6dadf8" stroke="none" d="M1526 472c13 6 23 15 31 28l-66-6 21-5c11-3 15-7 14-17Z"/>
+    <path fill="#2b5fa4" stroke="none" d="M1421 503c14-27 40-40 70-40 13 0 25 3 35 8v3c0 9-4 12-14 15l-21 5-65 6Z"/>
+    <path fill="#b8e5f6" d="m1430 520 61-6 66 6 17 17-8 21-11-6-65-4.500-63 4-11 6-7-19Z"/>
+    <path stroke="#4fa9c8" d="m1431.500 524 4.500 20.500M1491.500 515v29M1554.500 523l-4.500 26"/>
+    <path stroke="#fff" stroke-opacity=".45" stroke-width="4" d="m1444 543 42-22"/>
+    <path stroke="#fff" stroke-opacity=".45" stroke-width="1.800" d="m1449 547 41-22M1494 544l42-23M1502 544l42-22"/>
+  </g>
+</svg>

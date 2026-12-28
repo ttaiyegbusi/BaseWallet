@@ -1,4 +1,4 @@
-import { TERMINALS } from "@/features/flights/data/sample-offers";
+import { terminalOf } from "@/features/flights/data/sample-offers";
 import { landingTime } from "@/features/flights/journey";
 import { addMinutes } from "@/features/flights/time";
 import type {
@@ -263,9 +263,9 @@ function buildJourney(
       airline,
       flightNumber: flight.number,
       from,
-      fromTerminal: TERMINALS[from],
+      fromTerminal: terminalOf(from),
       to,
-      toTerminal: TERMINALS[to],
+      toTerminal: terminalOf(to),
       departs,
       arrives,
       minutes: flown,

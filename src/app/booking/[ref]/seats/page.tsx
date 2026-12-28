@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { BookingSeats } from "@/features/seats/components/booking-seats";
 import { getOffer } from "@/features/flights/data/get-offers";
-import { firstLeg } from "@/features/flights/journey";
 import { getSeatBooking } from "@/features/seats/data/get-seat-booking";
 
 export const metadata: Metadata = { title: "Select seats" };
@@ -21,10 +20,7 @@ export default async function SeatsPage({
   return (
     <>
       <SiteHeader />
-      <BookingSeats
-        booking={booking}
-        departDate={firstLeg(offer.outbound).departs.slice(0, 10)}
-      />
+      <BookingSeats booking={booking} search={offer.search} />
     </>
   );
 }

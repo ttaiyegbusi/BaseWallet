@@ -1,54 +1,71 @@
-"use client";
-
 import { ArrowRight, PencilLine } from "lucide-react";
-import { useBookingDraft } from "@/features/booking/draft-provider";
-import { groupSummary } from "@/features/travellers/format";
+import Link from "next/link";
+import { Fragment } from "react";
+import { groupSizeSummary } from "@/features/travellers/format";
+import { AIRPORTS } from "../places";
+import {
+  departDateOf,
+  editSearchHref,
+  lastDateOf,
+  TRIP_NAMES,
+  tripType,
+} from "../search";
 import { dateParts, formatDate } from "../time";
+import type { AirportCode, FlightSearch } from "../types";
 import { Dot } from "./dot";
+import { CABIN_NAMES } from "./journey-timeline";
 
-interface TripBarProps {
-  departDate: string;
-  returnDate: string;
-}
+const longDate = (date: string): string => formatDate(date).replace(" ", ", ");
 
-function longDate(date: string): string {
-  return formatDate(date).replace(" ", ", ");
+/** Every place on the way. A return trip is shown by its outbound flight. */
+function placesOf(search: FlightSearch): AirportCode[] {
+  const { flights } = search;
+  if (tripType(search) !== "multi-city")
+    return [flights[0].from, flights[0].to];
+  return flights.flatMap(({ from, to }, index) =>
+    // Leaving from where the last flight landed doesn't need saying twice.
+    index > 0 && flights[index - 1].to === from ? [to] : [from, to],
+  );
 }
 
 /** The search these flights belong to. */
-export function TripBar({ departDate, returnDate }: TripBarProps) {
-  const { travellers } = useBookingDraft().draft;
+export function TripBar({ search }: { search: FlightSearch }) {
+  const departDate = departDateOf(search);
+  const lastDate = lastDateOf(search);
   return (
     <section
       aria-label="Your search"
       className="rounded-2xl bg-[#d2e7fd] p-0.5 text-sm"
     >
-      <h2 className="flex h-9 items-center gap-1 px-3 font-semibold">
-        Lagos (LOS)
-        <ArrowRight aria-label="to" className="size-3.5" />
-        London Heathrow (LHR)
+      <h2 className="flex min-h-9 flex-wrap items-center gap-x-1 px-3 py-1.5 font-semibold">
+        {placesOf(search).map((code, index) => (
+          <Fragment key={index}>
+            {index > 0 && <ArrowRight aria-label="to" className="size-3.5" />}
+            {AIRPORTS[code].shortName ?? AIRPORTS[code].city} ({code})
+          </Fragment>
+        ))}
       </h2>
       <div className="flex min-h-9 items-center justify-between gap-3 rounded-[14px] bg-white px-3 py-1.5">
         <p className="text-[13px] text-body">
-          {longDate(departDate)} – {longDate(returnDate)}{" "}
-          {dateParts(returnDate).year}
+          {longDate(departDate)}
+          {lastDate !== departDate && ` – ${longDate(lastDate)}`}{" "}
+          {dateParts(lastDate).year}
           <Dot />
-          <span className="whitespace-nowrap">Round Trip</span>
+          <span className="whitespace-nowrap">
+            {TRIP_NAMES[tripType(search)]}
+          </span>
           <Dot />
-          {groupSummary(travellers)}
+          {groupSizeSummary(search.group)}
           <Dot />
-          Economy
+          {CABIN_NAMES[search.cabin]}
         </p>
-        {/* Turn this into a link when the search page exists. */}
-        <button
-          type="button"
-          disabled
-          title="The search page isn't built yet"
+        <Link
+          href={editSearchHref(search)}
           className="flex shrink-0 items-center gap-1.5 text-brand-text"
         >
           Edit Search
           <PencilLine aria-hidden="true" className="size-3.5" />
-        </button>
+        </Link>
       </div>
     </section>
   );

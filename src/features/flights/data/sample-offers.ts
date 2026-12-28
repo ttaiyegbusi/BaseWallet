@@ -1,50 +1,80 @@
-import { landingTime } from "../journey";
-import { addDays, addMinutes } from "../time";
+import { firstLeg, landingTime, lastLeg } from "../journey";
+import { AIRPORTS } from "../places";
+import { departDateOf, shiftDates, tripType, writeReference } from "../search";
+import { addMinutes, dateParts } from "../time";
 import type {
   AirlineId,
   AirportCode,
+  Cabin,
   DateOffers,
+  FlightSearch,
   Journey,
   Leg,
   Offer,
+  SearchedFlight,
+  TripType,
 } from "../types";
 
-/** The dates searched for. */
-export const SEARCHED_DATE = "2026-11-13";
-const NIGHTS_AWAY = 2;
+/** Naira per traveller, for a return trip between Lagos and London. */
 const TAXES = 230_000;
 const FLEXIBLE_TICKET = 60_000;
 
-/** Days either side of the searched date, and what they add to every fare. */
-const DATE_PRICES = [
-  { days: -2, extra: 60_000 },
-  { days: -1, extra: 30_000 },
-  { days: 0, extra: 0 },
-  { days: 1, extra: 90_000 },
-  { days: 2, extra: 110_000 },
-];
+/** What each day of the week adds to the fare. */
+const DAY_PRICES: Record<string, number> = {
+  Mon: 40_000,
+  Tue: 20_000,
+  Wed: 60_000,
+  Thu: 30_000,
+  Fri: 0,
+  Sat: 90_000,
+  Sun: 110_000,
+};
 
-export const TERMINALS: Record<AirportCode, string> = {
+/** Each flight's share of a return fare. */
+const FLIGHT_SHARE: Record<TripType, number> = {
+  return: 0.5,
+  "one-way": 0.6,
+  "multi-city": 0.55,
+};
+
+const CABIN_PRICES: Record<Cabin, number> = {
+  economy: 1,
+  premium: 1.6,
+  business: 3.2,
+};
+
+/** Days either side of the search that the results page shows. */
+const DAYS_AROUND = [-2, -1, 0, 1, 2];
+/** Shortest time between landing and the next flight searched for. */
+const TURNAROUND_MINUTES = 90;
+/** A stop is left out when it makes the trip this much longer. */
+const LONGEST_DETOUR = 1.7;
+const LAGOS_TO_LONDON_KM = 5_000;
+
+/** Airports without a terminal here are given Terminal 1. */
+const TERMINALS: Partial<Record<AirportCode, string>> = {
   LOS: "Terminal 2",
   LHR: "Terminal 4",
-  CMN: "Terminal 1",
   CDG: "Terminal 2E",
-  AMS: "Terminal 1",
-  FRA: "Terminal 1",
   ADD: "Terminal 2",
   MAD: "Terminal 4",
+  DXB: "Terminal 3",
+  JFK: "Terminal 4",
 };
+export const terminalOf = (airport: AirportCode): string =>
+  TERMINALS[airport] ?? "Terminal 1";
 
 interface SamplePlane {
   airline: AirlineId;
   /** Flight numbers out and back. */
   numbers: [string, string];
+  /** From Lagos to London. Other routes go by distance. */
   minutes: number;
 }
 
 interface SampleOffer {
   airline: AirlineId;
-  /** Base fare plus taxes on the searched date. */
+  /** Base fare plus taxes for a return trip on the cheapest day. */
   price: number;
   /** Local departure times out and back. */
   departs: [string, string];
@@ -155,34 +185,100 @@ const SAMPLE_OFFERS: SampleOffer[] = [
   },
 ];
 
-function buildJourney(
-  sample: SampleOffer,
-  direction: 0 | 1,
-  date: string,
-): Journey {
-  const stops: AirportCode[] = sample.stop ? [sample.stop.airport] : [];
-  const route: AirportCode[] = ["LOS", ...stops, "LHR"];
-  const planes = [...sample.planes];
-  if (direction === 1) {
-    route.reverse();
-    planes.reverse();
+function kmBetween(from: AirportCode, to: AirportCode): number {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const [lat1, lon1] = AIRPORTS[from].position.map(radians);
+  const [lat2, lon2] = AIRPORTS[to].position.map(radians);
+  const h =
+    Math.sin((lat2 - lat1) / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2;
+  return 2 * 6_371 * Math.asin(Math.sqrt(h));
+}
+
+/** Half an hour to climb and land, plus the distance, to the nearest 5. */
+const minutesBetweenAirports = (from: AirportCode, to: AirportCode): number =>
+  Math.round((30 + kmBetween(from, to) / 13.5) / 5) * 5;
+
+/** The route the sample flights were designed for. */
+const isLagosLondon = ({ from, to }: SearchedFlight): boolean =>
+  (from === "LOS" && to === "LHR") || (from === "LHR" && to === "LOS");
+
+interface Hop {
+  plane: SamplePlane;
+  from: AirportCode;
+  to: AirportCode;
+  minutes: number;
+}
+
+/** The planes an airline would use, or null if it doesn't fly there. */
+function planHops(sample: SampleOffer, flight: SearchedFlight): Hop[] | null {
+  const { from, to } = flight;
+  const stop = sample.stop?.airport;
+  if (isLagosLondon(flight)) {
+    const route = stop ? [from, stop, to] : [from, to];
+    const planes = from === "LOS" ? sample.planes : sample.planes.toReversed();
+    return planes.map((plane, index) => ({
+      plane,
+      from: route[index],
+      to: route[index + 1],
+      minutes: plane.minutes,
+    }));
   }
 
-  let departs = `${date}T${sample.departs[direction]}`;
-  const legs = planes.map((plane, index): Leg => {
-    const from = route[index];
-    const to = route[index + 1];
-    const arrives = landingTime(departs, plane.minutes, from, to);
+  const hop = (plane: SamplePlane, a: AirportCode, b: AirportCode): Hop => ({
+    plane,
+    from: a,
+    to: b,
+    minutes: minutesBetweenAirports(a, b),
+  });
+  const isOnTheWay =
+    stop &&
+    stop !== from &&
+    stop !== to &&
+    kmBetween(from, stop) + kmBetween(stop, to) <=
+      kmBetween(from, to) * LONGEST_DETOUR;
+  if (isOnTheWay) {
+    return [hop(sample.planes[0], from, stop), hop(sample.planes[1], stop, to)];
+  }
+  // Trips that put two airlines together only work with a stop.
+  const [plane] = sample.planes;
+  return plane.airline === sample.airline ? [hop(plane, from, to)] : null;
+}
+
+/** Later flights on a trip get their own numbers: BA801 becomes BA821. */
+function flightNumber(plane: SamplePlane, direction: 0 | 1, index: number) {
+  const pair = Math.floor(index / 2);
+  if (pair === 0) return plane.numbers[direction];
+  return plane.numbers[direction].replace(/\d+$/, (digits) =>
+    String(Number(digits) + pair * 20),
+  );
+}
+
+function buildJourney(
+  sample: SampleOffer,
+  flight: SearchedFlight,
+  index: number,
+): Journey | null {
+  const hops = planHops(sample, flight);
+  if (!hops) return null;
+  const isReturnDirection = isLagosLondon(flight)
+    ? flight.from === "LHR"
+    : index % 2 === 1;
+  const direction = isReturnDirection ? 1 : 0;
+
+  let departs = `${flight.date}T${sample.departs[direction]}`;
+  const legs = hops.map(({ plane, from, to, minutes }): Leg => {
+    const arrives = landingTime(departs, minutes, from, to);
     const leg = {
       airline: plane.airline,
-      flightNumber: plane.numbers[direction],
+      flightNumber: flightNumber(plane, direction, index),
       from,
-      fromTerminal: TERMINALS[from],
+      fromTerminal: terminalOf(from),
       to,
-      toTerminal: TERMINALS[to],
+      toTerminal: terminalOf(to),
       departs,
       arrives,
-      minutes: plane.minutes,
+      minutes,
     };
     departs = addMinutes(arrives, sample.stop?.minutes ?? 0);
     return leg;
@@ -190,37 +286,61 @@ function buildJourney(
   return { legs };
 }
 
-function buildOffer(
-  sample: SampleOffer,
-  departDate: string,
-  returnDate: string,
-  extra: number,
-): Offer {
+/** How a trip's price compares with a return trip from Lagos to London. */
+function priceScale(search: FlightSearch): number {
+  const share = FLIGHT_SHARE[tripType(search)];
+  const flights = search.flights.reduce((total, flight) => {
+    const distance = isLagosLondon(flight)
+      ? 1
+      : 0.15 + (0.85 * kmBetween(flight.from, flight.to)) / LAGOS_TO_LONDON_KM;
+    return total + distance * share;
+  }, 0);
+  return flights * CABIN_PRICES[search.cabin];
+}
+
+const toThousands = (amount: number): number =>
+  Math.round(amount / 1_000) * 1_000;
+
+function buildOffer(sample: SampleOffer, search: FlightSearch): Offer | null {
+  const journeys: Journey[] = [];
+  for (const [index, flight] of search.flights.entries()) {
+    const journey = buildJourney(sample, flight, index);
+    if (!journey) return null;
+    const before = journeys.at(-1);
+    if (before) {
+      const ready = addMinutes(lastLeg(before).arrives, TURNAROUND_MINUTES);
+      if (firstLeg(journey).departs < ready) return null;
+    }
+    journeys.push(journey);
+  }
+
+  const scale = priceScale(search);
+  const extra = DAY_PRICES[dateParts(departDateOf(search)).weekday];
   return {
-    reference: `${sample.airline}-${departDate}`,
+    reference: writeReference(sample.airline, search),
+    search,
     airline: sample.airline,
-    outbound: buildJourney(sample, 0, departDate),
-    inbound: buildJourney(sample, 1, returnDate),
-    baseFare: sample.price - TAXES + extra,
-    taxes: TAXES,
-    flexibleTicket: FLEXIBLE_TICKET,
-    cabin: "economy",
+    journeys,
+    baseFare: toThousands((sample.price - TAXES + extra) * scale),
+    taxes: toThousands(TAXES * scale),
+    flexibleTicket: toThousands(FLEXIBLE_TICKET * scale),
+    cabin: search.cabin,
     cabinBagKg: 10,
     checkedBag: sample.noCheckedBag ? null : { count: 2, kg: 23 },
     hasWifi: !sample.noWifi,
   };
 }
 
-export const sampleDateOffers: DateOffers[] = DATE_PRICES.map(
-  ({ days, extra }) => {
-    const departDate = addDays(SEARCHED_DATE, days);
-    const returnDate = addDays(departDate, NIGHTS_AWAY);
-    return {
-      departDate,
-      returnDate,
-      offers: SAMPLE_OFFERS.map((sample) =>
-        buildOffer(sample, departDate, returnDate, extra),
-      ),
-    };
-  },
-);
+export function sampleOffers(search: FlightSearch): Offer[] {
+  return SAMPLE_OFFERS.map((sample) => buildOffer(sample, search)).filter(
+    (offer) => offer !== null,
+  );
+}
+
+/** Offers for the dates searched for, and the days around them. */
+export function sampleDateOffers(search: FlightSearch): DateOffers[] {
+  return DAYS_AROUND.map((days) => {
+    const shifted = shiftDates(search, days);
+    return { search: shifted, offers: sampleOffers(shifted) };
+  });
+}

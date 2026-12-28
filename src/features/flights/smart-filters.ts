@@ -40,9 +40,13 @@ function readStops(text: string): StopFilter[] {
 
 /**
  * Turns a sentence such as "Nonstop flights under ₦1.5 million" into filters.
- * Returns null when nothing in it is understood.
+ * `awayCity` is where the return flight leaves from. Returns null when nothing
+ * in the sentence is understood.
  */
-export function readSmartFilters(sentence: string): Partial<Filters> | null {
+export function readSmartFilters(
+  sentence: string,
+  awayCity: string,
+): Partial<Filters> | null {
   const text = sentence.toLowerCase();
   const found: Partial<Filters> = {};
 
@@ -55,7 +59,9 @@ export function readSmartFilters(sentence: string): Partial<Filters> | null {
   const after = readTime(text, "after");
   const before = readTime(text, "before");
   if (after !== null || before !== null) {
-    const isReturn = /return|leav\w* london|from london/.test(text);
+    const isReturn = new RegExp(
+      `return|(leav\\w*|from) ${awayCity.toLowerCase()}`,
+    ).test(text);
     found[isReturn ? "returnTime" : "outboundTime"] = [
       after ?? 0,
       before ?? DAY_END,
