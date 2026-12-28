@@ -34,7 +34,7 @@ export function passengerType({ type, age }: Passenger): string {
   return age === undefined ? typeName(type) : `${typeName(type)}, ${age}`;
 }
 
-/** "All 3 passengers have seats on both flights" */
+/** "All 3 travellers have seats on both flights" */
 export function everyoneSeated({
   passengers,
   flights,
@@ -49,5 +49,5 @@ export function everyoneSeated({
     return `${passengers[0].fullName} has a seat on ${where}`;
   }
   const who = passengers.length === 2 ? "Both" : `All ${passengers.length}`;
-  return `${who} passengers have seats on ${where}`;
+  return `${who} travellers have seats on ${where}`;
 }

@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getOffer } from "@/features/flights/data/get-offers";
 import { PassengerPage } from "@/features/travellers/components/passenger-page";
 
-export const metadata: Metadata = { title: "Passenger information" };
+export const metadata: Metadata = { title: "Traveller information" };
 
 export default async function PassengersPage({
   params,
@@ -18,9 +18,9 @@ export default async function PassengersPage({
     <>
       <SiteHeader showNav={false} />
       <BookingHeader
-        title="Passenger Information"
+        title="Traveller Information"
         description="Review your itinerary, baggage and fare rules before you continue."
-        currentStep="Passenger information"
+        currentStep="Traveller information"
         bookingReference={offer.reference}
         before={<BackToSearch bookingReference={offer.reference} />}
       />

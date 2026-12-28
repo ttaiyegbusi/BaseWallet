@@ -33,13 +33,13 @@ export function TravellerFields({
   return (
     <fieldset className="rounded-[14px] bg-white p-3 pb-4">
       <legend className="sr-only">
-        Passenger {number}, {typeName(traveller.type)}
+        Traveller {number}, {typeName(traveller.type)}
       </legend>
       <p
         aria-hidden="true"
         className="mb-3 border-b border-line pb-2.5 text-body"
       >
-        Passenger {number}, {typeName(traveller.type)}
+        Traveller {number}, {typeName(traveller.type)}
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField

@@ -146,7 +146,7 @@ export function AddBags({ booking, fees, onClose }: AddBagsProps) {
       }
     >
       <div className="mt-3 flex flex-col gap-3">
-        <Panel title="Passengers">
+        <Panel title="Travellers">
           <ul className={`${panelCard} px-3 py-1`}>
             {passengers.map(({ id, fullName }, index) => {
               const held = (checkedBag?.count ?? 0) + paidBags[index];

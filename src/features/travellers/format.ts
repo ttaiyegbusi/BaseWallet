@@ -38,7 +38,7 @@ export function toPassenger(
   index: number,
   departDate: string,
 ): Passenger {
-  const fullName = traveller.fullName.trim() || `Passenger ${index + 1}`;
+  const fullName = traveller.fullName.trim() || `Traveller ${index + 1}`;
   const names = fullName.split(/\s+/);
   const birth = toIsoDate(traveller.birthDate);
   return {

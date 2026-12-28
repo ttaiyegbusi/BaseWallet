@@ -11,7 +11,7 @@ import { PageHeader } from "./page-header";
 const STEPS = [
   "Available flights",
   "Flight details",
-  "Passenger information",
+  "Traveller information",
   "Select Seat",
   "Review and Pay",
 ] as const;
@@ -25,7 +25,7 @@ function stepHref(step: Step, bookingReference: string): string {
       return search ? resultsHref(search) : "/";
     case "Flight details":
       return `${booking}/details`;
-    case "Passenger information":
+    case "Traveller information":
       return `${booking}/passengers`;
     case "Select Seat":
       return `${booking}/seats`;

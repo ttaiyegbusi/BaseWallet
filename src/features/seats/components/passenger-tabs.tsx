@@ -59,7 +59,7 @@ export function PassengerTabs({
     >
       <div
         role="group"
-        aria-label="Passengers"
+        aria-label="Travellers"
         className="relative h-10"
         style={{
           width:

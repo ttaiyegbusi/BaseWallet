@@ -88,7 +88,7 @@ function Passengers({ booking, seats, changes }: PassengersProps) {
 
   return (
     <Panel
-      title="Passengers"
+      title="Travellers"
       note={
         canChange && (
           <Link
@@ -163,7 +163,7 @@ function Passengers({ booking, seats, changes }: PassengersProps) {
                   <button
                     type="button"
                     disabled
-                    title="The passenger page isn't built yet"
+                    title="The traveller page isn't built yet"
                     aria-label={`View ${passenger.fullName}`}
                     className="flex size-6 items-center justify-center text-body max-sm:hidden"
                   >

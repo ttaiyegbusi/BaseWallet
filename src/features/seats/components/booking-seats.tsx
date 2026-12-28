@@ -48,7 +48,7 @@ export function BookingSeats({
       header={(chosenCount, clearSeats) => (
         <BookingHeader
           title="Select seats"
-          description="Pick a passenger, then tap a seat. Choose seats for each flight."
+          description="Pick a traveller, then tap a seat. Choose seats for each flight."
           currentStep="Select Seat"
           isWide
           bookingReference={booking.reference}

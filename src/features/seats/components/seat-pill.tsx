@@ -103,7 +103,7 @@ export function SeatPill({
         />
 
         <motion.section
-          aria-label="Passenger seat picker"
+          aria-label="Traveller seat picker"
           style={{ y }}
           onKeyDown={(event) => {
             if (event.key === "Escape" && isOpen) moveTo(false);
@@ -118,8 +118,8 @@ export function SeatPill({
               aria-controls={detailsId}
               aria-label={
                 isOpen
-                  ? "Hide all passengers"
-                  : "Show all passengers and their seats"
+                  ? "Hide all travellers"
+                  : "Show all travellers and their seats"
               }
               {...handleProps}
               className="absolute inset-0 touch-none rounded-t-2xl select-none active:cursor-grabbing"
