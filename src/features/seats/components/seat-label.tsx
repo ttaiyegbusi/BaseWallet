@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { kindName } from "../format";
+import { seatFeatures } from "../format";
 import type { Seat } from "../types";
 import { useBesideSeat } from "./use-beside-seat";
 
@@ -23,7 +23,7 @@ export function SeatLabel({ seat, pillRef }: SeatLabelProps) {
         ref={ref}
         className="peer absolute top-full mt-2 rounded-lg border border-line-strong bg-white px-2.5 py-1 text-[13px] whitespace-nowrap shadow-[0_4px_12px_rgb(15_19_31/0.1)] data-[side=top]:top-auto data-[side=top]:bottom-full data-[side=top]:mt-0 data-[side=top]:mb-2"
       >
-        {seat.id} · {seat.position} · {kindName[seat.kind]}
+        {[seat.id, ...seatFeatures(seat)].join(" · ")}
       </div>
       <span
         className={`${arrow} top-full mt-1 border-t border-l peer-data-[side=top]:hidden`}

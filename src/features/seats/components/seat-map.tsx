@@ -2,14 +2,16 @@ import { type Dispatch, type RefObject, useCallback, useState } from "react";
 import { routeName } from "../format";
 import { isFlightOpen, type SeatAction, type SeatState } from "../seat-reducer";
 import type { CabinItem, Seat, SeatBooking } from "../types";
-import { CabinStrip, DividerStrip, FacilityStrip, WingMarkers } from "./cabin";
+import { CabinStrip, ExitMarkers, FacilityStrip, WingMarkers } from "./cabin";
 import { SeatButton } from "./seat-button";
 
 const ROOMY =
   "[--aisle:24px] [--seat-gap:3px] [--seat:34px] sm:[--aisle:48px] sm:[--seat-gap:4px] sm:[--seat:40px]";
 /** Fits up to ten seats across. */
 const COMPACT =
-  "[--aisle:20px] [--seat-gap:3px] [--seat:28px] sm:[--aisle:36px] sm:[--seat-gap:4px] sm:[--seat:37px]";
+  "[--aisle:20px] [--seat-gap:3px] [--seat:28px] sm:[--aisle:51px] sm:[--seat-gap:7px] sm:[--seat:37px]";
+
+const ROW = "py-1 sm:py-[3.5px]";
 
 interface SeatMapProps {
   booking: SeatBooking;
@@ -60,24 +62,20 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
 
   function renderCabinItem(item: CabinItem) {
     if (item.type === "divider") {
-      return <DividerStrip key={item.id} blockSizes={blockSizes} />;
+      return <div key={item.id} className="h-[30px]" />;
     }
     if (item.type === "facilities") {
       return (
-        <FacilityStrip
-          key={item.id}
-          facilities={item.blocks}
-          blockSizes={blockSizes}
-          hasExitDoors={item.hasExitDoors}
-        />
+        <div key={item.id} className={ROW}>
+          <FacilityStrip facilities={item.blocks} blockSizes={blockSizes} />
+        </div>
       );
     }
-    const [wingStart, wingEnd] = flight.wingRows;
+    const wing = flight.wings.find(([start]) => start === item.number);
     return (
-      <div key={item.number} className="relative py-1">
-        {item.number >= wingStart && item.number <= wingEnd && (
-          <WingMarkers showLabel={item.number === wingStart + 1} />
-        )}
+      <div key={item.number} className={`relative ${ROW}`}>
+        {wing && <WingMarkers rowCount={wing[1] - wing[0] + 1} />}
+        {item.hasExits && <ExitMarkers />}
         <CabinStrip
           aisle={<span aria-hidden="true">{item.number}</span>}
           blocks={item.blocks.map((seats) => (
@@ -93,12 +91,12 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
   return (
     <section
       aria-label={`Seat map, ${routeName(flight)}`}
-      className={`flex w-full max-w-[585px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-[60px] pb-[52px] sm:rounded-t-[200px] ${seatSizes}`}
+      className={`flex w-full max-w-[686px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-14 pb-[52px] sm:rounded-t-[200px] ${seatSizes}`}
     >
       <div
         role="group"
         aria-label="Flights"
-        className="flex h-[60px] w-[calc(100%-48px)] max-w-[420px] gap-1 rounded-[30px] bg-canvas p-1"
+        className="flex h-[55px] w-[calc(100%-48px)] max-w-[387px] gap-1 rounded-[30px] bg-canvas p-1"
       >
         {booking.flights.map((item, index) => {
           const isCurrent = index === state.flightIndex;
@@ -128,10 +126,10 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
         })}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-5.5">
         <div
           aria-hidden="true"
-          className="mb-1 flex h-7 items-center text-sm font-medium"
+          className="mb-[9px] flex h-7 items-center text-sm font-medium"
         >
           <CabinStrip
             blocks={flight.columns.map((letters) => (

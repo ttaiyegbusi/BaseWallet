@@ -158,7 +158,7 @@ const SAMPLE_BOOKINGS: SampleBooking[] = [
     aircraft: "Airbus A330-900",
     route: ["LOS", "LHR"],
     minutes: [400],
-    out: { number: "VS412", departs: "2026-12-04T10:55", seats: ["12K"] },
+    out: { number: "VS412", departs: "2026-12-04T10:55", seats: ["12J"] },
     passengers: [chinedu],
     payment: {
       status: "paid",
@@ -199,7 +199,7 @@ const SAMPLE_BOOKINGS: SampleBooking[] = [
     out: {
       number: "KL588",
       departs: "2026-11-15T22:50",
-      seats: ["18J", "18K"],
+      seats: ["18I", "18J"],
     },
     passengers: [ikenna, ngozi],
     payment: {

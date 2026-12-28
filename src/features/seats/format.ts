@@ -1,25 +1,22 @@
 import { formatNaira } from "@/lib/format-naira";
 import { typeName } from "@/features/travellers/format";
-import type { Flight, Passenger, SeatBooking, SeatKind } from "./types";
+import type { Flight, Passenger, Seat, SeatBooking, SeatKind } from "./types";
 
 export const kindName: Record<SeatKind, string> = {
   standard: "Standard",
-  comfort: "Comfort",
   exit: "Exit row",
+  front: "Front of aircraft",
+  aisle: "Aisle",
+  window: "Window",
+  rear: "Rear of aircraft",
 };
 
-export const kindDescription: Record<SeatKind, string> = {
-  standard: "Standard",
-  comfort: "Comfort, more leg room",
-  exit: "Exit row",
-};
-
-/** What a seat of this kind offers, for the card on the map. */
-export const kindFeatures: Record<SeatKind, string[]> = {
-  standard: ["Standard"],
-  comfort: ["Extra leg room"],
-  exit: ["Extra leg room", "Exit row"],
-};
+/** What to say about a seat: where it is, then anything special about it. */
+export function seatFeatures({ position, kind }: Seat): string[] {
+  if (kind === "exit") return [position, "Extra leg room", kindName.exit];
+  // Aisle and window seats are named after their position.
+  return [...new Set([position, kindName[kind]])];
+}
 
 export function formatSeatFee(amount: number): string {
   return amount === 0 ? "Included" : formatNaira(amount);

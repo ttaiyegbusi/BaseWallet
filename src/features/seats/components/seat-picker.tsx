@@ -61,14 +61,14 @@ export function SeatPicker({
     <div>
       {header(countSeated(seats.flat()), () => dispatch({ type: "clear" }))}
 
-      <main className="relative mx-auto mt-5 flex max-w-[985px] flex-col items-center gap-6 px-2 pb-64 lg:flex-row lg:items-start lg:justify-between lg:pb-40">
+      <main className="relative mx-auto mt-5 flex max-w-[1083px] flex-col items-center gap-6 px-2 pb-64 lg:flex-row lg:items-start lg:justify-between lg:pb-40">
         <SeatMap
           booking={booking}
           state={state}
           dispatch={dispatch}
           pillRef={pillRef}
         />
-        <aside className="flex w-full max-w-[585px] flex-col gap-2 lg:w-[359px]">
+        <aside className="flex w-full max-w-[686px] flex-col gap-2 lg:w-[359px]">
           <SeatKeyMap prices={booking.prices} />
           <PassengerList booking={booking} state={state} dispatch={dispatch} />
           <SeatsSummary booking={booking} state={state} onReview={openReview} />

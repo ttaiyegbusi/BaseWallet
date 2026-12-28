@@ -119,14 +119,28 @@ describe("seats on a booking", () => {
     expect(countWithoutSeat([["12A"], ["12A"]])).toBe(0);
   });
 
+  it("only uses seats that are on the map and free", async () => {
+    for (const booking of sampleBookings) {
+      const { flights } = await getBookingSeats(booking);
+      booking.seats.forEach((flightSeats, index) => {
+        for (const seatId of flightSeats) {
+          if (!seatId) continue;
+          expect(findSeat(flights[index], seatId)?.available, seatId).toBe(
+            true,
+          );
+        }
+      });
+    }
+  });
+
   it("only charges for what new seats add", async () => {
     const seatBooking = await getBookingSeats(upcoming[0]);
     const { seats } = upcoming[0];
     const fee = (chosen: typeof seats) =>
       newSeatFee(seatBooking, seats, chosen);
     expect(fee(seats)).toBe(0);
-    expect(fee([["12B", "12A", null], seats[1]])).toBe(0);
-    expect(fee([["12B", "4A", "11A"], seats[1]])).toBe(40_000);
-    expect(newSeatFee(seatBooking, [["4A"], []], [["12A"], []])).toBe(0);
+    expect(fee([["12B", "12E", null], seats[1]])).toBe(0);
+    expect(fee([["12B", "4A", "11A"], seats[1]])).toBe(30_000);
+    expect(newSeatFee(seatBooking, [["4A"], []], [["12E"], []])).toBe(0);
   });
 });

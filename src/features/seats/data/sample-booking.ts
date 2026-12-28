@@ -15,50 +15,50 @@ import type {
   SeatRow,
 } from "../types";
 
-// Airlines skip the letter I, because it looks like a 1.
 const COLUMNS = [
   ["A", "B", "C"],
   ["D", "E", "F", "G"],
-  ["H", "J", "K"],
+  ["H", "I", "J"],
 ];
-const LAST_COMFORT_ROW = 7;
-/** The first row behind the middle doors. */
-const EXIT_ROW = 11;
+const LAST_FRONT_ROW = 4;
+const EXIT_ROWS = [5, 11];
+const FIRST_REAR_ROW = 18;
 
 /** Letters of the seats already sold, by row. */
 type SoldSeats = Record<number, string>;
 
 const soldOutbound: SoldSeats = {
-  1: "BCDEFGJK",
-  2: "ABCDEFGHJK",
-  3: "ACDEFGHJK",
-  7: "B",
-  8: "CDEFGHJK",
-  13: "AB",
-  14: "CDEFGHJK",
-  15: "AB",
-  16: "CDEFGHJK",
+  1: "BEFI",
+  2: "BEFI",
+  3: "BEFI",
+  4: "BEFI",
+  6: "BEFI",
+  7: "BEFI",
+  8: "BEFI",
+  9: "BEFI",
 };
 
 const soldReturn: SoldSeats = {
-  1: "ABCDEFGHJ",
-  2: "BCDEFGHJK",
-  3: "DEFG",
-  5: "HJK",
+  1: "ABEFI",
+  2: "DEFG",
+  3: "BHIJ",
+  4: "BEF",
+  6: "EFI",
   7: "ABC",
-  8: "DEFG",
-  11: "JK",
-  12: "CDEFG",
-  13: "HJK",
-  15: "ABC",
+  8: "BEF",
+  9: "HIJ",
+  13: "EF",
+  15: "BI",
   17: "DEFG",
-  18: "HJK",
-  20: "AB",
+  19: "EF",
 };
 
-function kindOfRow(row: number): SeatKind {
-  if (row === EXIT_ROW) return "exit";
-  return row <= LAST_COMFORT_ROW ? "comfort" : "standard";
+function kindOf(row: number, position: SeatPosition): SeatKind {
+  if (EXIT_ROWS.includes(row)) return "exit";
+  if (row <= LAST_FRONT_ROW) return "front";
+  if (row >= FIRST_REAR_ROW) return "rear";
+  if (position === "Aisle") return "aisle";
+  return position === "Window" ? "window" : "standard";
 }
 
 function positionOf(letter: string): SeatPosition {
@@ -77,42 +77,38 @@ function buildRows(from: number, to: number, sold: SoldSeats): SeatRow[] {
       type: "row",
       number,
       blocks: COLUMNS.map((letters) =>
-        letters.map((letter) => ({
-          id: `${number}${letter}`,
-          kind: kindOfRow(number),
-          position: positionOf(letter),
-          available: !sold[number]?.includes(letter),
-        })),
+        letters.map((letter) => {
+          const position = positionOf(letter);
+          return {
+            id: `${number}${letter}`,
+            kind: kindOf(number, position),
+            position,
+            available: !sold[number]?.includes(letter),
+          };
+        }),
       ),
+      hasExits: EXIT_ROWS.includes(number),
     };
   });
 }
 
-/** Three pairs of doors, with toilets and galleys beside them. */
+function buildFacilities(id: string): CabinItem {
+  return { type: "facilities", id, blocks: ["toilet", "galley", "toilet"] };
+}
+
+/** Four groups of rows, with toilets and galleys between them. */
 function buildCabin(sold: SoldSeats): CabinItem[] {
   return [
-    {
-      type: "facilities",
-      id: "front",
-      blocks: ["toilet", "galley", "toilet"],
-      hasExitDoors: true,
-    },
-    ...buildRows(1, 3, sold),
+    ...buildRows(1, LAST_FRONT_ROW, sold),
+    buildFacilities("front"),
     { type: "divider", id: "front-divider" },
-    ...buildRows(4, 8, sold),
-    {
-      type: "facilities",
-      id: "middle",
-      blocks: ["toilet", "galley", "toilet"],
-      hasExitDoors: true,
-    },
-    ...buildRows(EXIT_ROW, 20, sold),
-    {
-      type: "facilities",
-      id: "rear",
-      blocks: ["galley", "toilet", "galley"],
-      hasExitDoors: true,
-    },
+    ...buildRows(5, 10, sold),
+    { type: "divider", id: "middle-divider" },
+    buildFacilities("middle"),
+    ...buildRows(11, FIRST_REAR_ROW - 1, sold),
+    { type: "divider", id: "rear-divider" },
+    ...buildRows(FIRST_REAR_ROW, 20, sold),
+    buildFacilities("rear"),
   ];
 }
 
@@ -133,7 +129,10 @@ function buildFlight(id: string, journey: Journey, sold: SoldSeats): Flight {
     toCode: end.to,
     columns: COLUMNS,
     cabin: buildCabin(sold),
-    wingRows: [6, 14],
+    wings: [
+      [6, 10],
+      [12, 17],
+    ],
   };
 }
 
@@ -145,7 +144,14 @@ export function buildSampleSeats(
 ): SeatBooking {
   return {
     reference,
-    prices: { standard: 0, comfort: 15_000, exit: 25_000 },
+    prices: {
+      standard: 0,
+      exit: 15_000,
+      front: 15_000,
+      aisle: 15_000,
+      window: 15_000,
+      rear: 15_000,
+    },
     flights: journeys.map((journey, index) =>
       buildFlight(
         `flight-${index + 1}`,

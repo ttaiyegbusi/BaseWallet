@@ -24,7 +24,7 @@ const sampleBooking = buildSampleBooking(
     checkedBags: 0,
   })[0],
 );
-const GROUP = ["4C", "4D", "5A", "5B", "12A", "12B"];
+const GROUP = ["4C", "4D", "5A", "10B", "12A", "12B"];
 const next: SeatAction = { type: "next" };
 const back: SeatAction = { type: "back" };
 const pick = (seatId: string): SeatAction => ({ type: "pickSeat", seatId });
@@ -79,7 +79,7 @@ describe("choosing seats", () => {
   });
 
   it("skips passengers who already have a seat and wraps round", () => {
-    const state = run([goTo(4), pick("6A"), pick("6B")]);
+    const state = run([goTo(4), pick("6A"), pick("6C")]);
     expect(state.passengerIndex).toBe(0);
   });
 });
@@ -184,7 +184,7 @@ describe("use same seats", () => {
     const booking = structuredClone(sampleBooking);
     findSeat(booking.flights[1], "5A")!.available = false;
     const state = run([...finish, same], booking);
-    expect(state.seats[1]).toEqual(["4C", "4D", null, "5B", "12A", "12B"]);
+    expect(state.seats[1]).toEqual(["4C", "4D", null, "10B", "12A", "12B"]);
     expect(state).toMatchObject({ flightIndex: 1, passengerIndex: 2 });
   });
 });

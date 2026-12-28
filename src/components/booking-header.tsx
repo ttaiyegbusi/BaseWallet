@@ -126,6 +126,8 @@ interface BookingHeaderProps {
   currentStep: Step;
   /** Missing until a flight is chosen. */
   bookingReference?: string;
+  /** Lines the buttons up with a wider page, such as the seat map. */
+  isWide?: boolean;
   /** Shown to the left of the steps. */
   before?: ReactNode;
   /** Shown to the right of the steps. */
@@ -138,12 +140,15 @@ export function BookingHeader({
   description,
   currentStep,
   bookingReference,
+  isWide = false,
   before,
   after,
 }: BookingHeaderProps) {
   return (
     <PageHeader title={title} description={description}>
-      <div className="mx-auto mt-5 flex max-w-[985px] flex-wrap items-center justify-between gap-2 px-2">
+      <div
+        className={`mx-auto mt-5 flex flex-wrap items-center justify-between gap-2 px-2 ${isWide ? "max-w-[1083px]" : "max-w-[985px]"}`}
+      >
         {/* Equal sides keep the steps in the true middle. */}
         <div className="flex flex-1 justify-start">{before}</div>
         <Steps current={currentStep} bookingReference={bookingReference} />

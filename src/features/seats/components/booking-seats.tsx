@@ -50,6 +50,7 @@ export function BookingSeats({
           title="Select seats"
           description="Pick a passenger, then tap a seat. Choose seats for each flight."
           currentStep="Select Seat"
+          isWide
           bookingReference={booking.reference}
           before={<BackToSearch bookingReference={booking.reference} />}
           after={
