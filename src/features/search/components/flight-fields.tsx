@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TripType } from "@/features/flights/types";
+import type { FareRequest } from "../fares";
 import type { FieldId, FlightRow, MenuFor } from "../form";
 import { DateField } from "./date-field";
 import { glideClass, Reveal } from "./reveal";
@@ -38,6 +39,8 @@ interface FlightFieldsProps {
   /** Only the first flight has it. */
   cabin?: ReactNode;
   menuFor: MenuFor;
+  /** Where to get the fares, for a departure (0) or a return (1). */
+  faresFor: (flight: 0 | 1) => (today: string) => FareRequest | null;
   onChange: (field: FieldId, change: Partial<FlightRow>) => void;
   onSwap: () => void;
   onRemove: () => void;
@@ -54,6 +57,7 @@ export function FlightFields({
   canRemove,
   cabin,
   menuFor,
+  faresFor,
   onChange,
   onSwap,
   onRemove,
@@ -63,11 +67,13 @@ export function FlightFields({
   const isReturn = trip === "return";
   const isFirst = number === 1;
 
+  // Calendars open below the line their field is on, and that line depends on
+  // the screen. The relative classes mark it.
   return (
     <div
       role={isMultiCity ? "group" : undefined}
       aria-label={isMultiCity ? `Flight ${number}` : undefined}
-      className="flex flex-col gap-2.5 lg:flex-row"
+      className="flex flex-col gap-2.5 lg:relative lg:flex-row"
     >
       <RouteField
         row={row}
@@ -77,10 +83,10 @@ export function FlightFields({
         onSwap={onSwap}
       />
       <div
-        className={`flex min-w-0 flex-col sm:flex-row lg:basis-0 ${glideClass} ${OTHERS[trip]}`}
+        className={`flex min-w-0 flex-col sm:flex-row sm:max-lg:relative lg:basis-0 ${glideClass} ${OTHERS[trip]}`}
       >
         <div
-          className={`flex min-w-0 items-center sm:basis-0 ${glideClass} ${DATES[trip]}`}
+          className={`flex min-w-0 items-center max-sm:relative sm:basis-0 ${glideClass} ${DATES[trip]}`}
         >
           <DateField
             label="Departure"
@@ -90,6 +96,7 @@ export function FlightFields({
             value={row.date}
             marked={isReturn ? returnDate : undefined}
             earliest={earliest}
+            faresFrom={faresFor(0)}
             onChoose={(date) => onChange(`date-${row.id}`, { date })}
           />
           {isFirst && (
@@ -101,11 +108,11 @@ export function FlightFields({
               <DateField
                 label="Return"
                 menu={menuFor("return")}
-                align="right"
                 isNarrow
                 value={returnDate}
                 marked={row.date}
                 earliest={row.date}
+                faresFrom={faresFor(1)}
                 onChoose={onChooseReturn}
               />
             </Reveal>

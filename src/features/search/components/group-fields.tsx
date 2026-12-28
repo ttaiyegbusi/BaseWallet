@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { Dropdown } from "@/components/dropdown";
+import { Dropdown, type DropdownControl } from "@/components/dropdown";
 import {
   groupTotal,
   isAllowedGroup,
@@ -19,13 +19,34 @@ const TYPES: { type: TravellerType; name: string; note: string }[] = [
 ];
 const arrow = <ChevronDown aria-hidden="true" className="size-4 text-muted" />;
 
+/** These take several clicks, so the user says when to move on. */
+function DoneButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      data-autofocus
+      onClick={onClick}
+      className="mt-1 mb-2 h-10 w-full rounded-full bg-brand text-sm font-medium text-white"
+    >
+      Done
+    </button>
+  );
+}
+
 interface TravellersFieldProps {
   /** Null until changed. */
   value: GroupSize | null;
+  menu: DropdownControl;
   onChange: (group: GroupSize) => void;
+  onDone: (group: GroupSize) => void;
 }
 
-export function TravellersField({ value, onChange }: TravellersFieldProps) {
+export function TravellersField({
+  value,
+  menu,
+  onChange,
+  onDone,
+}: TravellersFieldProps) {
   const group = value ?? ONE_ADULT;
   const total = groupTotal(group);
   const withCount = (type: TravellerType, count: number): GroupSize => ({
@@ -34,6 +55,7 @@ export function TravellersField({ value, onChange }: TravellersFieldProps) {
   });
   return (
     <Dropdown
+      control={menu}
       align="left"
       trigger={
         <>
@@ -65,6 +87,7 @@ export function TravellersField({ value, onChange }: TravellersFieldProps) {
           <p className="border-t border-line py-2 text-xs text-muted">
             Up to {MAX_TRAVELLERS} travellers in one booking.
           </p>
+          <DoneButton onClick={() => onDone(group)} />
         </>
       )}
     </Dropdown>
@@ -72,19 +95,28 @@ export function TravellersField({ value, onChange }: TravellersFieldProps) {
 }
 
 interface BagsFieldProps {
-  value: number;
+  /** Null until changed. */
+  value: number | null;
+  menu: DropdownControl;
   onChange: (checkedBags: number) => void;
+  onDone: (checkedBags: number) => void;
 }
 
-export function BagsField({ value, onChange }: BagsFieldProps) {
+function describeBags(count: number | null): string {
+  if (count === null) return "Bags";
+  if (count === 0) return "No checked bags";
+  return `${count} Checked ${count === 1 ? "bag" : "bags"} each`;
+}
+
+export function BagsField({ value, menu, onChange, onDone }: BagsFieldProps) {
+  const count = value ?? 0;
   return (
     <Dropdown
+      control={menu}
       align="left"
       trigger={
         <>
-          {value === 0
-            ? "Bags"
-            : `${value} Checked ${value === 1 ? "bag" : "bags"} each`}
+          {describeBags(value)}
           {arrow}
         </>
       }
@@ -96,14 +128,15 @@ export function BagsField({ value, onChange }: BagsFieldProps) {
           <Counter
             name="Checked bags"
             note="For each traveller, up to 23kg"
-            value={value}
-            canRemove={value > 0}
-            canAdd={value < MAX_CHECKED_BAGS}
+            value={count}
+            canRemove={count > 0}
+            canAdd={count < MAX_CHECKED_BAGS}
             onChange={onChange}
           />
           <p className="border-t border-line py-2 text-xs text-muted">
             A 10kg cabin bag is included on every flight.
           </p>
+          <DoneButton onClick={() => onDone(count)} />
         </>
       )}
     </Dropdown>

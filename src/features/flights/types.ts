@@ -67,7 +67,10 @@ export type TripType = "one-way" | "return" | "multi-city";
 export interface SearchedFlight {
   from: AirportCode;
   to: AirportCode;
-  /** For example "2026-11-13". */
+  /**
+   * For example "2026-11-13". Only a search that hasn't been priced yet can
+   * have a whole month, "2026-11", for its cheapest day.
+   */
   date: string;
 }
 
@@ -101,6 +104,9 @@ export interface Offer {
   checkedBag: { count: number; kg: number } | null;
   hasWifi: boolean;
 }
+
+/** The lowest fare on each day that has one. */
+export type DayFares = Record<string, number>;
 
 /** Every offer for one set of travel dates. */
 export interface DateOffers {

@@ -36,6 +36,25 @@ export function addDays(date: string, days: number): string {
   return addMinutes(`${date}T00:00`, days * 24 * 60).slice(0, 10);
 }
 
+/** Whether a date is a whole month, such as "2026-11". */
+export const isMonth = (date: string): boolean => date.length === 7;
+
+/** Compares dates and whole months. A month isn't earlier than a day in it. */
+export const isEarlier = (date: string, other: string): boolean =>
+  date < other.slice(0, date.length);
+
+/** Today where the user is, for example "2026-12-28". */
+export function today(): string {
+  const now = new Date();
+  return addMinutes(now.toISOString(), -now.getTimezoneOffset()).slice(0, 10);
+}
+
+export function addMonths(month: string, count: number): string {
+  const date = read(`${month}-01T00:00`);
+  date.setUTCMonth(date.getUTCMonth() + count);
+  return write(date).slice(0, 7);
+}
+
 const zoneFormats = new Map<string, Intl.DateTimeFormat>();
 
 /** Local time in a time zone, allowing for summer time. */
@@ -109,6 +128,15 @@ export function formatDayOrdinal(day: number): string {
   const suffix = (!isTeen && ["th", "st", "nd", "rd"][day % 10]) || "th";
   return `${day}${suffix}`;
 }
+
+const monthFormat = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** "November", for a day or a whole month */
+export const formatMonth = (date: string): string =>
+  monthFormat.format(read(`${date.slice(0, 7)}-01T00:00`));
 
 /** "17 Dec 2026, 14:32" */
 export function formatDateTime(local: string): string {

@@ -2,7 +2,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Dropdown, type DropdownControl } from "@/components/dropdown";
 import { CABIN_NAMES } from "@/features/flights/components/journey-timeline";
 import type { Cabin } from "@/features/flights/types";
-import { fieldCard, fieldPill, FieldText } from "./field";
+import { fieldCard, fieldPill, FieldText, openRing } from "./field";
 
 interface CabinFieldProps {
   value: Cabin | null;
@@ -42,7 +42,7 @@ export function CabinField({ value, asPill, menu, onChoose }: CabinFieldProps) {
       triggerClassName={
         asPill
           ? fieldPill
-          : "flex w-full items-center justify-between gap-2 rounded-2xl py-[13px] pr-5 pl-4 text-left"
+          : `flex w-full items-center justify-between gap-2 rounded-2xl py-[13px] pr-5 pl-4 text-left ${openRing}`
       }
       panelClassName="w-[220px] p-2"
     >
