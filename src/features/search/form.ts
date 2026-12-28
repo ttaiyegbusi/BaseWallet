@@ -4,6 +4,7 @@ import {
   MAX_FLIGHTS,
   tripType,
 } from "@/features/flights/search";
+import { isEarlier } from "@/features/flights/time";
 import type {
   AirportCode,
   Cabin,
@@ -18,6 +19,7 @@ export interface FlightRow {
   id: number;
   from: AirportCode | null;
   to: AirportCode | null;
+  /** A day, or a whole month such as "2027-01" for its cheapest day. */
   date: string | null;
 }
 
@@ -29,7 +31,8 @@ export interface SearchForm {
   cabin: Cabin | null;
   /** Null until changed. It counts as one adult. */
   group: GroupSize | null;
-  checkedBags: number;
+  /** Null until changed. It counts as none. */
+  checkedBags: number | null;
 }
 
 export type SearchAction =
@@ -52,7 +55,7 @@ export const EMPTY_FORM: SearchForm = {
   returnDate: null,
   cabin: null,
   group: null,
-  checkedBags: 0,
+  checkedBags: null,
 };
 
 /** The form with an earlier search filled in. */
@@ -83,13 +86,13 @@ const nextRow = (rows: FlightRow[]): FlightRow => ({
 function withDatesInOrder(form: SearchForm): SearchForm {
   let latest = "";
   const rows = form.rows.map((row) => {
-    if (row.date && row.date < latest) return { ...row, date: null };
+    if (row.date && isEarlier(row.date, latest)) return { ...row, date: null };
     latest = row.date ?? latest;
     return row;
   });
   const departs = rows[0].date;
   const { returnDate } = form;
-  const isTooEarly = departs && returnDate && returnDate < departs;
+  const isTooEarly = departs && returnDate && isEarlier(returnDate, departs);
   return { ...form, rows, returnDate: isTooEarly ? null : returnDate };
 }
 
@@ -160,29 +163,41 @@ export const rowsInUse = ({ trip, rows }: SearchForm): FlightRow[] =>
 
 /** A field with a menu. The numbers are the ids of the rows. */
 export type FieldId =
-  `${"from" | "to" | "date"}-${number}` | "return" | "cabin";
+  | `${"from" | "to" | "date"}-${number}`
+  | "return"
+  | "cabin"
+  | "travellers"
+  | "bags";
 
 export type MenuFor = (field: FieldId) => DropdownControl;
 
 /**
  * The empty field to go to after filling one in, or null when none is left.
  * It finishes the same flight first, then goes on to what comes after it.
+ * Travellers and bags don't have to be filled in, so they come last.
  */
 export function nextField(form: SearchForm, filled: FieldId): FieldId | null {
-  const groups: [FieldId, string | null][][] = rowsInUse(form).map(
+  const needed: [FieldId, unknown][][] = rowsInUse(form).map(
     ({ id, from, to, date }) => [
       [`from-${id}`, from],
       [`to-${id}`, to],
       [`date-${id}`, date],
     ],
   );
-  if (form.trip === "return") groups.push([["return", form.returnDate]]);
-  groups.push([["cabin", form.cabin]]);
-
-  const start = groups.findIndex((group) =>
+  if (form.trip === "return") needed.push([["return", form.returnDate]]);
+  needed.push([["cabin", form.cabin]]);
+  const start = needed.findIndex((group) =>
     group.some(([field]) => field === filled),
   );
-  const inOrder = [...groups.slice(start), ...groups.slice(0, start)].flat();
+  const optional: [FieldId, unknown][] = [
+    ["travellers", form.group],
+    ["bags", form.checkedBags],
+  ];
+
+  const inOrder =
+    start === -1
+      ? [...optional, ...needed.flat()]
+      : [...needed.slice(start), ...needed.slice(0, start), optional].flat();
   return inOrder.find(([, value]) => value === null)?.[0] ?? null;
 }
 
@@ -199,5 +214,10 @@ export function readForm(form: SearchForm): FlightSearch | null {
     const [{ from, to }] = flights;
     flights.push({ from: to, to: from, date: returnDate });
   }
-  return { flights, cabin, group: group ?? ONE_ADULT, checkedBags };
+  return {
+    flights,
+    cabin,
+    group: group ?? ONE_ADULT,
+    checkedBags: checkedBags ?? 0,
+  };
 }

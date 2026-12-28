@@ -15,6 +15,8 @@ export interface DropdownControl {
   onOpenChange: (isOpen: boolean) => void;
 }
 
+const SIDES = { left: "left-0", right: "right-0", parent: "" };
+
 interface DropdownProps {
   /** What the button shows. */
   trigger: ReactNode;
@@ -22,8 +24,11 @@ interface DropdownProps {
   label?: string;
   triggerClassName: string;
   panelClassName: string;
-  /** The side of the button that the panel lines up with. */
-  align?: "left" | "right";
+  /**
+   * The side of the button that the panel lines up with. With "parent", the
+   * panel places itself in the nearest positioned element around the button.
+   */
+  align?: "left" | "right" | "parent";
   className?: string;
   /** Leave it out and the dropdown looks after itself. */
   control?: DropdownControl;
@@ -87,7 +92,7 @@ export function Dropdown({
   return (
     <div
       ref={rootRef}
-      className={`relative ${className}`}
+      className={`${align === "parent" ? "" : "relative"} ${className}`}
       onBlur={(event) => {
         const next = event.relatedTarget;
         if (next && !event.currentTarget.contains(next)) close();
@@ -109,7 +114,7 @@ export function Dropdown({
           ref={panelRef}
           id={panelId}
           // The empty strip keeps it off the edge when the page scrolls to it.
-          className={`absolute top-full ${align === "left" ? "left-0" : "right-0"} z-40 mt-2 scroll-my-4 rounded-[20px] bg-white shadow-pill transition duration-150 after:pointer-events-none after:absolute after:top-full after:h-4 after:w-px starting:-translate-y-1 starting:opacity-0 ${panelClassName}`}
+          className={`absolute top-full ${SIDES[align]} z-40 mt-2 scroll-my-4 rounded-[20px] bg-white shadow-pill transition duration-150 after:pointer-events-none after:absolute after:top-full after:h-4 after:w-px starting:-translate-y-1 starting:opacity-0 ${panelClassName}`}
         >
           {children(close)}
         </div>

@@ -31,6 +31,9 @@ export function FieldText({
   );
 }
 
+/** Outlines a field while its menu is open. */
+export const openRing = "ring-brand transition-shadow aria-expanded:ring-1";
+
 /** A grey pill under the fields. */
 export const fieldPill =
   "flex h-9 items-center gap-2 rounded-full bg-canvas px-3 text-sm font-medium whitespace-nowrap text-body transition-colors hover:bg-panel";

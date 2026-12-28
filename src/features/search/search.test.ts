@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fareLevels, fareRequest } from "./fares";
 import { findAirports } from "./find-airports";
 import {
   EMPTY_FORM,
@@ -58,8 +59,19 @@ describe("the next field to fill in", () => {
     expect(nextField(run([route, economy]), "cabin")).toBe("date-1");
   });
 
-  it("stops when everything is filled in", () => {
-    expect(nextField(run([route, depart, economy]), "to-1")).toBeNull();
+  it("ends with travellers and bags, and then stops", () => {
+    const form = run([route, depart, economy]);
+    expect(nextField(form, "cabin")).toBe("travellers");
+    const group = { adult: 1, child: 0, infant: 0 };
+    const withGroup = run([{ type: "changeGroup", group }], form);
+    expect(nextField(withGroup, "travellers")).toBe("bags");
+    const full = run([{ type: "changeBags", checkedBags: 0 }], withGroup);
+    expect(nextField(full, "bags")).toBeNull();
+    expect(nextField(full, "to-1")).toBeNull();
+  });
+
+  it("does not need travellers or bags for a search", () => {
+    expect(readForm(run([route, depart, economy]))).not.toBeNull();
   });
 });
 
@@ -108,6 +120,45 @@ describe("dates", () => {
     expect(
       run([change(0, { date: "2027-01-20" })], form).returnDate,
     ).toBeNull();
+  });
+});
+
+describe("a whole month", () => {
+  it("fits with any day in it", () => {
+    const form = run([goReturn, route, economy, depart, comeBack("2027-01")]);
+    expect(form.returnDate).toBe("2027-01");
+    expect(readForm(form)?.flights[1].date).toBe("2027-01");
+    expect(run([change(0, { date: "2027-02" })], form).returnDate).toBeNull();
+  });
+});
+
+describe("fares in the calendar", () => {
+  const today = "2026-12-28";
+  it("need a route", () => {
+    expect(fareRequest(EMPTY_FORM, EMPTY_FORM.rows[0], 0, today)).toBeNull();
+  });
+
+  it("are for the whole trip when coming back", () => {
+    const form = run([goReturn, route, depart, comeBack("2027-01-19")]);
+    expect(fareRequest(form, form.rows[0], 0, today)?.href).toBe(
+      "/api/fares?q=los-lhr-2026-12-28_lhr-los-2027-01-19_economy_1-0-0_0&flight=0",
+    );
+    expect(fareRequest(form, form.rows[0], 1, today)?.href).toContain(
+      "los-lhr-2027-01-12_",
+    );
+  });
+
+  it("stand out when they are among the lowest or highest", () => {
+    const levelOf = fareLevels({ a: 100, b: 105, c: 150, d: 200 });
+    expect([100, 105, 150, 200].map(levelOf)).toEqual([
+      "low",
+      "low",
+      null,
+      "high",
+    ]);
+    expect(fareLevels({ a: 100, b: 100 })(100)).toBeNull();
+    // One dear day doesn't make all the others cheap.
+    expect(fareLevels({ a: 150, b: 100, c: 100 })(100)).toBeNull();
   });
 });
 

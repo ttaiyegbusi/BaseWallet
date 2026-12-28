@@ -31,7 +31,8 @@ Open http://localhost:3000. It opens on the flight search.
 the adults, children and infants, then checked bags. `[ref]` is the airline and
 the same text. Both can be reloaded or shared. `/?q=[search]` opens the search
 page with it filled in. `search.ts` in `src/features/flights` reads and writes
-them.
+them. On `/flights`, a flight can also have a whole month, such as `2027-01`, to
+get its cheapest day.
 
 `/bookings` lists the flights already booked. It opens from the menu under the
 profile picture. `/bookings/[ref]` shows one booking, for example
@@ -49,7 +50,8 @@ correcting a name and cancelling open as pop-ups on the booking.
 ## Where things are
 
 - `src/features/search` has the home page. `form.ts` decides what each field
-  changes and when Search can be pressed.
+  changes, when Search can be pressed and which field opens next. The calendar
+  gets its fares from `/api/fares`.
 - `src/features/flights` has the flights, filters, sorting and the results page.
   `filters.ts` decides what is shown. `smart-filters.ts` reads the sentence typed
   into Smart Filters.
@@ -90,8 +92,8 @@ correcting a name and cancelling open as pop-ups on the booking.
   designed.
 - "Sign in", "Plan the whole trip with AI" and the other header items have no
   pages yet.
-- The menus that open from the search fields are simple versions, until their
-  designs are ready.
+- The From, To, Cabin class, Travellers and Bags menus are simple versions, until
+  their designs are ready.
 - The logo, clouds, profile picture, airline logos and the pictures in
   `public/illustrations` were redrawn or cropped from screenshots. The plane,
   tower and bushes on the home page are drawings made from its design. Replace

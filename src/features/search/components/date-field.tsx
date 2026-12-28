@@ -1,54 +1,57 @@
-import { Calendar as CalendarIcon } from "lucide-react";
-import type { ComponentProps } from "react";
 import { Dropdown, type DropdownControl } from "@/components/dropdown";
-import { dateParts, formatDate } from "@/features/flights/time";
-import { Calendar } from "./calendar";
-import { fieldCard, FieldText } from "./field";
+import {
+  dateParts,
+  formatDayOrdinal,
+  formatMonth,
+  isMonth,
+} from "@/features/flights/time";
+import { DatePicker, type DatePickerProps } from "./date-picker";
+import { fieldCard, FieldText, openRing } from "./field";
 
-interface DateFieldProps extends ComponentProps<typeof Calendar> {
+/** "8th November, 2026", or "Cheapest in November" for a whole month. */
+function describeDate(date: string, isNarrow: boolean): string {
+  const month = isNarrow ? formatMonth(date).slice(0, 3) : formatMonth(date);
+  if (isMonth(date)) return `Cheapest in ${month}`;
+  const { day, year } = dateParts(date);
+  return `${formatDayOrdinal(day)} ${month}, ${year}`;
+}
+
+interface DateFieldProps extends DatePickerProps {
   label: string;
   menu: DropdownControl;
-  /** Leaves out the picture on phones, where two dates share a line. */
+  /** Shortens the month, where two dates share a line. */
   isNarrow?: boolean;
-  /** The side of the field that the calendar lines up with. */
-  align?: "left" | "right";
   className?: string;
 }
 
+/** The calendar opens as wide as the nearest positioned element around it. */
 export function DateField({
   label,
   menu,
-  isNarrow,
-  align = "left",
+  isNarrow = false,
   className = "",
   onChoose,
-  ...calendar
+  ...picker
 }: DateFieldProps) {
-  const { value } = calendar;
+  const { value } = picker;
   return (
     <Dropdown
       control={menu}
-      align={align}
+      align="parent"
       className={`${fieldCard} ${className}`}
       trigger={
-        <>
-          <FieldText
-            label={label}
-            value={value && `${formatDate(value)} ${dateParts(value).year}`}
-            placeholder="Choose travel date"
-          />
-          <CalendarIcon
-            aria-hidden="true"
-            className={`h-5 shrink-0 text-muted transition-all duration-450 ease-glide ${isNarrow ? "w-5 max-sm:-ml-2 max-sm:w-0 max-sm:opacity-0" : "w-5"}`}
-          />
-        </>
+        <FieldText
+          label={label}
+          value={value && describeDate(value, isNarrow)}
+          placeholder="Choose travel date"
+        />
       }
-      triggerClassName="flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-[13px] text-left"
-      panelClassName="w-[300px]"
+      triggerClassName={`flex w-full rounded-2xl px-4 py-[13px] text-left ${openRing}`}
+      panelClassName="inset-x-0 lg:inset-x-[15px]"
     >
       {(close) => (
-        <Calendar
-          {...calendar}
+        <DatePicker
+          {...picker}
           onChoose={(date) => {
             onChoose(date);
             close();

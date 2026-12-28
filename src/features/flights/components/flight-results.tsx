@@ -13,6 +13,7 @@ import {
 } from "../filters";
 import { AIRPORTS } from "../places";
 import { departDateOf, tripType } from "../search";
+import { formatDate, formatMonth, isMonth } from "../time";
 import type { AirlineId, DateOffers, FlightSearch } from "../types";
 import { DateStrip } from "./date-strip";
 import { FilterSidebar } from "./filter-sidebar";
@@ -22,9 +23,13 @@ import { TripBar } from "./trip-bar";
 
 interface FlightResultsProps {
   search: FlightSearch;
+  /** The search as it was asked for, which can have whole months. */
+  asked: FlightSearch;
   /** The dates searched for and the days around them. */
   dates: DateOffers[];
 }
+
+const dayList = new Intl.ListFormat("en-GB");
 
 function describeTrip(search: FlightSearch): string {
   const type = tripType(search);
@@ -36,7 +41,22 @@ function describeTrip(search: FlightSearch): string {
   return `Compare ${fares} fares, schedules and stops to ${shortName}.`;
 }
 
-export function FlightResults({ search, dates }: FlightResultsProps) {
+/** Says which days were picked, for someone who only chose months. */
+function describePicks(
+  search: FlightSearch,
+  asked: FlightSearch,
+): string | null {
+  const months = asked.flights.map(({ date }) => date).filter(isMonth);
+  if (months.length === 0) return null;
+  const days = search.flights
+    .filter((_, index) => isMonth(asked.flights[index].date))
+    .map(({ date }) => formatDate(date));
+  return days.length === 1
+    ? `We picked ${days[0]}, the cheapest day in ${formatMonth(months[0])}.`
+    : `We picked the cheapest days in the months you chose: ${dayList.format(days)}.`;
+}
+
+export function FlightResults({ search, asked, dates }: FlightResultsProps) {
   const { draft, updateDraft } = useBookingDraft();
   const { sort } = draft;
   const startFilters = filtersFor(search);
@@ -49,6 +69,10 @@ export function FlightResults({ search, dates }: FlightResultsProps) {
     dates.find((date) => departDateOf(date.search) === departDate);
   const selected =
     onDate(draft.departDate) ?? onDate(departDateOf(search)) ?? dates[0];
+  const picks =
+    departDateOf(selected.search) === departDateOf(search)
+      ? describePicks(search, asked)
+      : null;
   const offers = sortOffers(
     selected.offers.filter((offer) => matches(offer, filters)),
     sort,
@@ -82,6 +106,11 @@ export function FlightResults({ search, dates }: FlightResultsProps) {
       />
       <main className="relative mx-auto mt-3 max-w-[985px] px-2 pb-20">
         <TripBar search={selected.search} />
+        {picks && (
+          <p className="mt-3 rounded-2xl bg-brand-soft px-4 py-2.5 text-[13px] text-body">
+            {picks} Choose another day below, or edit your search.
+          </p>
+        )}
         <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-10">
           {selected.offers.length > 0 && (
             <>

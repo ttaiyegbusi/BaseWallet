@@ -1,5 +1,5 @@
 import { AIRPORTS } from "./places";
-import { addDays } from "./time";
+import { addDays, isEarlier, isMonth } from "./time";
 import type {
   AirportCode,
   Cabin,
@@ -12,6 +12,8 @@ import type {
 export const MAX_FLIGHTS = 5;
 export const MAX_TRAVELLERS = 9;
 export const MAX_CHECKED_BAGS = 2;
+/** Airlines sell tickets about this far ahead. */
+export const DAYS_ON_SALE = 330;
 const CABINS: Cabin[] = ["economy", "premium", "business"];
 
 export const TRIP_NAMES: Record<TripType, string> = {
@@ -76,12 +78,12 @@ export function writeSearch(search: FlightSearch): string {
 }
 
 function readFlight(text: string): SearchedFlight | null {
-  const match = text.match(/^([a-z]{3})-([a-z]{3})-(\d{4}-\d{2}-\d{2})$/);
+  const match = text.match(/^([a-z]{3})-([a-z]{3})-(\d{4}-\d{2}(?:-\d{2})?)$/);
   if (!match) return null;
   const from = match[1].toUpperCase();
   const to = match[2].toUpperCase();
   const date = match[3];
-  const day = new Date(`${date}T00:00:00Z`);
+  const day = new Date(`${isMonth(date) ? `${date}-01` : date}T00:00:00Z`);
   const isRealDay =
     !Number.isNaN(day.getTime()) && day.toISOString().startsWith(date);
   if (!isRealDay || from === to) return null;
@@ -91,8 +93,8 @@ function readFlight(text: string): SearchedFlight | null {
   return { from: from as AirportCode, to: to as AirportCode, date };
 }
 
-/** Reads `writeSearch` back, or returns null if anything in it is wrong. */
-export function readSearch(text: string): FlightSearch | null {
+/** Like `readSearch`, but a flight can have a whole month for its date. */
+export function readFlexibleSearch(text: string): FlightSearch | null {
   const parts = text.toLowerCase().split("_");
   if (parts.length < 4 || parts.length > MAX_FLIGHTS + 3) return null;
   const [cabinText, groupText, bagsText] = parts.slice(-3);
@@ -100,7 +102,8 @@ export function readSearch(text: string): FlightSearch | null {
   const flights = parts.slice(0, -3).map(readFlight);
   if (!flights.every((flight) => flight !== null)) return null;
   const isInOrder = flights.every(
-    (flight, index) => index === 0 || flight.date >= flights[index - 1].date,
+    (flight, index) =>
+      index === 0 || !isEarlier(flight.date, flights[index - 1].date),
   );
 
   const cabin = CABINS.find((name) => name === cabinText);
@@ -112,6 +115,12 @@ export function readSearch(text: string): FlightSearch | null {
   if (!isAllowedGroup(group) || checkedBags > MAX_CHECKED_BAGS) return null;
 
   return { flights, cabin, group, checkedBags };
+}
+
+/** Reads `writeSearch` back, or returns null if anything in it is wrong. */
+export function readSearch(text: string): FlightSearch | null {
+  const search = readFlexibleSearch(text);
+  return search?.flights.some(({ date }) => isMonth(date)) ? null : search;
 }
 
 export const resultsHref = (search: FlightSearch): string =>

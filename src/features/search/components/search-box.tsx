@@ -24,6 +24,7 @@ import {
   type SearchForm,
   searchReducer,
 } from "../form";
+import { fareRequest } from "../fares";
 import { CabinField } from "./cabin-field";
 import { fieldPill } from "./field";
 import { FlightFields } from "./flight-fields";
@@ -111,6 +112,9 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
                     canRemove={isMultiCity && rows.length > 2}
                     cabin={index === 0 && cabinField(false)}
                     menuFor={menuFor}
+                    faresFor={(flight) => (today) =>
+                      fareRequest(form, row, flight, today)
+                    }
                     onChange={(field, change) =>
                       fillIn(field, { type: "changeRow", index, change })
                     }
@@ -128,12 +132,20 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
           <div className="flex flex-wrap items-center gap-x-2 sm:gap-y-2">
             <TravellersField
               value={form.group}
+              menu={menuFor("travellers")}
               onChange={(group) => dispatch({ type: "changeGroup", group })}
+              onDone={(group) =>
+                fillIn("travellers", { type: "changeGroup", group })
+              }
             />
             <BagsField
               value={form.checkedBags}
+              menu={menuFor("bags")}
               onChange={(checkedBags) =>
                 dispatch({ type: "changeBags", checkedBags })
+              }
+              onDone={(checkedBags) =>
+                fillIn("bags", { type: "changeBags", checkedBags })
               }
             />
             {/* No room for the cabin beside a flight in Multi City. On a phone
