@@ -3,13 +3,14 @@
 import { MapPin, Plus, Send, Sparkles } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, useReducer, useState } from "react";
+import { type FormEvent, useEffect, useReducer, useState } from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { AIRPORTS } from "@/features/flights/places";
 import {
   MAX_FLIGHTS,
-  readSearch,
+  readFlexibleSearch,
   resultsHref,
+  writeSearch,
 } from "@/features/flights/search";
 import type { AirportCode } from "@/features/flights/types";
 import {
@@ -45,6 +46,9 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
   const search = readForm(form);
   const isMultiCity = trip === "multi-city";
 
+  // Lets the loading page show the moment Search is pressed.
+  useEffect(() => router.prefetch("/flights"), [router]);
+
   const [openField, setOpenField] = useState<FieldId | null>(null);
 
   const menuFor: MenuFor = (field) => ({
@@ -79,7 +83,14 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
     event.preventDefault();
     if (!search) return;
     // Filters and dates picked on earlier results don't belong to this search.
-    updateDraft(() => ({ departDate: null, filters: null }));
+    updateDraft(({ shownSearches }) => ({
+      departDate: null,
+      filters: null,
+      // The same search again shows the loading page again.
+      shownSearches: shownSearches.filter(
+        (text) => text !== writeSearch(search),
+      ),
+    }));
     router.push(resultsHref(search));
   }
 
@@ -222,6 +233,6 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
 /** Starts with the search in the address, if there is one. */
 export function SearchBoxFromAddress() {
   const text = useSearchParams().get("q") ?? "";
-  const search = readSearch(text);
+  const search = readFlexibleSearch(text);
   return <SearchBox key={text} start={search ? formFor(search) : undefined} />;
 }

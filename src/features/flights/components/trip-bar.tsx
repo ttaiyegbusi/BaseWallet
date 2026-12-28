@@ -10,12 +10,16 @@ import {
   TRIP_NAMES,
   tripType,
 } from "../search";
-import { dateParts, formatDate } from "../time";
+import { formatDate, formatMonth, isMonth } from "../time";
 import type { AirportCode, FlightSearch } from "../types";
 import { Dot } from "./dot";
 import { CABIN_NAMES } from "./journey-timeline";
 
-const longDate = (date: string): string => formatDate(date).replace(" ", ", ");
+/** "Fri, 13 Nov", or "November" while a whole month is searched. */
+const longDate = (date: string): string =>
+  isMonth(date) ? formatMonth(date) : formatDate(date).replace(" ", ", ");
+
+const BAR = "rounded-2xl bg-[#d2e7fd] p-0.5 text-sm";
 
 /** Every place on the way. A return trip is shown by its outbound flight. */
 function placesOf(search: FlightSearch): AirportCode[] {
@@ -33,10 +37,7 @@ export function TripBar({ search }: { search: FlightSearch }) {
   const departDate = departDateOf(search);
   const lastDate = lastDateOf(search);
   return (
-    <section
-      aria-label="Your search"
-      className="rounded-2xl bg-[#d2e7fd] p-0.5 text-sm"
-    >
+    <section aria-label="Your search" className={BAR}>
       <h2 className="flex min-h-9 flex-wrap items-center gap-x-1 px-3 py-1.5 font-semibold">
         {placesOf(search).map((code, index) => (
           <Fragment key={index}>
@@ -49,7 +50,7 @@ export function TripBar({ search }: { search: FlightSearch }) {
         <p className="text-[13px] text-body">
           {longDate(departDate)}
           {lastDate !== departDate && ` – ${longDate(lastDate)}`}{" "}
-          {dateParts(lastDate).year}
+          {lastDate.slice(0, 4)}
           <Dot />
           <span className="whitespace-nowrap">
             {TRIP_NAMES[tripType(search)]}
@@ -68,5 +69,15 @@ export function TripBar({ search }: { search: FlightSearch }) {
         </Link>
       </div>
     </section>
+  );
+}
+
+/** Holds the place of the bar until the search is known. */
+export function TripBarSkeleton() {
+  return (
+    <div aria-hidden="true" className={BAR}>
+      <div className="h-9" />
+      <div className="h-9 rounded-[14px] bg-white" />
+    </div>
   );
 }

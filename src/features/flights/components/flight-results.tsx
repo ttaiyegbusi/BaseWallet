@@ -2,7 +2,6 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useId, useState } from "react";
-import { BookingHeader } from "@/components/booking-header";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import {
   type Filters,
@@ -11,13 +10,13 @@ import {
   NO_FILTERS,
   sortOffers,
 } from "../filters";
-import { AIRPORTS } from "../places";
-import { departDateOf, tripType } from "../search";
+import { departDateOf } from "../search";
 import { formatDate, formatMonth, isMonth } from "../time";
 import type { AirlineId, DateOffers, FlightSearch } from "../types";
 import { DateStrip } from "./date-strip";
 import { FilterSidebar } from "./filter-sidebar";
 import { OfferCard } from "./offer-card";
+import { ResultsHeader } from "./results-header";
 import { SortTabs } from "./sort-tabs";
 import { TripBar } from "./trip-bar";
 
@@ -30,16 +29,6 @@ interface FlightResultsProps {
 }
 
 const dayList = new Intl.ListFormat("en-GB");
-
-function describeTrip(search: FlightSearch): string {
-  const type = tripType(search);
-  if (type === "multi-city") {
-    return `Compare fares, schedules and stops for all ${search.flights.length} flights.`;
-  }
-  const { city, shortName = city } = AIRPORTS[search.flights[0].to];
-  const fares = type === "return" ? "round-trip" : "one-way";
-  return `Compare ${fares} fares, schedules and stops to ${shortName}.`;
-}
 
 /** Says which days were picked, for someone who only chose months. */
 function describePicks(
@@ -93,17 +82,7 @@ export function FlightResults({ search, asked, dates }: FlightResultsProps) {
 
   return (
     <>
-      <BookingHeader
-        title="Available Flight Results"
-        description={
-          <>
-            {describeTrip(search)}
-            <br className="max-sm:hidden" /> Sample fares are per adult in NGN.
-            All times are local.
-          </>
-        }
-        currentStep="Available flights"
-      />
+      <ResultsHeader search={search} />
       <main className="relative mx-auto mt-3 max-w-[985px] px-2 pb-20">
         <TripBar search={selected.search} />
         {picks && (

@@ -53,6 +53,8 @@ correcting a name and cancelling open as pop-ups on the booking.
   changes, when Search can be pressed and which field opens next. The calendar
   gets its fares from `/api/fares`.
 - `src/features/flights` has the flights, filters, sorting and the results page.
+  `search-progress.tsx` sets how long the blue loading line takes, 2 seconds for
+  now, and `results-skeleton.tsx` has the grey shapes shown with it.
   `filters.ts` decides what is shown. `smart-filters.ts` reads the sentence typed
   into Smart Filters.
 - `src/features/travellers` has the passenger form and its checks.

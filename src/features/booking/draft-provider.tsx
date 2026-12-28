@@ -19,6 +19,8 @@ export interface BookingDraft {
   /** Null until another date than the one searched for is picked. */
   departDate: string | null;
   sort: Sort;
+  /** Searches whose flights have been shown, as written in the address. */
+  shownSearches: string[];
   /** Null until the user changes the ones the search starts with. */
   filters: Filters | null;
   contact: Contact;
@@ -33,6 +35,7 @@ export interface BookingDraft {
 const EMPTY_DRAFT: BookingDraft = {
   departDate: null,
   sort: "cheapest",
+  shownSearches: [],
   filters: null,
   contact: emptyContact,
   travellers: {},
