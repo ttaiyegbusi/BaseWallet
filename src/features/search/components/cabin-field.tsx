@@ -8,16 +8,10 @@ interface CabinFieldProps {
   value: Cabin | null;
   /** A pill takes less room, for when there are several flights. */
   asPill?: boolean;
-  className?: string;
   onChoose: (cabin: Cabin) => void;
 }
 
-export function CabinField({
-  value,
-  asPill,
-  className = "",
-  onChoose,
-}: CabinFieldProps) {
+export function CabinField({ value, asPill, onChoose }: CabinFieldProps) {
   const name = value && CABIN_NAMES[value];
   const arrow = (
     <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
@@ -25,7 +19,7 @@ export function CabinField({
   return (
     <Dropdown
       align="right"
-      className={asPill ? "" : `${fieldCard} ${className}`}
+      className={asPill ? "" : `${fieldCard} size-full`}
       trigger={
         asPill ? (
           <>

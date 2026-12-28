@@ -5,7 +5,7 @@ import { fieldCard } from "./field";
 
 interface RouteFieldProps {
   row: FlightRow;
-  className?: string;
+  className: string;
   onChange: (change: Partial<FlightRow>) => void;
   onSwap: () => void;
 }
@@ -13,7 +13,7 @@ interface RouteFieldProps {
 /** From and To, with a button between them that swaps the two. */
 export function RouteField({
   row,
-  className = "",
+  className,
   onChange,
   onSwap,
 }: RouteFieldProps) {

@@ -13,6 +13,8 @@ import type {
 
 /** One flight in the form. Null is a field not filled in yet. */
 export interface FlightRow {
+  /** Tells rows apart when one is added or removed. */
+  id: number;
   from: AirportCode | null;
   to: AirportCode | null;
   date: string | null;
@@ -40,7 +42,7 @@ export type SearchAction =
   | { type: "changeGroup"; group: GroupSize }
   | { type: "changeBags"; checkedBags: number };
 
-const EMPTY_ROW: FlightRow = { from: null, to: null, date: null };
+const EMPTY_ROW: FlightRow = { id: 1, from: null, to: null, date: null };
 export const ONE_ADULT: GroupSize = { adult: 1, child: 0, infant: 0 };
 
 export const EMPTY_FORM: SearchForm = {
@@ -55,9 +57,13 @@ export const EMPTY_FORM: SearchForm = {
 /** The form with an earlier search filled in. */
 export function formFor(search: FlightSearch): SearchForm {
   const trip = tripType(search);
+  const rows = search.flights.map((flight, index) => ({
+    id: index + 1,
+    ...flight,
+  }));
   return {
     trip,
-    rows: trip === "return" ? search.flights.slice(0, 1) : search.flights,
+    rows: trip === "return" ? rows.slice(0, 1) : rows,
     returnDate: trip === "return" ? search.flights[1].date : null,
     cabin: search.cabin,
     group: search.group,
@@ -68,6 +74,7 @@ export function formFor(search: FlightSearch): SearchForm {
 /** A new flight leaves from where the one before it lands. */
 const nextRow = (rows: FlightRow[]): FlightRow => ({
   ...EMPTY_ROW,
+  id: Math.max(...rows.map(({ id }) => id)) + 1,
   from: rows[rows.length - 1].to,
 });
 

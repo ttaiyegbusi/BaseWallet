@@ -34,6 +34,8 @@
   --color-seat-exit: #fae5e4;
   --color-seat-line: #e8ebef;
   --color-seat-taken: #cbced7;
+  /* Sets off fast and comes to rest softly, like a sheet on a phone. */
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
   --shadow-pill:
     0 16px 44px rgb(15 19 31 / 0.16), 0 0 0 1px rgb(15 19 31 / 0.05);
 }

@@ -7,13 +7,14 @@ import { fieldCard, FieldText } from "./field";
 
 interface DateFieldProps extends ComponentProps<typeof Calendar> {
   label: string;
-  placeholder?: string;
+  /** Leaves out the picture on phones, where two dates share a line. */
+  isNarrow?: boolean;
   className?: string;
 }
 
 export function DateField({
   label,
-  placeholder = "Choose travel date",
+  isNarrow,
   className = "",
   onChoose,
   ...calendar
@@ -28,11 +29,11 @@ export function DateField({
           <FieldText
             label={label}
             value={value && `${formatDate(value)} ${dateParts(value).year}`}
-            placeholder={placeholder}
+            placeholder="Choose travel date"
           />
           <CalendarIcon
             aria-hidden="true"
-            className="size-5 shrink-0 text-muted"
+            className={`h-5 shrink-0 text-muted transition-all duration-450 ease-glide ${isNarrow ? "w-5 max-sm:-ml-2 max-sm:w-0 max-sm:opacity-0" : "w-5"}`}
           />
         </>
       }

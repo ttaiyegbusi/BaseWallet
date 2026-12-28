@@ -1,6 +1,7 @@
 "use client";
 
-import { MapPin, Plus, Send, Sparkles, X } from "lucide-react";
+import { MapPin, Plus, Send, Sparkles } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useReducer } from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
@@ -10,7 +11,7 @@ import {
   readSearch,
   resultsHref,
 } from "@/features/flights/search";
-import type { AirportCode, TripType } from "@/features/flights/types";
+import type { AirportCode, Cabin } from "@/features/flights/types";
 import {
   EMPTY_FORM,
   formFor,
@@ -20,26 +21,15 @@ import {
   searchReducer,
 } from "../form";
 import { CabinField } from "./cabin-field";
-import { DateField } from "./date-field";
 import { fieldPill } from "./field";
+import { FlightFields } from "./flight-fields";
 import { BagsField, TravellersField } from "./group-fields";
-import { RouteField } from "./route-field";
-
-const TRIPS: { trip: TripType; name: string }[] = [
-  { trip: "one-way", name: "One Way" },
-  { trip: "return", name: "Return Trip" },
-  { trip: "multi-city", name: "Multi City" },
-];
+import { Reveal } from "./reveal";
+import { SlidingRow } from "./sliding-row";
+import { TripTabs } from "./trip-tabs";
 
 const HOME_AIRPORT: AirportCode = "LOS";
 const POPULAR: AirportCode[] = ["LHR", "ACC", "DXB", "NBO"];
-
-/** Column widths on a wide screen, where the fields share one line. */
-const COLUMNS: Record<TripType, string> = {
-  "one-way": "sm:grid-cols-2 lg:grid-cols-[399fr_252fr_252fr]",
-  return: "sm:grid-cols-2 lg:grid-cols-[360fr_180fr_180fr_172fr]",
-  "multi-city": "sm:grid-cols-[1fr_240px] lg:grid-cols-[1fr_300px]",
-};
 
 export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
   const router = useRouter();
@@ -49,6 +39,25 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
   const rows = rowsInUse(form);
   const search = readForm(form);
   const isMultiCity = trip === "multi-city";
+
+  const chooseCabin = (cabin: Cabin) =>
+    dispatch({ type: "chooseCabin", cabin });
+
+  // Multi City has no room for the cabin beside a flight.
+  const multiCityFields = (
+    <>
+      <CabinField asPill value={form.cabin} onChoose={chooseCabin} />
+      <button
+        type="button"
+        disabled={rows.length >= MAX_FLIGHTS}
+        onClick={() => dispatch({ type: "addFlight" })}
+        className="flex h-9 items-center gap-1.5 px-2 text-sm font-medium whitespace-nowrap text-brand-text transition-colors disabled:text-muted"
+      >
+        <Plus aria-hidden="true" className="size-4" />
+        Add flight
+      </button>
+    </>
+  );
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -65,104 +74,59 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
         onSubmit={handleSubmit}
         className="mx-auto max-w-[957px]"
       >
-        <div
-          role="group"
-          aria-label="Kind of trip"
-          className="flex items-end gap-1.5 text-sm font-medium"
-        >
-          {TRIPS.map((option) => {
-            const isChosen = option.trip === trip;
-            return (
-              <button
-                key={option.trip}
-                type="button"
-                aria-pressed={isChosen}
-                onClick={() =>
-                  dispatch({ type: "chooseTrip", trip: option.trip })
-                }
-                className={`rounded-t-xl px-4 transition-colors ${
-                  isChosen
-                    ? "h-9 bg-brand-faint text-ink"
-                    : "h-8 bg-[#d2e7fd] text-body hover:text-ink"
-                }`}
-              >
-                {option.name}
-              </button>
-            );
-          })}
-        </div>
+        <TripTabs
+          value={trip}
+          onChoose={(next) => dispatch({ type: "chooseTrip", trip: next })}
+        />
 
         <div className="rounded-3xl rounded-tl-none border-[6px] border-brand-faint bg-white p-2.5">
-          <div className="flex flex-col gap-2.5">
+          <AnimatePresence initial={false}>
             {rows.map((row, index) => (
-              <div
-                key={index}
-                role={isMultiCity ? "group" : undefined}
-                aria-label={isMultiCity ? `Flight ${index + 1}` : undefined}
-                className={`grid gap-2.5 ${COLUMNS[trip]}`}
-              >
-                <RouteField
-                  row={row}
-                  className={isMultiCity ? "" : "sm:max-lg:col-span-2"}
-                  onChange={(change) =>
-                    dispatch({ type: "changeRow", index, change })
-                  }
-                  onSwap={() => dispatch({ type: "swap", index })}
-                />
-                <div className="flex min-w-0 items-center gap-2">
-                  <DateField
-                    label="Departure"
-                    placeholder={
-                      trip === "return" ? "Choose date" : "Choose travel date"
-                    }
-                    className="min-w-0 flex-1"
-                    value={row.date}
-                    marked={trip === "return" ? form.returnDate : undefined}
+              <SlidingRow key={row.id}>
+                <div className="pb-2.5">
+                  <FlightFields
+                    trip={trip}
+                    row={row}
+                    number={index + 1}
                     earliest={
                       rows.slice(0, index).findLast(({ date }) => date !== null)
                         ?.date
                     }
-                    onChoose={(date) =>
-                      dispatch({ type: "changeRow", index, change: { date } })
+                    returnDate={form.returnDate}
+                    canRemove={isMultiCity && rows.length > 2}
+                    cabin={
+                      index === 0 && (
+                        <CabinField value={form.cabin} onChoose={chooseCabin} />
+                      )
                     }
-                  />
-                  {isMultiCity && rows.length > 2 && (
-                    <button
-                      type="button"
-                      aria-label={`Remove flight ${index + 1}`}
-                      onClick={() => dispatch({ type: "removeFlight", index })}
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-canvas text-body transition-colors hover:bg-danger-soft hover:text-danger-text"
-                    >
-                      <X aria-hidden="true" className="size-4" />
-                    </button>
-                  )}
-                </div>
-                {trip === "return" && (
-                  <DateField
-                    label="Return"
-                    placeholder="Choose date"
-                    value={form.returnDate}
-                    marked={row.date}
-                    earliest={row.date}
-                    onChoose={(date) =>
+                    onChange={(change) =>
+                      dispatch({ type: "changeRow", index, change })
+                    }
+                    onSwap={() => dispatch({ type: "swap", index })}
+                    onRemove={() => dispatch({ type: "removeFlight", index })}
+                    onChooseReturn={(date) =>
                       dispatch({ type: "chooseReturnDate", date })
                     }
                   />
-                )}
-                {!isMultiCity && (
-                  <CabinField
-                    value={form.cabin}
-                    className={trip === "return" ? "sm:max-lg:col-span-2" : ""}
-                    onChoose={(cabin) =>
-                      dispatch({ type: "chooseCabin", cabin })
-                    }
-                  />
-                )}
-              </div>
+                </div>
+              </SlidingRow>
             ))}
+          </AnimatePresence>
+
+          {/* On a phone these get a line of their own. */}
+          <div className="sm:hidden">
+            <Reveal
+              isShown={isMultiCity}
+              shownClass="grid-rows-[1fr]"
+              hiddenClass="grid-rows-[0fr]"
+            >
+              <div className="flex items-center gap-2 pb-2.5">
+                {multiCityFields}
+              </div>
+            </Reveal>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <TravellersField
               value={form.group}
               onChange={(group) => dispatch({ type: "changeGroup", group })}
@@ -173,25 +137,15 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
                 dispatch({ type: "changeBags", checkedBags })
               }
             />
-            {isMultiCity && (
-              <>
-                <CabinField
-                  asPill
-                  value={form.cabin}
-                  onChoose={(cabin) => dispatch({ type: "chooseCabin", cabin })}
-                />
-                {rows.length < MAX_FLIGHTS && (
-                  <button
-                    type="button"
-                    onClick={() => dispatch({ type: "addFlight" })}
-                    className="flex h-9 items-center gap-1.5 px-2 text-sm font-medium text-brand-text"
-                  >
-                    <Plus aria-hidden="true" className="size-4" />
-                    Add flight
-                  </button>
-                )}
-              </>
-            )}
+            <div className="max-sm:hidden">
+              <Reveal
+                isShown={isMultiCity}
+                shownClass="grid-cols-[1fr]"
+                hiddenClass="grid-cols-[0fr]"
+              >
+                <div className="flex items-center gap-2">{multiCityFields}</div>
+              </Reveal>
+            </div>
             <button
               type="submit"
               disabled={!search}
@@ -207,7 +161,7 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-medium text-body">
         <p
           id="popular"
-          className="font-normal max-sm:w-full max-sm:text-center"
+          className="rounded-full bg-white/80 px-2 py-1 font-normal max-sm:mx-16 max-sm:w-full max-sm:text-center"
         >
           Popular from {AIRPORTS[HOME_AIRPORT].city}
         </p>

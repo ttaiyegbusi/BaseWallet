@@ -12,13 +12,16 @@ const pictures = {
   bushes: "/illustrations/bushes.svg",
 };
 
-/** The sky at the top, and the ground with the plane and tower at the bottom. */
+/**
+ * The sky at the top, and the ground with the plane and tower below. The picture
+ * keeps its own height, so it stays still when the search box in front grows.
+ */
 export function HomeScene({ children }: { children: ReactNode }) {
   return (
-    <div className="relative isolate bg-white pb-[250px]">
+    <div className="relative isolate min-h-[1013px] bg-white pb-10 [overflow-anchor:none] sm:min-h-[886px] md:min-h-[932px] lg:min-h-[854px]">
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 overflow-hidden rounded-t-[40px]"
+        className="absolute inset-x-0 top-0 -z-10 h-[1013px] overflow-hidden rounded-t-[40px] sm:h-[886px] md:h-[932px] lg:h-[854px]"
       >
         <div className="absolute inset-x-0 top-0 h-[310px] bg-linear-to-b from-[#afd4fb] via-[#cee5fd] via-50% to-white" />
         <LeftCloud className="top-[164px] max-lg:-left-32 max-md:-left-48" />
