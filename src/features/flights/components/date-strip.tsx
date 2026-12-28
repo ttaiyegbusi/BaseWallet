@@ -11,7 +11,7 @@ interface DateStripProps {
   onSelect: (departDate: string) => void;
 }
 
-const ARROW =
+export const ARROW =
   "absolute top-1/2 z-10 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_1px_6px_rgb(15_19_31/0.16)] disabled:text-seat-taken";
 
 /** The lowest fare on the days around the search. */
