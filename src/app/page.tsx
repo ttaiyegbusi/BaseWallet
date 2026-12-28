@@ -9,7 +9,7 @@ import {
 export default function HomePage() {
   return (
     <div className="min-h-dvh bg-white">
-      <SiteHeader account="sign-in" />
+      <SiteHeader />
       <HomeScene>
         <main className="px-3 pt-16 md:pt-[106px]">
           <h1 className="text-center font-heading text-[44px] leading-[0.92] font-extrabold tracking-[-0.03em] text-title sm:text-[72px]">

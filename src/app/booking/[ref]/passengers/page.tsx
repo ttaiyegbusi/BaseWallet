@@ -16,7 +16,7 @@ export default async function PassengersPage({
 
   return (
     <>
-      <SiteHeader showNav={false} account="sign-in-with-icon" />
+      <SiteHeader showNav={false} />
       <BookingHeader
         title="Passenger Information"
         description="Review your itinerary, baggage and fare rules before you continue."

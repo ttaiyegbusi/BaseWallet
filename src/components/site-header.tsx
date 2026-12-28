@@ -1,10 +1,4 @@
-import {
-  ChevronDown,
-  CircleUserRound,
-  Plane,
-  Radar,
-  Sparkles,
-} from "lucide-react";
+import { ChevronDown, Plane, Radar, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "./account-menu";
 import { Flag } from "./flag";
@@ -20,13 +14,9 @@ const NAV_ITEM = "flex h-8 items-center gap-2 rounded-full px-2.5";
 interface SiteHeaderProps {
   /** Hidden while the user fills in a form. */
   showNav?: boolean;
-  account?: "avatar" | "sign-in" | "sign-in-with-icon";
 }
 
-export function SiteHeader({
-  showNav = true,
-  account = "avatar",
-}: SiteHeaderProps) {
+export function SiteHeader({ showNav = true }: SiteHeaderProps) {
   return (
     <header className="relative flex h-17 items-center justify-between bg-white px-4 lg:pr-7 lg:pl-11">
       <Link href="/" className="rounded-sm">
@@ -55,17 +45,7 @@ export function SiteHeader({
           NGN
           <ChevronDown aria-hidden="true" className="size-4" />
         </span>
-        {account === "avatar" ? (
-          <AccountMenu />
-        ) : (
-          // Turn this into a link when the sign-in page exists.
-          <span className="flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 text-white">
-            {account === "sign-in-with-icon" && (
-              <CircleUserRound aria-hidden="true" className="size-[18px]" />
-            )}
-            Sign in
-          </span>
-        )}
+        <AccountMenu />
       </div>
     </header>
   );
