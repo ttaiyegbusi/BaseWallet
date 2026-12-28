@@ -78,10 +78,10 @@ function Action({
 }
 
 function seatsNeeded(count: number): string {
-  if (count === 0) return "Every passenger has a seat";
+  if (count === 0) return "Every traveller has a seat";
   return count === 1
-    ? "1 passenger has no seat yet"
-    : `${count} passengers have no seat yet`;
+    ? "1 traveller has no seat yet"
+    : `${count} travellers have no seat yet`;
 }
 
 interface ManageBookingProps {

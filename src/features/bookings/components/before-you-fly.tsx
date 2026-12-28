@@ -22,7 +22,7 @@ export function BeforeYouFly({ journey }: { journey: Journey }) {
         <p className="mt-1 leading-5">
           Check-in opens 24 hours before departure. Arrive at{" "}
           {AIRPORTS[firstLeg(journey).from].city} airport 3 hours early. Check{" "}
-          {rules} rules for every passenger.
+          {rules} rules for every traveller.
         </p>
       </div>
     </section>

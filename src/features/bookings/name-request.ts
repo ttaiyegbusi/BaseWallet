@@ -30,7 +30,7 @@ export function validateNameRequest(
 ): FieldErrors {
   const errors: FieldErrors = {};
   const passenger = passengers.find(({ id }) => id === request.passengerId);
-  if (!passenger) errors.passenger = "Select a passenger";
+  if (!passenger) errors.passenger = "Select a traveller";
 
   const name = tidyName(request.name);
   if (!name.includes(" ")) {

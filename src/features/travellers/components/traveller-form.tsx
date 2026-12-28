@@ -78,7 +78,7 @@ export function TravellerForm({
       onSubmit={handleSubmit}
       className="flex flex-col gap-3"
     >
-      <Panel title="Contact information" note="For all Passengers">
+      <Panel title="Contact information" note="For all Travellers">
         <div className={`${panelCard} p-3 pb-4`}>
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField
@@ -110,7 +110,7 @@ export function TravellerForm({
         </div>
       </Panel>
 
-      <Panel title="Passenger information">
+      <Panel title="Traveller information">
         <div className="flex flex-col gap-[3px]">
           {travellers.map((traveller, index) => (
             <TravellerFields

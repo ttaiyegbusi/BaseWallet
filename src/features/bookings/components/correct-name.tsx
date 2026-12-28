@@ -96,8 +96,8 @@ export function CorrectName({ booking, onClose }: CorrectNameProps) {
       >
         <div data-field="passenger">
           <SelectField
-            label="Passenger"
-            placeholder="Select Passenger"
+            label="Traveller"
+            placeholder="Select Traveller"
             value={passengerId}
             options={booking.passengers.map(({ id, fullName }) => ({
               value: id,

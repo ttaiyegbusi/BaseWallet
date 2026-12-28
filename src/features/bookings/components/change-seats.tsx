@@ -37,7 +37,7 @@ export function ChangeSeats({ booking, seatBooking }: ChangeSeatsProps) {
       header={() => (
         <PageHeader
           title="Select seats"
-          description="Pick a passenger, then tap a seat. Choose seats for each flight."
+          description="Pick a traveller, then tap a seat. Choose seats for each flight."
         >
           <div className="mx-auto mt-5 flex max-w-[1083px] px-2">
             <Link href={href} className={stepRowButton}>

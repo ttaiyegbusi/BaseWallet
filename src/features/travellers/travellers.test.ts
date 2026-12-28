@@ -96,6 +96,6 @@ describe("on the seat page", () => {
 
   it("falls back to a number without a name", () => {
     const [unnamed] = change(0, { fullName: "" });
-    expect(toPassenger(unnamed, 0, DEPART).fullName).toBe("Passenger 1");
+    expect(toPassenger(unnamed, 0, DEPART).fullName).toBe("Traveller 1");
   });
 });

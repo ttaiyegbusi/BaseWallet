@@ -56,7 +56,7 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
     >
       <JourneysCard title="Flight" offer={offer} />
       <ScrollTarget id={REVIEW_SEATS_ID}>
-        <Panel title="Passengers and seats" note={groupSummary(travellers)}>
+        <Panel title="Travellers and seats" note={groupSummary(travellers)}>
           <div className="flex flex-col gap-[3px]">
             {booking.flights.map((flight, index) => (
               <FlightSeatList

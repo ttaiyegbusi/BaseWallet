@@ -22,7 +22,7 @@ Open http://localhost:3000. It opens on the flight search.
 | Search                | `/`                         |
 | Available flights     | `/flights?q=[search]`       |
 | Flight details        | `/booking/[ref]/details`    |
-| Passenger information | `/booking/[ref]/passengers` |
+| Traveller information | `/booking/[ref]/travellers` |
 | Select Seat           | `/booking/[ref]/seats`      |
 | Review and Pay        | `/booking/[ref]/review`     |
 
@@ -57,7 +57,7 @@ correcting a name and cancelling open as pop-ups on the booking.
   now, and `results-skeleton.tsx` has the grey shapes shown with it.
   `filters.ts` decides what is shown. `smart-filters.ts` reads the sentence typed
   into Smart Filters.
-- `src/features/travellers` has the passenger form and its checks.
+- `src/features/travellers` has the traveller form and its checks.
 - `src/features/seats` has the seat map. `seat-reducer.ts` decides whose turn it
   is, what Next and Back do, and when each flight opens. `rules.ts` holds fees
   and who can sit where.

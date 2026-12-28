@@ -13,13 +13,13 @@ import type { Booking } from "../types";
 import { useBookingChanges } from "../use-booking-changes";
 import { ActionDone } from "./action-done";
 
-/** "both flights for all 3 passengers" */
+/** "both flights for all 3 travellers" */
 function whatIsCancelled(booking: Booking): string {
   const flights =
     bookingJourneys(booking).length === 1 ? "the flight" : "both flights";
   const count = booking.passengers.length;
   if (count === 1) return `${flights} for ${booking.passengers[0].fullName}`;
-  return `${flights} for ${count === 2 ? "both" : `all ${count}`} passengers`;
+  return `${flights} for ${count === 2 ? "both" : `all ${count}`} travellers`;
 }
 
 function RefundSummary({ refund }: { refund: Refund }) {

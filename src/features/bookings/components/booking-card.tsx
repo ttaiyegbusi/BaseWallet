@@ -22,7 +22,7 @@ function TravelDay({ booking }: { booking: Booking }) {
     { name: "Terminal", value: firstLeg(booking.journey).fromTerminal },
     { name: "Gate", value: booking.gate ?? "Not yet known" },
     { name: "Boarding", value: formatTime(booking.boards) },
-    { name: "Passengers", value: groupSummary(booking.passengers) },
+    { name: "Travellers", value: groupSummary(booking.passengers) },
   ];
   return (
     <div

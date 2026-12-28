@@ -30,7 +30,7 @@ export function PassengerList({
 
   return (
     <Panel
-      title="Passengers"
+      title="Travellers"
       note={`Flight ${state.flightIndex + 1} of ${booking.flights.length} · ${routeCodes(flight)}`}
     >
       <ul className="flex flex-col gap-[3px]">
