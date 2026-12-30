@@ -3,8 +3,10 @@ import {
   getDateOffers,
 } from "@/features/flights/data/get-offers";
 import { farePrice } from "@/features/flights/journey";
-import { departDateOf } from "@/features/flights/search";
+import { departDateOf, shiftDates } from "@/features/flights/search";
 import { addDays } from "@/features/flights/time";
+import type { FlightDay } from "../flight-choices";
+import { hasLongWait } from "../flight-choices";
 import type { FlightSearch, Offer } from "@/features/flights/types";
 import { datesThere, freeSlots } from "../plan";
 
@@ -17,24 +19,22 @@ function emptyDays(offer: Offer): number {
 }
 
 /**
- * The flights for a trip that gives this many days in the city, unless the
- * search already says when to fly back. The flight out has a day or a month. Prefers flights that leave some
- * of the first and last day free, then the cheapest.
+ * All flights for a trip that gives this many days in the city, unless the
+ * search already says when to fly back. Starts with the ones that leave some of
+ * the first and last day free and have no long waits, then the cheapest.
  */
-export async function getTripFlights(
+async function getTripOffers(
   search: FlightSearch,
   days: number,
-): Promise<Offer | null> {
-  const picked = await getCheapestDays(search);
-  if (!picked) return null;
-  const [out, back] = picked.flights;
+): Promise<Offer[]> {
+  const [out, back] = search.flights;
 
   // Some flights land the next day, so the way back moves with them.
   const dates = back
     ? [back.date]
     : [days - 1, days, days + 1].map((later) => addDays(out.date, later));
   const searches = dates.map((date) => ({
-    ...picked,
+    ...search,
     flights: [out, { from: out.to, to: out.from, date }],
   }));
   const found = await Promise.all(searches.map(getDateOffers));
@@ -45,9 +45,35 @@ export async function getTripFlights(
     .flatMap((date) => date.offers)
     .filter((offer) => back || datesThere(offer).length === days);
 
-  return (
-    offers.toSorted(
-      (a, b) => emptyDays(a) - emptyDays(b) || farePrice(a) - farePrice(b),
-    )[0] ?? null
+  return offers.toSorted(
+    (a, b) =>
+      emptyDays(a) - emptyDays(b) ||
+      Number(hasLongWait(a)) - Number(hasLongWait(b)) ||
+      farePrice(a) - farePrice(b),
+  );
+}
+
+/** The best flights for a trip. The flight out has a day or a month. */
+export async function getTripFlights(
+  search: FlightSearch,
+  days: number,
+): Promise<Offer | null> {
+  const picked = await getCheapestDays(search);
+  return picked && ((await getTripOffers(picked, days))[0] ?? null);
+}
+
+/** The same trip on the days around it. The whole trip moves along. */
+export async function getFlightDays(
+  search: FlightSearch,
+  days: number,
+): Promise<FlightDay[]> {
+  return Promise.all(
+    [-3, -2, -1, 0, 1, 2, 3].map(async (later) => {
+      const moved = shiftDates(search, later);
+      return {
+        date: departDateOf(moved),
+        offers: await getTripOffers(moved, days),
+      };
+    }),
   );
 }

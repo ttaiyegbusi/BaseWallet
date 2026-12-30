@@ -56,10 +56,12 @@ function Thinking() {
 interface ChatPanelProps {
   chat: TripChat;
   onSend: (text: string) => void;
+  /** The flight that is open, for asking about it. */
+  flightTag?: { name: string; onRemove: () => void };
 }
 
 /** The conversation with the planner, and the box to answer in. */
-export function ChatPanel({ chat, onSend }: ChatPanelProps) {
+export function ChatPanel({ chat, onSend, flightTag }: ChatPanelProps) {
   const { messages, isThinking, replies } = chat;
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -77,7 +79,7 @@ export function ChatPanel({ chat, onSend }: ChatPanelProps) {
       <div
         ref={listRef}
         tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto rounded-t-3xl p-4"
+        className="relative min-h-0 flex-1 overflow-y-auto rounded-t-3xl p-4"
       >
         <ol role="log" className="flex flex-col gap-4">
           {messages.map((message, index) =>
@@ -108,7 +110,10 @@ export function ChatPanel({ chat, onSend }: ChatPanelProps) {
         )}
         <MessageBox
           label="Message to the trip planner"
-          placeholder="Ask anything"
+          placeholder={
+            flightTag ? "Ask for an earlier or cheaper flight" : "Ask anything"
+          }
+          tag={flightTag}
           rows={2}
           isBusy={isThinking}
           onSend={onSend}
