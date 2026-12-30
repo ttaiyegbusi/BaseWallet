@@ -1,6 +1,6 @@
 "use client";
 
-import { BedDouble, Plane, Plus } from "lucide-react";
+import { BedDouble, ChevronRight, Plane, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { type ReactNode, useCallback, useState } from "react";
@@ -11,7 +11,7 @@ import { JourneySummary } from "@/features/flights/components/journey-summary";
 import { SearchProgress } from "@/features/flights/components/search-progress";
 import { airlineName } from "@/features/flights/journey";
 import { AIRPORTS } from "@/features/flights/places";
-import { groupTotal, resultsHref } from "@/features/flights/search";
+import { groupTotal } from "@/features/flights/search";
 import {
   dateParts,
   formatDate,
@@ -64,24 +64,31 @@ function Stop({
   );
 }
 
-function FlightCard({ offer, index }: { offer: Offer; index: 0 | 1 }) {
+interface FlightCardProps {
+  offer: Offer;
+  index: 0 | 1;
+  onOpen: () => void;
+}
+
+function FlightCard({ offer, index, onOpen }: FlightCardProps) {
   const { from, to } = offer.search.flights[index];
   return (
     <Panel
       title={`${cityOf(from)} to ${cityOf(to)}`}
       note={
-        index === 0 ? (
-          <Link
-            href={resultsHref(offer.search)}
-            className="font-medium text-brand-text hover:underline"
-          >
-            Change flights
-          </Link>
-        ) : (
-          airlineName(offer)
-        )
+        <span className="flex items-center font-medium text-brand-text">
+          View or change
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </span>
       }
     >
+      {/* The button covers the whole card, title bar included. */}
+      <button
+        type="button"
+        aria-label={`View or change your flight from ${cityOf(from)} to ${cityOf(to)} with ${airlineName(offer)}`}
+        onClick={onOpen}
+        className="absolute inset-0 rounded-2xl"
+      />
       <div
         className={`${panelCard} flex items-center gap-3 px-3 py-2.5 sm:gap-6`}
       >
@@ -124,21 +131,54 @@ function DateStrip({ days }: { days: { number: number; date: string }[] }) {
   );
 }
 
+/** Stands in for the flights after the user took them out. */
+function NoFlight({ onAdd }: { onAdd: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-brand-line bg-white px-4 py-3 text-left text-sm transition-colors hover:bg-brand-faint"
+    >
+      <span className="flex-1">
+        <span className="block font-medium">Add the flights back</span>
+        <span className="mt-0.5 block text-[13px] text-body">
+          You took them out. Your days stay as they are.
+        </span>
+      </span>
+      <Plus aria-hidden="true" className="size-5 text-brand-text" />
+    </button>
+  );
+}
+
+const mainButton =
+  "flex h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-medium whitespace-nowrap text-white";
+
 interface FoundPlanProps {
   chat: TripChat;
   offer: Offer;
   dispatch: (action: ChatAction) => void;
+  onOpenFlight: () => void;
 }
 
-function FoundPlan({ chat, offer, dispatch }: FoundPlanProps) {
+function FoundPlan({ chat, offer, dispatch, onOpenFlight }: FoundPlanProps) {
   const [isChoosingStay, setIsChoosingStay] = useState(false);
-  const { brief, swaps } = chat;
+  const { brief, swaps, hasNoFlight } = chat;
   const to = brief.to!;
   const guide = GUIDES[to];
   const days = planDays(offer, guide, brief.likes ?? [], swaps);
   const stay = guide.stays.find(({ name }) => name === chat.stay) ?? null;
   const dates = formatDateRange(days[0].date, days.at(-1)!.date);
   const nights = describeNights(nightsThere(offer));
+
+  const flightStop = (index: 0 | 1) => (
+    <Stop marker={<Plane className="size-4" />}>
+      {hasNoFlight ? (
+        <NoFlight onAdd={() => dispatch({ type: "addFlight" })} />
+      ) : (
+        <FlightCard offer={offer} index={index} onOpen={onOpenFlight} />
+      )}
+    </Stop>
+  );
 
   return (
     <>
@@ -155,9 +195,7 @@ function FoundPlan({ chat, offer, dispatch }: FoundPlanProps) {
           <DateStrip days={days} />
 
           <ol className="mt-6">
-            <Stop marker={<Plane className="size-4" />}>
-              <FlightCard offer={offer} index={0} />
-            </Stop>
+            {flightStop(0)}
             <Stop marker={<BedDouble className="size-4" />}>
               <section className="overflow-hidden rounded-2xl bg-white text-sm">
                 <Image
@@ -218,12 +256,10 @@ function FoundPlan({ chat, offer, dispatch }: FoundPlanProps) {
                 />
               </Stop>
             ))}
-            <Stop marker={<Plane className="size-4" />}>
-              <FlightCard offer={offer} index={1} />
-            </Stop>
+            {!hasNoFlight && flightStop(1)}
           </ol>
           <div className="mt-6">
-            <TripCosts offer={offer} stay={stay} />
+            <TripCosts offer={offer} stay={stay} hasNoFlight={hasNoFlight} />
           </div>
         </div>
       </div>
@@ -232,16 +268,30 @@ function FoundPlan({ chat, offer, dispatch }: FoundPlanProps) {
         <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3">
           <p className="text-[13px] text-body">
             <span className="block text-lg leading-6 font-semibold text-ink">
-              {formatNaira(tripTotal(offer, groupTotal(offer.search.group)))}
+              {hasNoFlight
+                ? "No flights"
+                : formatNaira(tripTotal(offer, groupTotal(offer.search.group)))}
             </span>
-            Flights for {describeTravellers(offer.search.group)}
+            {hasNoFlight
+              ? "You took them out of your trip"
+              : `Flights for ${describeTravellers(offer.search.group)}`}
           </p>
-          <Link
-            href={`/booking/${offer.reference}/details`}
-            className="flex h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-medium whitespace-nowrap text-white"
-          >
-            Book flights
-          </Link>
+          {hasNoFlight ? (
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "addFlight" })}
+              className={mainButton}
+            >
+              Add flights
+            </button>
+          ) : (
+            <Link
+              href={`/booking/${offer.reference}/details`}
+              className={mainButton}
+            >
+              Book flights
+            </Link>
+          )}
         </div>
       </div>
 
@@ -304,9 +354,9 @@ function NoPlan({ children }: { children: ReactNode }) {
 
 function PlanFor({
   href,
-  chat,
-  dispatch,
+  ...props
 }: Omit<FoundPlanProps, "offer"> & { href: string }) {
+  const { brief } = props.chat;
   const answer = useTripFlights(href);
   // Plans found before don't need the loading line again.
   const [isShown, setIsShown] = useState(() => wasFound(href));
@@ -317,11 +367,7 @@ function PlanFor({
 
   if (!isShown || !answer) {
     return (
-      <PlanSkeleton
-        brief={chat.brief}
-        isReady={answer !== null}
-        onDone={show}
-      />
+      <PlanSkeleton brief={brief} isReady={answer !== null} onDone={show} />
     );
   }
   if (answer === "failed") {
@@ -332,21 +378,23 @@ function PlanFor({
       </NoPlan>
     );
   }
-  if (!answer.offer) {
-    const { when } = chat.brief;
+  if (!answer.found) {
+    const { when } = brief;
     return (
       <NoPlan>
-        I found no flights to {cityOf(chat.brief.to!)}
+        I found no flights to {cityOf(brief.to!)}
         {when?.length === 10 && ` on ${formatDate(when)}`}. Tell me another date
         in the chat and I&apos;ll look again.
       </NoPlan>
     );
   }
-  return <FoundPlan chat={chat} offer={answer.offer} dispatch={dispatch} />;
+  return <FoundPlan offer={answer.found} {...props} />;
 }
 
 /** The day-by-day trip. Looks for flights again when the brief changes. */
 export function TripPlan(props: Omit<FoundPlanProps, "offer">) {
-  const href = flightsHref(props.chat.brief);
+  const { brief, flight } = props.chat;
+  if (flight) return <FoundPlan offer={flight} {...props} />;
+  const href = flightsHref(brief);
   return href && <PlanFor key={href} href={href} {...props} />;
 }

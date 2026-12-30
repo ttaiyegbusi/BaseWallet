@@ -1,4 +1,4 @@
-import type { AirportCode, GroupSize } from "@/features/flights/types";
+import type { AirportCode, GroupSize, Offer } from "@/features/flights/types";
 
 /** What someone can enjoy on a trip. */
 export type Like = "culture" | "food" | "nature" | "shopping" | "relaxing";
@@ -58,6 +58,8 @@ export interface Message {
   text: string;
   /** Asked at the end, and shown in bold. */
   question?: string;
+  /** Sent while the flight was tagged in the message box. */
+  isAboutFlight?: boolean;
 }
 
 export interface TripChat {
@@ -76,4 +78,10 @@ export interface TripChat {
   swaps: Record<string, string>;
   /** The name of the stay added to the trip. */
   stay: string | null;
+  /** The flights chosen instead of the ones the planner picked. */
+  flight: Offer | null;
+  /** The user took the flights out of the trip. */
+  hasNoFlight: boolean;
+  /** Flights the planner found, waiting for a yes or a no. */
+  offered: { offer: Offer; current: Offer } | null;
 }

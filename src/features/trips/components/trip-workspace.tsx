@@ -1,13 +1,22 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { today } from "@/features/flights/time";
-import { type ChatAction, chatReducer, startChat } from "../chat";
+import {
+  asksForFlight,
+  type ChatAction,
+  chatReducer,
+  startChat,
+} from "../chat";
+import { cityOf } from "../describe";
+import { leavingDay } from "../flight-choices";
 import { moveEnd, moveWithin, useArrival, useMoveBack } from "../move";
 import type { TripChat } from "../types";
+import { loadFlightDays, useTripOffer } from "../use-trip-flights";
 import { ChatPanel } from "./chat-panel";
+import { FlightPanel } from "./flight-panel";
 import { TripChecklist } from "./trip-checklist";
 import { TripPlan } from "./trip-plan";
 
@@ -32,6 +41,14 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
   const [isPlanShown, setIsPlanShown] = useState(isPlanned);
   const [isListFull, setIsListFull] = useState(false);
   const finishList = useCallback(() => setIsListFull(true), []);
+
+  const offer = useTripOffer(chat);
+  const [isFlightOpen, setIsFlightOpen] = useState(false);
+  // Says to the planner which flight a message is about.
+  const [isTagged, setIsTagged] = useState(false);
+  const openOffer = isFlightOpen ? offer : null;
+  // A new search closes it, so it doesn't jump back in with other flights.
+  if (isFlightOpen && !offer) setIsFlightOpen(false);
 
   useArrival();
   useMoveBack();
@@ -59,19 +76,36 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
     if (!isThinking) return;
     let timer: ReturnType<typeof setTimeout>;
     let isOver = false;
+    const flights =
+      offer && asksForFlight(chat, today())
+        ? loadFlightDays(offer, chat.brief).then(
+            (days) => ({ current: offer, days }),
+            () => undefined,
+          )
+        : undefined;
     // The first answer waits for the chat to come in.
     void moveEnd().then(() => {
       if (isOver) return;
-      timer = setTimeout(
-        () => dispatch({ type: "answer", today: today() }),
-        ANSWER_MS,
-      );
+      timer = setTimeout(async () => {
+        const found = await flights;
+        if (isOver) return;
+        dispatch({ type: "answer", today: today(), flights: found });
+      }, ANSWER_MS);
     });
     return () => {
       isOver = true;
       clearTimeout(timer);
     };
-  }, [isThinking, dispatch]);
+  }, [isThinking, chat, offer, dispatch]);
+
+  let flightTag: ComponentProps<typeof ChatPanel>["flightTag"];
+  if (openOffer && isTagged) {
+    const [{ from, to }] = openOffer.search.flights;
+    flightTag = {
+      name: `${cityOf(from)} to ${cityOf(to)}, ${leavingDay(openOffer)}`,
+      onRemove: () => setIsTagged(false),
+    };
+  }
 
   const hiddenOnPhone = (name: View) => (view === name ? "" : "max-lg:hidden");
 
@@ -95,10 +129,30 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
         ))}
       </div>
       <div
-        className={`trip-side flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
+        className={`trip-side relative flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
       >
         {isPlanShown ? (
-          <TripPlan chat={chat} dispatch={dispatch} />
+          <>
+            <div
+              inert={openOffer !== null}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <TripPlan
+                chat={chat}
+                dispatch={dispatch}
+                onOpenFlight={() => {
+                  setIsFlightOpen(true);
+                  setIsTagged(true);
+                }}
+              />
+            </div>
+            <FlightPanel
+              offer={openOffer}
+              brief={chat.brief}
+              dispatch={dispatch}
+              onClose={() => setIsFlightOpen(false)}
+            />
+          </>
         ) : (
           <div className="flex min-h-0 flex-1 overflow-y-auto max-lg:p-3">
             <TripChecklist
@@ -116,7 +170,14 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
       >
         <ChatPanel
           chat={chat}
-          onSend={(text) => dispatch({ type: "send", text })}
+          flightTag={flightTag}
+          onSend={(text) =>
+            dispatch({
+              type: "send",
+              text,
+              isAboutFlight: flightTag !== undefined,
+            })
+          }
         />
       </div>
     </main>

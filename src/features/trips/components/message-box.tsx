@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic, Paperclip, Square } from "lucide-react";
+import { Mic, Paperclip, Plane, Square, X } from "lucide-react";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -21,6 +21,8 @@ interface MessageBoxProps {
   hasTab?: boolean;
   /** Words on their way to the chat. They stay in the box until it leaves. */
   leaving?: string;
+  /** What the message is about, above the text. */
+  tag?: { name: string; onRemove: () => void };
   /** While the planner is answering. */
   isBusy?: boolean;
   onSend: (text: string) => void;
@@ -36,6 +38,7 @@ export function MessageBox({
   rows,
   hasTab = false,
   leaving,
+  tag,
   isBusy = false,
   onSend,
   sendButton,
@@ -74,6 +77,21 @@ export function MessageBox({
       onSubmit={handleSubmit}
       className={`trip-box relative rounded-3xl border-[6px] border-brand-faint bg-white p-2.5 ${hasTab ? "rounded-tl-none" : ""}`}
     >
+      {tag && (
+        <p className="mb-2.5 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-brand-soft py-1 pr-1 pl-3 text-[13px] font-medium text-brand-text">
+          <Plane aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="sr-only">About your flight: </span>
+          <span className="truncate">{tag.name}</span>
+          <button
+            type="button"
+            aria-label="Don't ask about this flight"
+            onClick={tag.onRemove}
+            className="flex size-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-brand-line"
+          >
+            <X aria-hidden="true" className="size-3.5" />
+          </button>
+        </p>
+      )}
       <textarea
         aria-label={label}
         rows={rows}

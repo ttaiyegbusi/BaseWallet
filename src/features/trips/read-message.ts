@@ -3,6 +3,7 @@ import { DAYS_ON_SALE, isAllowedGroup } from "@/features/flights/search";
 import { addDays, addMonths } from "@/features/flights/time";
 import type { AirportCode, GroupSize } from "@/features/flights/types";
 import { isGuideCode } from "./data/sample-guides";
+import type { FlightWish } from "./flight-choices";
 import type { GuideCode, Like, Topic, TripBrief } from "./types";
 
 /**
@@ -33,6 +34,8 @@ export interface Reading {
   /** Asks to fill in the rest and make the plan. */
   wantsPlan: boolean;
   wantsStay: boolean;
+  /** Asks for another flight. */
+  flightWish: FlightWish | null;
   /** Wants to change something without saying to what. */
   wantsToChange: Topic | null;
 }
@@ -423,18 +426,51 @@ function readWish(text: string): Topic | null {
   return null;
 }
 
+const FLIGHT_WORDS =
+  /\b(flights?|fly|flying|planes?|airlines?|land|landing|stops?|stopover|layovers?|take ?off)\b/;
+const FLIGHT_WISHES: [FlightWish, RegExp][] = [
+  [
+    "direct",
+    /\b(direct|non ?-?stop|no (stops?|layovers?|waits?)|without (a |any )?(stops?|layovers?|wait(ing)?))\b/,
+  ],
+  ["earlier", /\b(earlier|sooner|earliest)\b/],
+  ["later", /\b(later|latest)\b/],
+  ["cheaper", /\b(cheap|cheaper|cheapest|cost less|less money)\b/],
+  [
+    "faster",
+    /\b(faster|fastest|quicker|quickest|shorter|shortest|less waiting|shorter wait)\b/,
+  ],
+  ["other", /\b(another|different|other|change|better|switch)\b/],
+];
+
+/** Everyday words such as "earlier" only count when it is about a flight. */
+function readFlightWish(
+  text: string,
+  isAboutFlight: boolean,
+): FlightWish | null {
+  if (!isAboutFlight && !FLIGHT_WORDS.test(text)) return null;
+  return FLIGHT_WISHES.find(([, words]) => words.test(text))?.[0] ?? null;
+}
+
 /** Everything the planner can use from one message. */
 export function readMessage(
   message: string,
   brief: TripBrief,
   asked: Topic | null,
   today: string,
+  isAboutFlight = false,
 ): Reading {
   const text = plain(message);
+  const flightWish = readFlightWish(text, isAboutFlight);
   const { changes: places, problems, choice } = readPlaces(text, brief, asked);
   const changes: Partial<TripBrief> = { ...places };
 
-  const date = readWhen(text, asked, today);
+  // "The cheapest flight" is a wish, not the cheapest day of a month.
+  const date = readWhen(
+    flightWish ? text.replace(/\bcheapest\b/, "") : text,
+    asked,
+    today,
+  );
   const { when } = date;
   if (when) {
     const isOnSale =
@@ -483,6 +519,7 @@ export function readMessage(
       /\b(hotels?|(a|the|my) stay|places? to stay|riad|accommodation|somewhere to (stay|sleep)|rooms?)\b/.test(
         text,
       ),
+    flightWish,
     wantsToChange: readWish(text),
   };
 }

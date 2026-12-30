@@ -31,6 +31,11 @@ export function layovers(
   }));
 }
 
+const LONG_WAIT_MINUTES = 3 * 60;
+
+export const isLongWait = (minutes: number): boolean =>
+  minutes >= LONG_WAIT_MINUTES;
+
 /** Door to door, including layovers. */
 export function journeyMinutes(journey: Journey): number {
   return (

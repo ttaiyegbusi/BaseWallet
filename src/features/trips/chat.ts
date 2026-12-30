@@ -1,5 +1,11 @@
-import { addMonths, formatMonth, isMonth } from "@/features/flights/time";
-import type { AirportCode } from "@/features/flights/types";
+import {
+  addMonths,
+  formatMonth,
+  formatTime,
+  isMonth,
+} from "@/features/flights/time";
+import { airlineName, lastLeg } from "@/features/flights/journey";
+import type { AirportCode, Offer } from "@/features/flights/types";
 import { GUIDES } from "./data/sample-guides";
 import {
   cityOf,
@@ -10,6 +16,15 @@ import {
   joinWords,
   tripName,
 } from "./describe";
+import {
+  describeEffects,
+  describePriceChange,
+  describeWaits,
+  findFlight,
+  type FlightDay,
+  type FlightWish,
+  leavingDay,
+} from "./flight-choices";
 import {
   MAX_DAYS,
   MIN_DAYS,
@@ -36,12 +51,20 @@ const EMPTY_BRIEF: TripBrief = {
 const USUAL_DAYS = 3;
 
 export type ChatAction =
-  | { type: "send"; text: string }
+  | { type: "send"; text: string; isAboutFlight?: boolean }
   /** `today` is the date where the user is. */
-  | { type: "answer"; today: string }
+  | {
+      type: "answer";
+      today: string;
+      /** Needed when `asksForFlight`. Left out if they didn't load. */
+      flights?: { current: Offer; days: FlightDay[] };
+    }
   | { type: "makePlan"; today: string }
   | { type: "swap"; key: string; activity: string }
-  | { type: "chooseStay"; stay: string | null };
+  | { type: "chooseStay"; stay: string | null }
+  | { type: "switchFlight"; offer: Offer; current: Offer }
+  | { type: "removeFlight" }
+  | { type: "addFlight" };
 
 /** A new chat whose first message still needs an answer. */
 export const startChat = (ask: string): TripChat => ({
@@ -54,6 +77,9 @@ export const startChat = (ask: string): TripChat => ({
   isPlanned: false,
   swaps: {},
   stay: null,
+  flight: null,
+  hasNoFlight: false,
+  offered: null,
 });
 
 const TOPICS: Topic[] = ["to", "from", "who", "when", "likes"];
@@ -161,18 +187,23 @@ const say = (
   ...chat,
   asked: null,
   replies: [],
+  offered: null,
   ...rest,
   isThinking: false,
   messages: [...chat.messages, { from: "planner", ...message }],
 });
 
+const ADD_FLIGHT = "Add the flights back";
+const TAKE_FLIGHT = "Switch to this flight";
+const KEEP_FLIGHT = "Keep my flight";
+
 /** Quick ways to change a finished plan. */
-const planReplies = ({ brief, stay }: TripChat): string[] => {
+const planReplies = ({ brief, stay, hasNoFlight }: TripChat): string[] => {
   const days = brief.days ?? USUAL_DAYS;
   return [
     `Make it ${describeDays(days < MAX_DAYS ? days + 1 : days - 1)}`,
     ...(stay ? [] : ["Find me a stay"]),
-    "Change the dates",
+    hasNoFlight ? ADD_FLIGHT : "Change the dates",
   ];
 };
 
@@ -217,11 +248,14 @@ function applyChanges(chat: TripChat, changes: Partial<TripBrief>): TripChat {
   const brief = { ...chat.brief, ...changes };
   const isNewCity = brief.to !== chat.brief.to;
   const isNewPlan = isNewCity || changes.days || changes.likes;
+  const isNewFlight = Object.keys(changes).some((key) => key !== "likes");
   return {
     ...chat,
     brief,
     stay: isNewCity ? null : chat.stay,
     swaps: isNewPlan ? {} : chat.swaps,
+    // The chosen flights only fit the trip they were chosen for.
+    flight: isNewFlight ? null : chat.flight,
   };
 }
 
@@ -244,11 +278,168 @@ function answerChoice(
   );
 }
 
-/** Answers the last message. */
-function answerMessage(chat: TripChat, today: string): TripChat {
+/** Says something, unless a message is still waiting for its answer. */
+const mention = (chat: TripChat, text: string): TripChat =>
+  chat.isThinking ? chat : say(chat, { text }, { replies: planReplies(chat) });
+
+function switchFlight(
+  chat: TripChat,
+  offer: Offer,
+  current: Offer,
+  isAnswer = false,
+): TripChat {
+  const [out, back] = offer.search.flights;
+  const { brief } = chat;
+  const next: TripChat = {
+    ...chat,
+    flight: offer,
+    hasNoFlight: false,
+    offered: null,
+    // Later changes start from the day the user chose.
+    brief: { ...brief, when: out.date, back: brief.back && back.date },
+  };
+  const price = describePriceChange(offer, current);
+  const text = [
+    `Done. You now fly with ${airlineName(offer)} on ${leavingDay(offer)}.`,
+    ...describeEffects(offer, current).map((effect) => `${effect}.`),
+    price === "Same price" ? "The price stays the same." : `You pay ${price}.`,
+  ].join(" ");
+  return mention(isAnswer ? { ...next, isThinking: false } : next, text);
+}
+
+function removeFlight(chat: TripChat, isAnswer = false): TripChat {
+  const next = { ...chat, hasNoFlight: true, offered: null };
+  return mention(
+    isAnswer ? { ...next, isThinking: false } : next,
+    "I took the flights out of your trip. Your days stay as they are.",
+  );
+}
+
+function addFlight(chat: TripChat, isAnswer = false): TripChat {
+  const next = { ...chat, hasNoFlight: false };
+  return mention(
+    isAnswer ? { ...next, isThinking: false } : next,
+    "Your flights are back in the trip.",
+  );
+}
+
+const WISH_NAMES: Record<FlightWish, string> = {
+  earlier: "a flight that lands earlier",
+  later: "a flight that leaves later",
+  cheaper: "a cheaper flight",
+  faster: "a faster flight",
+  direct: "a direct flight",
+  other: "another flight",
+};
+
+function answerFlightWish(
+  chat: TripChat,
+  wish: FlightWish,
+  flights: { current: Offer; days: FlightDay[] } | undefined,
+): TripChat {
+  const replies = planReplies(chat);
+  if (!flights) {
+    return say(
+      chat,
+      { text: "I couldn't load the other flights. Please try again." },
+      { replies },
+    );
+  }
+  const { current, days } = flights;
+  const offer = findFlight(days, current, wish);
+  if (!offer) {
+    return say(
+      chat,
+      {
+        text: `I looked for ${WISH_NAMES[wish]}, but found none for ${leavingDay(current)}. You can open the flight to see other days.`,
+      },
+      { replies },
+    );
+  }
+  const price = describePriceChange(offer, current);
+  return say(
+    chat,
+    {
+      text: [
+        `I found ${WISH_NAMES[wish]}: ${airlineName(offer)} on ${leavingDay(offer)}, landing at ${formatTime(lastLeg(offer.journeys[0]).arrives)}.`,
+        ...[...describeEffects(offer, current), ...describeWaits(offer)].map(
+          (effect) => `${effect}.`,
+        ),
+        price === "Same price" ? "It costs the same." : `It costs ${price}.`,
+      ].join(" "),
+      question: "Shall I switch to it?",
+    },
+    { offered: { offer, current }, replies: [TAKE_FLIGHT, KEEP_FLIGHT] },
+  );
+}
+
+const readLast = (chat: TripChat, today: string): Reading | null => {
   const last = chat.messages.at(-1);
-  if (last?.from !== "user") return { ...chat, isThinking: false };
-  const reading = readMessage(last.text, chat.brief, chat.asked, today);
+  return last?.from === "user"
+    ? readMessage(last.text, chat.brief, chat.asked, today, last.isAboutFlight)
+    : null;
+};
+
+/** Whether anything in the brief would really be different. */
+const isChange = (brief: TripBrief, changes: Partial<TripBrief>): boolean =>
+  (Object.keys(changes) as (keyof TripBrief)[]).some(
+    (key) => JSON.stringify(changes[key]) !== JSON.stringify(brief[key]),
+  );
+
+const wishIn = (chat: TripChat, reading: Reading): FlightWish | null =>
+  chat.isPlanned && !isChange(chat.brief, reading.changes)
+    ? reading.flightWish
+    : null;
+
+/** Whether the answer needs the other flights for the trip. */
+export function asksForFlight(chat: TripChat, today: string): boolean {
+  const reading = chat.isThinking && readLast(chat, today);
+  return Boolean(reading && wishIn(chat, reading));
+}
+
+/** The short answers about flights, or null when it is something else. */
+function answerAboutFlight(
+  chat: TripChat,
+  text: string,
+  reading: Reading,
+  flights: { current: Offer; days: FlightDay[] } | undefined,
+): TripChat | null {
+  if (!chat.isPlanned || isChange(chat.brief, reading.changes)) return null;
+  if (chat.offered) {
+    const { offer, current } = chat.offered;
+    if (/^\W*(yes|yeah|yep|ok|okay|sure|please|do it|switch)\b/i.test(text)) {
+      return switchFlight(chat, offer, current, true);
+    }
+    if (/^\W*(no|nope|keep|leave)\b/i.test(text)) {
+      return say(
+        chat,
+        { text: "Okay, your flight stays as it is." },
+        { replies: planReplies(chat) },
+      );
+    }
+  }
+  const isFlight = /\bflights?\b/i.test(text);
+  if (isFlight && chat.hasNoFlight && /\b(add|back|bring)\b/i.test(text)) {
+    return addFlight(chat, true);
+  }
+  if (isFlight && /\b(remove|delete|take out|without|no)\b/i.test(text)) {
+    if (reading.flightWish !== "direct") return removeFlight(chat, true);
+  }
+  const wish = wishIn(chat, reading);
+  return wish && answerFlightWish(chat, wish, flights);
+}
+
+/** Answers the last message. */
+function answerMessage(
+  chat: TripChat,
+  today: string,
+  flights?: { current: Offer; days: FlightDay[] },
+): TripChat {
+  const last = chat.messages.at(-1);
+  const reading = readLast(chat, today);
+  if (!last || !reading) return { ...chat, isThinking: false };
+  const aboutFlight = answerAboutFlight(chat, last.text, reading, flights);
+  if (aboutFlight) return aboutFlight;
   const { changes, problems, choice } = reading;
   const next = applyChanges(chat, changes);
   const { brief } = next;
@@ -295,7 +486,7 @@ function answerMessage(chat: TripChat, today: string): TripChat {
     return say(
       next,
       {
-        text: "I can change the city, dates, number of days, travellers or what you enjoy, and find a stay.",
+        text: "I can change the city, dates, number of days, travellers or what you enjoy, look for other flights, and find a stay.",
         question: "What would you like to change?",
       },
       { replies: planReplies(next) },
@@ -350,11 +541,17 @@ export function chatReducer(chat: TripChat, action: ChatAction): TripChat {
         replies: [],
         messages: [
           ...chat.messages,
-          { from: "user", text: action.text.trim() },
+          {
+            from: "user",
+            text: action.text.trim(),
+            isAboutFlight: action.isAboutFlight,
+          },
         ],
       };
     case "answer":
-      return chat.isThinking ? answerMessage(chat, action.today) : chat;
+      return chat.isThinking
+        ? answerMessage(chat, action.today, action.flights)
+        : chat;
     case "makePlan":
       return makePlan(chat, action.today);
     case "swap":
@@ -364,5 +561,11 @@ export function chatReducer(chat: TripChat, action: ChatAction): TripChat {
       };
     case "chooseStay":
       return { ...chat, stay: action.stay };
+    case "switchFlight":
+      return switchFlight(chat, action.offer, action.current);
+    case "removeFlight":
+      return removeFlight(chat);
+    case "addFlight":
+      return addFlight(chat);
   }
 }
