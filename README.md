@@ -34,6 +34,11 @@ page with it filled in. `search.ts` in `src/features/flights` reads and writes
 them. On `/flights`, a flight can also have a whole month, such as `2027-01`, to
 get its cheapest day.
 
+`/trip-planner` plans a whole trip. The first message opens
+`/trip-planner/plan?ask=[message]`, where the user chats on one side and sees a
+checklist, then a day-by-day plan, on the other. **Book flights** goes to
+`/booking/[ref]/details`.
+
 `/bookings` lists the flights already booked. It opens from the menu under the
 profile picture. `/bookings/[ref]` shows one booking, for example
 `/bookings/K3RM9A`, and `/bookings/[ref]/seats` changes its seats. Adding bags,
@@ -66,6 +71,9 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/bookings` has the list of booked flights. `bookings.ts` decides
   which tab a booking is in and what the search and filter find. `changes.ts`
   works out bag prices and refunds.
+- `src/features/trips` has the trip planner. `read-message.ts` finds places,
+  dates, people and interests in a message, and `chat.ts` decides what the
+  planner answers. `plan.ts` fills the days between the flights.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
 - `src/features/flights/data/get-offers.ts`,
   `src/features/seats/data/get-seat-booking.ts` and
@@ -74,6 +82,12 @@ correcting a name and cancelling open as pop-ups on the booking.
 
 ## Not connected yet
 
+- The trip planner is not a real AI yet. It looks for words it knows, and has
+  sample ideas for 7 cities and up to 5 days in
+  `src/features/trips/data/sample-guides.ts`. The places are real, but the stays
+  and their prices are made up and can't be booked. To connect a real AI, replace
+  `answerMessage` in `chat.ts`. Attaching files doesn't work yet, and a reload
+  starts the chat again from the first message.
 - Flights and seat maps are sample data. Lagos to London has the times and fares
   from the design. Other routes are worked out from the distance, with the same
   airlines. Connecting trips have one seat map in
@@ -92,10 +106,12 @@ correcting a name and cancelling open as pop-ups on the booking.
   route.
 - Review and Pay is put together from the other pages' cards until it is
   designed.
-- "Plan the whole trip with AI" and the other header items have no
-  pages yet.
+- Flight Tracker in the header has no page yet.
 - The From, To, Cabin class, Travellers and Bags menus are simple versions, until
   their designs are ready.
+- The city pictures in `public/destinations` are drawings made with an image
+  model, not photos. `public/illustrations/world-map.svg` is drawn from Natural
+  Earth's public domain map data.
 - The logo, clouds, profile picture, airline logos and the pictures in
   `public/illustrations` were redrawn or cropped from screenshots. The plane,
   tower and bushes on the home page are drawings made from its design. Replace

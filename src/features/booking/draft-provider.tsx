@@ -12,6 +12,7 @@ import type { Filters, Sort } from "@/features/flights/filters";
 import type { BookingChanges } from "@/features/bookings/changes";
 import type { FlightSeats } from "@/features/seats/rules";
 import { emptyContact } from "@/features/travellers/data/sample-travellers";
+import type { TripChat } from "@/features/trips/types";
 import type { Contact, Traveller } from "@/features/travellers/types";
 
 /** What the user has chosen so far. It is lost when the page reloads. */
@@ -30,6 +31,8 @@ export interface BookingDraft {
   seats: Record<string, FlightSeats[]>;
   /** Bags, names and cancellations on booked flights, by reference. */
   changes: Record<string, BookingChanges>;
+  /** The chat with the trip planner, and the plan it made. */
+  trip: TripChat | null;
 }
 
 const EMPTY_DRAFT: BookingDraft = {
@@ -41,6 +44,7 @@ const EMPTY_DRAFT: BookingDraft = {
   travellers: {},
   seats: {},
   changes: {},
+  trip: null,
 };
 
 type UpdateDraft = (

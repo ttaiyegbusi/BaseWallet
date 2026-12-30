@@ -15,14 +15,19 @@ const WAITS_AT = 0.9;
 const scale = (part: number) => `scaleX(${part})`;
 
 interface SearchProgressProps {
+  label?: string;
   /** The flights are here, so the line can reach the end. */
   isReady: boolean;
   /** Called when the line is full and this card has made way. */
   onDone: () => void;
 }
 
-/** "Searching for trips", with a blue line that fills up. */
-export function SearchProgress({ isReady, onDone }: SearchProgressProps) {
+/** What is being looked for, with a blue line that fills up. */
+export function SearchProgress({
+  label = "Searching for trips",
+  isReady,
+  onDone,
+}: SearchProgressProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const [isWaiting, setIsWaiting] = useState(false);
@@ -75,7 +80,7 @@ export function SearchProgress({ isReady, onDone }: SearchProgressProps) {
             aria-hidden="true"
             className="size-4 animate-spin text-muted [animation-duration:1.5s]"
           />
-          <p role="status">Searching for trips</p>
+          <p role="status">{label}</p>
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 h-1 bg-line"

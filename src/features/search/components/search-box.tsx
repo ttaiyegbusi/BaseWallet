@@ -2,6 +2,7 @@
 
 import { MapPin, Plus, Send, Sparkles } from "lucide-react";
 import { AnimatePresence } from "motion/react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useReducer, useState } from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
@@ -220,11 +221,13 @@ export function SearchBox({ start = EMPTY_FORM }: { start?: SearchForm }) {
             </li>
           ))}
         </ul>
-        {/* Turn this into a link when the trip planner exists. */}
-        <span className="flex h-9 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-brand">
+        <Link
+          href="/trip-planner"
+          className="flex h-9 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-brand transition-colors hover:text-brand-text"
+        >
           <Sparkles aria-hidden="true" className="size-4" />
           Plan the whole trip with AI
-        </span>
+        </Link>
       </div>
     </>
   );

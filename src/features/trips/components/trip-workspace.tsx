@@ -1,0 +1,118 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Sky } from "@/components/sky";
+import { useBookingDraft } from "@/features/booking/draft-provider";
+import { today } from "@/features/flights/time";
+import { type ChatAction, chatReducer, startChat } from "../chat";
+import type { TripChat } from "../types";
+import { ChatPanel } from "./chat-panel";
+import { TripChecklist } from "./trip-checklist";
+import { TripPlan } from "./trip-plan";
+
+/** How long the planner seems to write. The real AI takes its own time. */
+const ANSWER_MS = 900;
+
+type View = "chat" | "trip";
+const VIEWS: { view: View; name: string }[] = [
+  { view: "chat", name: "Chat" },
+  { view: "trip", name: "Your trip" },
+];
+
+interface WorkspaceProps {
+  chat: TripChat;
+  dispatch: (action: ChatAction) => void;
+}
+
+function Workspace({ chat, dispatch }: WorkspaceProps) {
+  const { isThinking, isPlanned } = chat;
+  // Only phones show one at a time.
+  const [view, setView] = useState<View>(isPlanned ? "trip" : "chat");
+  const [wasPlanned, setWasPlanned] = useState(isPlanned);
+  if (isPlanned !== wasPlanned) {
+    setWasPlanned(isPlanned);
+    if (isPlanned) setView("trip");
+  }
+
+  useEffect(() => {
+    if (!isThinking) return;
+    const timer = setTimeout(
+      () => dispatch({ type: "answer", today: today() }),
+      ANSWER_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [isThinking, dispatch]);
+
+  const hiddenOnPhone = (name: View) => (view === name ? "" : "max-lg:hidden");
+
+  return (
+    <main className="relative isolate flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(300px,400px)_minmax(0,1fr)] lg:gap-4 lg:p-4">
+      <Sky />
+      <div
+        role="group"
+        aria-label="Show"
+        className="m-3 mb-0 flex shrink-0 rounded-full bg-white p-1 text-sm font-medium lg:hidden"
+      >
+        {VIEWS.map(({ view: name, name: label }) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={view === name}
+            onClick={() => setView(name)}
+            className="h-9 flex-1 rounded-full text-body transition-colors aria-pressed:bg-brand-soft aria-pressed:text-brand-text"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div
+        className={`min-h-0 max-lg:flex-1 max-lg:p-3 ${hiddenOnPhone("chat")}`}
+      >
+        <ChatPanel
+          chat={chat}
+          onSend={(text) => dispatch({ type: "send", text })}
+        />
+      </div>
+      <div
+        className={`flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
+      >
+        {isPlanned ? (
+          <TripPlan chat={chat} dispatch={dispatch} />
+        ) : (
+          <div className="flex min-h-0 flex-1 overflow-y-auto max-lg:p-3">
+            <TripChecklist
+              brief={chat.brief}
+              isThinking={isThinking}
+              onPlan={() => dispatch({ type: "makePlan", today: today() })}
+            />
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+
+/** The chat for the first message in the address. A reload starts it again. */
+export function TripWorkspace() {
+  const router = useRouter();
+  const ask = useSearchParams().get("ask")?.trim().slice(0, 500) ?? "";
+  const { draft, updateDraft } = useBookingDraft();
+  const { trip } = draft;
+  const isCurrent = trip !== null && trip.ask === ask;
+
+  useEffect(() => {
+    if (!ask) router.replace("/trip-planner");
+    else if (!isCurrent) updateDraft(() => ({ trip: startChat(ask) }));
+  }, [ask, isCurrent, router, updateDraft]);
+
+  const [dispatch] = useState(
+    () => (action: ChatAction) =>
+      updateDraft(({ trip: chat }) => ({
+        trip: chat && chatReducer(chat, action),
+      })),
+  );
+
+  if (!ask || !isCurrent) return null;
+  return <Workspace key={ask} chat={trip} dispatch={dispatch} />;
+}
