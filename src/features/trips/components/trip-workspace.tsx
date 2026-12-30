@@ -47,7 +47,7 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
   const hiddenOnPhone = (name: View) => (view === name ? "" : "max-lg:hidden");
 
   return (
-    <main className="relative isolate flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(300px,400px)_minmax(0,1fr)] lg:gap-4 lg:p-4">
+    <main className="relative isolate flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:gap-4 lg:p-4">
       <Sky />
       <div
         role="group"
@@ -67,14 +67,6 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
         ))}
       </div>
       <div
-        className={`min-h-0 max-lg:flex-1 max-lg:p-3 ${hiddenOnPhone("chat")}`}
-      >
-        <ChatPanel
-          chat={chat}
-          onSend={(text) => dispatch({ type: "send", text })}
-        />
-      </div>
-      <div
         className={`flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
       >
         {isPlanned ? (
@@ -88,6 +80,14 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
             />
           </div>
         )}
+      </div>
+      <div
+        className={`min-h-0 max-lg:flex-1 max-lg:p-3 ${hiddenOnPhone("chat")}`}
+      >
+        <ChatPanel
+          chat={chat}
+          onSend={(text) => dispatch({ type: "send", text })}
+        />
       </div>
     </main>
   );
