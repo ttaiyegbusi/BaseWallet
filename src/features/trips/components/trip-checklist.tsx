@@ -8,7 +8,7 @@ import {
   Sparkles,
   UsersRound,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useCallback, useState } from "react";
 import { AIRPORTS } from "@/features/flights/places";
 import type { AirportCode } from "@/features/flights/types";
 import { canPlan, knownTopics } from "../chat";
@@ -19,6 +19,7 @@ import {
   describeWhen,
 } from "../describe";
 import type { Topic, TripBrief } from "../types";
+import { ChecklistRing } from "./checklist-ring";
 
 const placeName = (code: AirportCode): string =>
   `${AIRPORTS[code].city}, ${AIRPORTS[code].country}`;
@@ -75,66 +76,73 @@ function checklist({ to, from, group, when, days, likes }: TripBrief): Item[] {
   ];
 }
 
-const RADIUS = 25;
-const LENGTH = 2 * Math.PI * RADIUS;
-
-function Ring({ done, total }: { done: number; total: number }) {
-  return (
-    <span className="relative flex size-14 shrink-0 items-center justify-center text-sm font-medium">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 56 56"
-        className="absolute inset-0 -rotate-90 fill-none stroke-[4]"
-      >
-        <circle cx="28" cy="28" r={RADIUS} className="stroke-brand-soft" />
-        <circle
-          cx="28"
-          cy="28"
-          r={RADIUS}
-          strokeDasharray={LENGTH}
-          strokeDashoffset={LENGTH * (1 - done / total)}
-          strokeLinecap="round"
-          className={`stroke-brand transition-all duration-450 ease-glide ${done === 0 ? "opacity-0" : ""}`}
-        />
-      </svg>
-      <span aria-hidden="true">
-        {done}
-        <span className="text-muted">/{total}</span>
-      </span>
-    </span>
-  );
-}
-
 interface TripChecklistProps {
   brief: TripBrief;
   isThinking: boolean;
+  /** The plan opens as soon as the circle has closed. */
+  isPlanned: boolean;
   onPlan: () => void;
+  /** Everything is filled in, and the circle has closed. */
+  onFull: () => void;
 }
 
 /** What the planner knows so far, filled in while the user chats. */
 export function TripChecklist({
   brief,
   isThinking,
+  isPlanned,
   onPlan,
+  onFull,
 }: TripChecklistProps) {
-  const items = checklist(brief);
-  const done = knownTopics(brief).length;
+  const known = knownTopics(brief);
+  // An item is ticked when the light in the circle reaches its step.
+  const [ticked, setTicked] = useState(known);
+  const count = ticked.length;
+  const items = checklist(brief).map((item) => ({
+    ...item,
+    value: ticked.includes(item.topic) ? item.value : null,
+  }));
+  const isFull = count === items.length;
+  const knownKey = known.join();
+  const tick = useCallback(
+    (reached: number) =>
+      setTicked((before) => {
+        const now = knownKey.split(",").filter(Boolean) as Topic[];
+        const kept = before.filter((topic) => now.includes(topic));
+        const added = now.filter((topic) => !before.includes(topic));
+        return [...kept, ...added].slice(0, reached);
+      }),
+    [knownKey],
+  );
   return (
     <section
       aria-labelledby="checklist"
       className="m-auto w-full max-w-[520px] rounded-3xl bg-white p-5 text-sm sm:p-7"
     >
       <div className="flex items-center gap-4">
-        <Ring done={done} total={items.length} />
+        <ChecklistRing
+          done={known.length}
+          total={items.length}
+          count={count}
+          onCount={tick}
+          onFull={onFull}
+        />
         <div>
           <h1
             id="checklist"
             className="font-heading text-2xl font-extrabold tracking-[-0.02em] text-title"
           >
-            Your trip is taking shape
+            <span
+              key={String(isFull)}
+              className="block transition duration-500 ease-glide starting:translate-y-1.5 starting:opacity-0"
+            >
+              {isFull
+                ? "Your trip is ready to plan"
+                : "Your trip is taking shape"}
+            </span>
           </h1>
           <p role="status" className="mt-0.5 text-body">
-            {done} of {items.length} filled in
+            {count} of {items.length} filled in
           </p>
         </div>
       </div>
@@ -154,7 +162,10 @@ export function TripChecklist({
               }`}
             >
               {value ? (
-                <Check aria-hidden="true" className="size-4" />
+                <Check
+                  aria-hidden="true"
+                  className="size-4 transition duration-450 ease-[cubic-bezier(0.34,1.8,0.5,1)] starting:scale-0"
+                />
               ) : (
                 <Icon aria-hidden="true" className="size-3.5" />
               )}
@@ -162,7 +173,8 @@ export function TripChecklist({
             <div className="min-w-0">
               <h2 className="text-xs leading-4 text-body">{name}</h2>
               <p
-                className={`mt-1 leading-5 ${value ? "font-medium text-ink" : "text-muted"}`}
+                key={String(value !== null)}
+                className={`mt-1 leading-5 transition duration-450 ease-glide starting:translate-y-1 starting:opacity-0 ${value ? "font-medium text-ink" : "text-muted"}`}
               >
                 {value ?? hint}
               </p>
@@ -174,9 +186,10 @@ export function TripChecklist({
       <div className="mt-6 border-t border-line pt-5">
         <button
           type="button"
-          disabled={!canPlan(brief) || isThinking}
+          aria-busy={isPlanned}
+          disabled={!canPlan(brief) || isThinking || isPlanned}
           onClick={onPlan}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand font-medium text-white transition-colors disabled:bg-panel disabled:text-muted"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand font-medium text-white transition-colors disabled:not-aria-busy:bg-panel disabled:not-aria-busy:text-muted"
         >
           <Sparkles aria-hidden="true" className="size-4" />
           Generate my trip
