@@ -1,13 +1,11 @@
 import { PlaneLanding, PlaneTakeoff, Timer } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { layovers } from "../journey";
+import { isLongWait, layovers } from "../journey";
 import { AIRLINE_NAMES, AIRPORTS } from "../places";
 import { formatDate, formatDuration, formatTime } from "../time";
 import type { AirportCode, Cabin, Journey, Leg } from "../types";
 import { AirlineLogo } from "./airline-logo";
 import { Dot } from "./dot";
-
-const LONG_WAIT_MINUTES = 3 * 60;
 
 export const CABIN_NAMES: Record<Cabin, string> = {
   economy: "Economy",
@@ -84,7 +82,7 @@ function WaitCard({ city, minutes }: { city: string; minutes: number }) {
     <div className="mt-3 rounded-xl bg-brand-faint px-3 py-2.5">
       <p className="flex items-center gap-1 text-brand-text">
         <Timer aria-hidden="true" className="size-3.5" />
-        {minutes >= LONG_WAIT_MINUTES ? "Long wait" : "Short wait"}
+        {isLongWait(minutes) ? "Long wait" : "Short wait"}
       </p>
       <p className="mt-1 text-[13px] text-body">
         {length} layover in {city}

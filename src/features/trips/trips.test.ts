@@ -1,8 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { sampleOffers } from "@/features/flights/data/sample-offers";
-import { canPlan, chatReducer, knownTopics, startChat } from "./chat";
+import type { Offer } from "@/features/flights/types";
+import {
+  asksForFlight,
+  canPlan,
+  chatReducer,
+  knownTopics,
+  startChat,
+} from "./chat";
+import { getFlightDays } from "./data/get-trip-flights";
 import { GUIDES } from "./data/sample-guides";
-import { landsAtNight, nightsThere, planDays } from "./plan";
+import {
+  describeEffects,
+  findFlight,
+  type FlightDay,
+  flightsTotal,
+  hasLongWait,
+  sortSuggestions,
+} from "./flight-choices";
+import { datesThere, landsAtNight, nightsThere, planDays } from "./plan";
 import { readMessage } from "./read-message";
 import type { Topic, TripBrief, TripChat } from "./types";
 
@@ -171,6 +187,128 @@ describe("the chat", () => {
     const withStay = talk(...plan, "Find me a stay");
     expect(withStay.stay).toBe(GUIDES.RAK.stays[0].name);
     expect(talk(...plan, "Find me a stay", "Dubai instead").stay).toBeNull();
+  });
+});
+
+describe("other flights", () => {
+  const search = {
+    flights: [{ from: "LOS" as const, to: "RAK" as const, date: "2027-02-05" }],
+    cabin: "economy" as const,
+    group: { adult: 2, child: 0, infant: 0 },
+    checkedBags: 0,
+  };
+  let days: FlightDay[];
+  let current: Offer;
+  beforeAll(async () => {
+    vi.useFakeTimers({ now: new Date(`${TODAY}T09:00:00Z`), toFake: ["Date"] });
+    days = await getFlightDays(search, 3);
+    current = days[3].offers[0];
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  const planned = () =>
+    talk(
+      "3 days in Marrakech from Lagos on 5 February for two of us",
+      "A bit of everything",
+    );
+  const askFor = (chat: TripChat, text: string, isAboutFlight = false) => {
+    const sent = chatReducer(chat, { type: "send", text, isAboutFlight });
+    return {
+      needsFlights: asksForFlight(sent, TODAY),
+      chat: chatReducer(sent, {
+        type: "answer",
+        today: TODAY,
+        flights: { current, days },
+      }),
+    };
+  };
+
+  it("keeps the length of the trip on every day", () => {
+    expect(days.map(({ date }) => date)).toEqual([
+      "2027-02-02",
+      "2027-02-03",
+      "2027-02-04",
+      "2027-02-05",
+      "2027-02-06",
+      "2027-02-07",
+      "2027-02-08",
+    ]);
+    for (const offer of days.flatMap(({ offers }) => offers)) {
+      expect(datesThere(offer)).toHaveLength(3);
+    }
+  });
+
+  it("suggests every other flight once, starting without a long wait", () => {
+    const { offers } = days[3];
+    const sorted = sortSuggestions(offers, current);
+    expect(sorted).toHaveLength(offers.length - 1);
+    expect(sorted).not.toContain(current);
+    expect(sorted.slice(0, 2).some(hasLongWait)).toBe(false);
+    const lowest = Math.min(...sorted.map(flightsTotal));
+    expect(sorted.slice(0, 3).map(flightsTotal)).toContain(lowest);
+  });
+
+  it("says what a change does to the trip", () => {
+    const [moved] = days[4].offers;
+    expect(describeEffects(moved, current)[0]).toMatch(/^Your trip moves to /);
+    expect(describeEffects(current, current)).toEqual([
+      "You land at the same time",
+    ]);
+  });
+
+  it("finds a cheaper flight, and never one that costs the same", () => {
+    const found = findFlight(days, current, "cheaper");
+    if (found) expect(flightsTotal(found)).toBeLessThan(flightsTotal(current));
+    const cheapest = days
+      .flatMap(({ offers }) => offers)
+      .toSorted((a, b) => flightsTotal(a) - flightsTotal(b))[0];
+    expect(findFlight(days, cheapest, "cheaper")).toBeNull();
+  });
+
+  it("offers a flight in the chat, and switches after a yes", () => {
+    const { chat, needsFlights } = askFor(planned(), "find another flight");
+    expect(needsFlights).toBe(true);
+    expect(lastMessage(chat).question).toBe("Shall I switch to it?");
+    expect(chat.flight).toBeNull();
+    const found = chat.offered!.offer;
+    const switched = askFor(chat, "Switch to this flight").chat;
+    expect(switched.flight).toBe(found);
+    expect(switched.isThinking).toBe(false);
+    expect(askFor(chat, "Keep my flight").chat.flight).toBeNull();
+  });
+
+  it("only takes everyday words for a flight when one is open", () => {
+    expect(askFor(planned(), "something earlier").needsFlights).toBe(false);
+    expect(askFor(planned(), "something earlier", true).needsFlights).toBe(
+      true,
+    );
+    expect(askFor(planned(), "Make it 4 days", true).chat.brief.days).toBe(4);
+  });
+
+  it("does not move the dates for the cheapest flight", () => {
+    const chat = planned();
+    expect(askFor(chat, "the cheapest flight").chat.brief).toEqual(chat.brief);
+  });
+
+  it("starts later changes from the chosen day, with new flights", () => {
+    const [offer] = days[4].offers;
+    const chat = chatReducer(planned(), {
+      type: "switchFlight",
+      offer,
+      current,
+    });
+    expect(chat.brief.when).toBe("2027-02-06");
+    const longer = askFor(chat, "Make it 4 days").chat;
+    expect(longer.flight).toBeNull();
+    expect(longer.brief.when).toBe("2027-02-06");
+  });
+
+  it("takes the flights out and puts them back", () => {
+    const out = askFor(planned(), "remove the flight").chat;
+    expect(out.hasNoFlight).toBe(true);
+    expect(askFor(out, "Add the flights back").chat.hasNoFlight).toBe(false);
   });
 });
 

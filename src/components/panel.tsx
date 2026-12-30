@@ -38,7 +38,7 @@ export function Panel({ title, note, collapsible, children }: PanelProps) {
   }
 
   return (
-    <section className={`${PANEL} pb-1`}>
+    <section className={`${PANEL} relative pb-1`}>
       <div className={TITLE_BAR}>
         <h2 className="font-medium">{title}</h2>
         {noteText}

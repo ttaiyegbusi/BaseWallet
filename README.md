@@ -37,7 +37,8 @@ get its cheapest day.
 `/trip-planner` plans a whole trip. The first message opens
 `/trip-planner/plan?ask=[message]`, where the user chats on one side and sees a
 checklist, then a day-by-day plan, on the other. **Book flights** goes to
-`/booking/[ref]/details`.
+`/booking/[ref]/details`. A flight in the plan opens in a panel over the trip,
+where the user can see all of it, switch to another one or take it out.
 
 `/bookings` lists the flights already booked. It opens from the menu under the
 profile picture. `/bookings/[ref]` shows one booking, for example
@@ -73,7 +74,8 @@ correcting a name and cancelling open as pop-ups on the booking.
   works out bag prices and refunds.
 - `src/features/trips` has the trip planner. `read-message.ts` finds places,
   dates, people and interests in a message, and `chat.ts` decides what the
-  planner answers. `plan.ts` fills the days between the flights. `move.ts` and
+  planner answers. `plan.ts` fills the days between the flights. `flight-choices.ts`
+  compares other flights with the one in the trip. `move.ts` and
   `move.css` have the moves between its pages.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
 - `src/features/flights/data/get-offers.ts`,
