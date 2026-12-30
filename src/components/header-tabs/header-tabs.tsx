@@ -1,7 +1,7 @@
 "use client";
 
 import { type LucideIcon, Plane, Radar, Sparkles } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { useMotionValueEvent, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -13,7 +13,7 @@ import {
 } from "react";
 import { PlannerLink } from "@/features/trips/components/planner-link";
 import { arriveOnPage, leavePage } from "./change-page";
-import { isPlaced, moveTo, onPlaced, press } from "./glass";
+import { isPlaced, lift, moveTo, onPlaced, press } from "./glass";
 import { GlassPill } from "./glass-pill";
 import "./header-tabs.css";
 
@@ -58,10 +58,17 @@ export function HeaderTabs({ section }: { section: Section }) {
     [isStill],
   );
 
+  // The bar shows while the glass is up, even if the pointer has left.
+  const showLift = useCallback(() => {
+    barRef.current?.toggleAttribute("data-lifted", lift.get() > 0.05);
+  }, []);
+  useMotionValueEvent(lift, "change", showLift);
+
   useLayoutEffect(() => {
+    showLift();
     flowTo(section);
     arriveOnPage();
-  }, [section, flowTo]);
+  }, [section, flowTo, showLift]);
 
   useEffect(() => {
     const bar = barRef.current;
@@ -81,7 +88,7 @@ export function HeaderTabs({ section }: { section: Section }) {
     <nav
       ref={barRef}
       aria-label="Main"
-      className={`${ROW} absolute left-1/2 hidden -translate-x-[calc(50%+23px)] rounded-full bg-tab-bar text-muted lg:flex`}
+      className={`header-tabs tab-bar ${ROW} absolute left-1/2 hidden -translate-x-[calc(50%+23px)] rounded-full text-muted lg:flex`}
     >
       {TABS.map(({ name, href, Icon }) => {
         if (!href)
@@ -107,7 +114,7 @@ export function HeaderTabs({ section }: { section: Section }) {
               event.preventDefault();
               leavePage(() => router.push(href));
             }}
-            className={`${TAB} ${isChosen && !hasGlass ? "bg-tab-chosen text-brand" : "transition-colors hover:text-body"}`}
+            className={`${TAB} ${isChosen && !hasGlass ? "tab-chosen text-brand" : "transition-colors hover:text-body"}`}
           >
             <TabContent name={name} Icon={Icon} />
           </TabLink>

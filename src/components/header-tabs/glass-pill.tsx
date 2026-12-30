@@ -79,13 +79,10 @@ export function GlassPill({ children }: GlassPillProps) {
         className="glass-shadow absolute inset-0 rounded-full"
       />
       <div className="absolute inset-0 overflow-clip rounded-full">
-        <div
-          ref={lensRef}
-          className="absolute inset-0 overflow-clip bg-tab-bar"
-        >
+        <div ref={lensRef} className="tab-bar absolute inset-0 overflow-clip">
           <motion.div
             style={{ opacity: tint }}
-            className="absolute inset-0 bg-tab-chosen"
+            className="tab-chosen absolute inset-0"
           />
           <motion.div
             style={{
