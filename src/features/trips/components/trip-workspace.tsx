@@ -39,6 +39,8 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
   // Only phones show one at a time.
   const [view, setView] = useState<View>(isPlanned ? "trip" : "chat");
   const [isPlanShown, setIsPlanShown] = useState(isPlanned);
+  const [isListFull, setIsListFull] = useState(false);
+  const finishList = useCallback(() => setIsListFull(true), []);
 
   const offer = useTripOffer(chat);
   const [isFlightOpen, setIsFlightOpen] = useState(false);
@@ -51,12 +53,24 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
   useArrival();
   useMoveBack();
   useEffect(() => {
-    if (isPlanned === isPlanShown) return;
-    moveWithin("to-plan", () => {
-      setIsPlanShown(isPlanned);
-      if (isPlanned) setView("trip");
-    });
+    if (!isPlanned || isPlanShown) return;
+    // Phones go to the checklist first, to see its circle close.
+    const isBehindChat = matchMedia("(max-width: 1023px)").matches;
+    if (isBehindChat) {
+      moveWithin("to-plan", () => setView("trip"));
+    }
   }, [isPlanned, isPlanShown]);
+  useEffect(() => {
+    if (isPlanned && isListFull && !isPlanShown) {
+      moveWithin("to-plan", () => setIsPlanShown(true));
+    } else if (!isPlanned && isPlanShown) {
+      // The same trip was started again.
+      moveWithin("to-plan", () => {
+        setIsPlanShown(false);
+        setIsListFull(false);
+      });
+    }
+  }, [isPlanned, isListFull, isPlanShown]);
 
   useEffect(() => {
     if (!isThinking) return;
@@ -144,6 +158,8 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
             <TripChecklist
               brief={chat.brief}
               isThinking={isThinking}
+              isPlanned={isPlanned}
+              onFull={finishList}
               onPlan={() => dispatch({ type: "makePlan", today: today() })}
             />
           </div>
