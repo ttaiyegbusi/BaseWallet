@@ -12,6 +12,7 @@ export function PlannerLink(props: ComponentProps<typeof Link>) {
     <Link
       {...props}
       onNavigate={(event) => {
+        props.onNavigate?.(event);
         if (location.pathname !== "/trip-planner/plan") return;
         event.preventDefault();
         moveToPage("to-start", () => router.push("/trip-planner"));
