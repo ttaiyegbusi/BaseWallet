@@ -138,7 +138,7 @@ export function ChecklistRing({
               className={`absolute transition duration-500 ease-glide ${isFull && !isMoving ? "scale-0 opacity-0" : isMoving ? "scale-125" : ""}`}
             >
               <span
-                className={`absolute -top-3 -left-3 size-6 rounded-full bg-[radial-gradient(closest-side,rgb(61_136_246/0.75),rgb(61_136_246/0.28)_45%,transparent)] ${isMoving ? "" : "animate-glow motion-reduce:animate-none"}`}
+                className={`absolute -top-3 -left-3 size-6 rounded-full bg-[radial-gradient(closest-side,rgb(61_136_246/0.95),rgb(61_136_246/0.38)_50%,transparent)] ${isMoving ? "" : "animate-glow motion-reduce:animate-none"}`}
               />
               <svg
                 viewBox="0 0 16 16"
