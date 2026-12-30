@@ -1,0 +1,64 @@
+/* The bar only shows under the pointer, for the keyboard, or with the glass. */
+.header-tabs {
+  --bar: #fff;
+  --chosen: var(--color-brand-soft);
+}
+.header-tabs:is(:hover, :has(:focus-visible), [data-lifted]) {
+  --bar: #f0f2f5;
+  /* The usual blue is hard to see on grey. */
+  --chosen: #d9e9fd;
+}
+/* The glass is filled like the bar, so it looks clear. */
+.tab-bar {
+  background-color: var(--bar);
+  transition: background-color 0.25s ease-out;
+}
+.tab-chosen {
+  background-color: var(--chosen);
+  transition: background-color 0.25s ease-out;
+}
+
+/* The words and the box, while the sky, plane and tower stay still. */
+[data-page="leaving"] .home-page {
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+[data-page="arriving"] .home-page {
+  animation: page-arrive 0.36s ease-out both;
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-page] .home-page {
+    animation: none;
+  }
+}
+
+/* Light catches the top left and bottom right edges of the lifted glass. */
+.glass-shadow {
+  box-shadow:
+    0 3px 9px rgb(28 54 85 / 0.18),
+    0 1px 3px rgb(28 54 85 / 0.12);
+}
+.glass-shine {
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.55),
+      rgb(255 255 255 / 0) 42%
+    ),
+    radial-gradient(
+      90% 60% at 50% 115%,
+      rgb(255 255 255 / 0.7),
+      rgb(255 255 255 / 0)
+    );
+  box-shadow:
+    inset 0 0 0 0.5px rgb(28 54 85 / 0.14),
+    inset 1.5px 1.5px 1px rgb(255 255 255 / 0.95),
+    inset -1.5px -1.5px 1px rgb(255 255 255 / 0.8),
+    inset 0 -4px 7px rgb(61 136 246 / 0.12),
+    inset 0 3px 6px rgb(28 54 85 / 0.07);
+}
