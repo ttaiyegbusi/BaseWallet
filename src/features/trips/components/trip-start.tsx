@@ -2,10 +2,11 @@
 
 import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { fieldPill } from "@/features/search/components/field";
 import { startChat } from "../chat";
+import { moveEnd, moveToPage, useArrival } from "../move";
 import { MessageBox } from "./message-box";
 import { useTypedExamples } from "./use-typed-examples";
 
@@ -26,19 +27,36 @@ const QUICK_IDEAS = [
 export function TripStart() {
   const router = useRouter();
   const { updateDraft } = useBookingDraft();
+  const [leaving, setLeaving] = useState<string>();
   const example = useTypedExamples(EXAMPLES);
 
   useEffect(() => router.prefetch("/trip-planner/plan"), [router]);
 
+  useArrival();
+
   function start(text: string) {
-    updateDraft(() => ({ trip: startChat(text) }));
-    router.push(`/trip-planner/plan?ask=${encodeURIComponent(text)}`);
+    moveToPage("to-chat", () => {
+      updateDraft(() => ({ trip: startChat(text) }));
+      router.push(`/trip-planner/plan?ask=${encodeURIComponent(text)}`);
+    });
+    return moveEnd();
+  }
+
+  function startWithWords(text: string) {
+    setLeaving(text);
+    void start(text).then(() => setLeaving(undefined));
+  }
+
+  /** The pressed idea itself becomes the first message. */
+  function startWithIdea(idea: string, { classList }: HTMLElement) {
+    classList.add("trip-ask");
+    void start(idea).then(() => classList.remove("trip-ask"));
   }
 
   return (
     <div className="mx-auto max-w-[760px] pt-4 sm:pt-5">
       {/* Looks like the chosen tab on the flight search. */}
-      <p className="flex h-9 w-fit items-center rounded-t-xl bg-brand-faint px-4 text-sm font-medium text-ink">
+      <p className="trip-tab flex h-9 w-fit items-center rounded-t-xl bg-brand-faint px-4 text-sm font-medium text-ink">
         <span className="-translate-y-0.5">Trip Planner</span>
       </p>
       <MessageBox
@@ -46,7 +64,8 @@ export function TripStart() {
         placeholder={example}
         rows={3}
         hasTab
-        onSend={start}
+        leaving={leaving}
+        onSend={startWithWords}
         sendClassName="px-4"
         sendButton={
           <>
@@ -57,13 +76,13 @@ export function TripStart() {
       />
       <ul
         aria-label="Quick ideas"
-        className="mt-4 flex flex-wrap justify-center gap-2"
+        className="trip-ideas mt-4 flex flex-wrap justify-center gap-2"
       >
         {QUICK_IDEAS.map((idea) => (
           <li key={idea}>
             <button
               type="button"
-              onClick={() => start(idea)}
+              onClick={(event) => startWithIdea(idea, event.currentTarget)}
               className={fieldPill}
             >
               {idea}

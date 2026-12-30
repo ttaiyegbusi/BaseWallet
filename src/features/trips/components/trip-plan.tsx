@@ -27,6 +27,7 @@ import {
   describeTravellers,
   tripName,
 } from "../describe";
+import { moveWithin } from "../move";
 import { landsAtNight, nightsThere, planDays } from "../plan";
 import type { TripBrief, TripChat } from "../types";
 import { flightsHref, useTripFlights, wasFound } from "../use-trip-flights";
@@ -309,7 +310,10 @@ function PlanFor({
   const answer = useTripFlights(href);
   // Plans found before don't need the loading line again.
   const [isShown, setIsShown] = useState(() => wasFound(href));
-  const show = useCallback(() => setIsShown(true), []);
+  const show = useCallback(
+    () => moveWithin("to-plan", () => setIsShown(true)),
+    [],
+  );
 
   if (!isShown || !answer) {
     return (

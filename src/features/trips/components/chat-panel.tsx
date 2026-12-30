@@ -7,9 +7,11 @@ import type { Message, TripChat } from "../types";
 import { MessageBox } from "./message-box";
 import { PlannerAvatar } from "./planner-avatar";
 
-function UserMessage({ text }: Message) {
+function UserMessage({ text, isFirst }: Message & { isFirst: boolean }) {
   return (
-    <li className="ml-10 self-end rounded-2xl rounded-br-none bg-brand-soft px-4 py-2.5 wrap-anywhere text-title">
+    <li
+      className={`ml-10 self-end rounded-2xl rounded-br-none bg-brand-soft px-4 py-2.5 wrap-anywhere text-title ${isFirst ? "trip-ask" : ""}`}
+    >
       <span className="sr-only">You: </span>
       {text}
     </li>
@@ -35,7 +37,7 @@ function PlannerMessage({ text, question }: Message) {
 
 function Thinking() {
   return (
-    <li className="flex items-center gap-2.5 text-muted">
+    <li className="trip-thinking flex items-center gap-2.5 text-muted transition-opacity duration-300">
       <PlannerAvatar />
       <span className="sr-only">The planner is writing</span>
       <span aria-hidden="true" className="flex gap-1">
@@ -70,7 +72,7 @@ export function ChatPanel({ chat, onSend }: ChatPanelProps) {
   return (
     <section
       aria-label="Chat with the trip planner"
-      className="flex h-full min-h-0 flex-col rounded-3xl bg-white text-sm"
+      className="trip-chat flex h-full min-h-0 flex-col rounded-3xl bg-white text-sm"
     >
       <div
         ref={listRef}
@@ -80,7 +82,7 @@ export function ChatPanel({ chat, onSend }: ChatPanelProps) {
         <ol role="log" className="flex flex-col gap-4">
           {messages.map((message, index) =>
             message.from === "user" ? (
-              <UserMessage key={index} {...message} />
+              <UserMessage key={index} isFirst={index === 0} {...message} />
             ) : (
               <PlannerMessage key={index} {...message} />
             ),

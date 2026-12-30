@@ -73,7 +73,8 @@ correcting a name and cancelling open as pop-ups on the booking.
   works out bag prices and refunds.
 - `src/features/trips` has the trip planner. `read-message.ts` finds places,
   dates, people and interests in a message, and `chat.ts` decides what the
-  planner answers. `plan.ts` fills the days between the flights.
+  planner answers. `plan.ts` fills the days between the flights. `move.ts` and
+  `move.css` have the moves between its pages.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
 - `src/features/flights/data/get-offers.ts`,
   `src/features/seats/data/get-seat-booking.ts` and

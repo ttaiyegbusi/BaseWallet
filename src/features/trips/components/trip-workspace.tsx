@@ -2,10 +2,10 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Sky } from "@/components/sky";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { today } from "@/features/flights/time";
 import { type ChatAction, chatReducer, startChat } from "../chat";
+import { moveEnd, moveWithin, useArrival, useMoveBack } from "../move";
 import type { TripChat } from "../types";
 import { ChatPanel } from "./chat-panel";
 import { TripChecklist } from "./trip-checklist";
@@ -29,30 +29,44 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
   const { isThinking, isPlanned } = chat;
   // Only phones show one at a time.
   const [view, setView] = useState<View>(isPlanned ? "trip" : "chat");
-  const [wasPlanned, setWasPlanned] = useState(isPlanned);
-  if (isPlanned !== wasPlanned) {
-    setWasPlanned(isPlanned);
-    if (isPlanned) setView("trip");
-  }
+  const [isPlanShown, setIsPlanShown] = useState(isPlanned);
+
+  useArrival();
+  useMoveBack();
+  useEffect(() => {
+    if (isPlanned === isPlanShown) return;
+    moveWithin("to-plan", () => {
+      setIsPlanShown(isPlanned);
+      if (isPlanned) setView("trip");
+    });
+  }, [isPlanned, isPlanShown]);
 
   useEffect(() => {
     if (!isThinking) return;
-    const timer = setTimeout(
-      () => dispatch({ type: "answer", today: today() }),
-      ANSWER_MS,
-    );
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout>;
+    let isOver = false;
+    // The first answer waits for the chat to come in.
+    void moveEnd().then(() => {
+      if (isOver) return;
+      timer = setTimeout(
+        () => dispatch({ type: "answer", today: today() }),
+        ANSWER_MS,
+      );
+    });
+    return () => {
+      isOver = true;
+      clearTimeout(timer);
+    };
   }, [isThinking, dispatch]);
 
   const hiddenOnPhone = (name: View) => (view === name ? "" : "max-lg:hidden");
 
   return (
-    <main className="relative isolate flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:gap-4 lg:p-4">
-      <Sky />
+    <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:gap-4 lg:p-4">
       <div
         role="group"
         aria-label="Show"
-        className="m-3 mb-0 flex shrink-0 rounded-full bg-white p-1 text-sm font-medium lg:hidden"
+        className="trip-views m-3 mb-0 flex shrink-0 rounded-full bg-white p-1 text-sm font-medium lg:hidden"
       >
         {VIEWS.map(({ view: name, name: label }) => (
           <button
@@ -67,9 +81,9 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
         ))}
       </div>
       <div
-        className={`flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
+        className={`trip-side flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
       >
-        {isPlanned ? (
+        {isPlanShown ? (
           <TripPlan chat={chat} dispatch={dispatch} />
         ) : (
           <div className="flex min-h-0 flex-1 overflow-y-auto max-lg:p-3">
@@ -100,6 +114,8 @@ export function TripWorkspace() {
   const { draft, updateDraft } = useBookingDraft();
   const { trip } = draft;
   const isCurrent = trip !== null && trip.ask === ask;
+
+  useEffect(() => router.prefetch("/trip-planner"), [router]);
 
   useEffect(() => {
     if (!ask) router.replace("/trip-planner");

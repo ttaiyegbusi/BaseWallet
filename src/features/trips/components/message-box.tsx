@@ -19,6 +19,8 @@ interface MessageBoxProps {
   rows: number;
   /** Leaves the top left corner square, for a tab above it. */
   hasTab?: boolean;
+  /** Words on their way to the chat. They stay in the box until it leaves. */
+  leaving?: string;
   /** While the planner is answering. */
   isBusy?: boolean;
   onSend: (text: string) => void;
@@ -33,6 +35,7 @@ export function MessageBox({
   placeholder,
   rows,
   hasTab = false,
+  leaving,
   isBusy = false,
   onSend,
   sendButton,
@@ -69,19 +72,27 @@ export function MessageBox({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`rounded-3xl border-[6px] border-brand-faint bg-white p-2.5 ${hasTab ? "rounded-tl-none" : ""}`}
+      className={`trip-box relative rounded-3xl border-[6px] border-brand-faint bg-white p-2.5 ${hasTab ? "rounded-tl-none" : ""}`}
     >
       <textarea
         aria-label={label}
         rows={rows}
         value={text}
         maxLength={MAX_LENGTH}
-        placeholder={placeholder}
+        placeholder={leaving ? "" : placeholder}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={handleKeyDown}
         // Phones zoom in on a field with smaller text.
         className="block w-full resize-none rounded-2xl bg-canvas px-4 py-3 text-base leading-6 text-ink outline-none placeholder:text-muted focus-visible:ring-1 focus-visible:ring-brand sm:text-[15px]"
       />
+      {leaving && (
+        <p
+          aria-hidden="true"
+          className="trip-ask absolute top-[22px] left-[26px] line-clamp-3 max-w-[calc(100%-52px)] text-base leading-6 wrap-anywhere text-ink sm:text-[15px]"
+        >
+          {leaving}
+        </p>
+      )}
       <div className="mt-2.5 flex items-center gap-2">
         <button
           type="button"
@@ -113,8 +124,8 @@ export function MessageBox({
         <button
           type="submit"
           aria-label={sendLabel}
-          disabled={!canSend}
-          className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-brand text-sm font-medium text-white transition-colors disabled:bg-panel disabled:text-seat-taken ${sendClassName}`}
+          disabled={!canSend && !leaving}
+          className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-brand text-sm font-medium text-white transition duration-150 active:scale-95 disabled:scale-100 disabled:bg-panel disabled:text-seat-taken ${sendClassName}`}
         >
           {sendButton}
         </button>

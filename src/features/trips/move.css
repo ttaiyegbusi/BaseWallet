@@ -1,0 +1,332 @@
+/*
+ * The moves between the trip planner's pages. move.ts names the move on <html>
+ * while it plays, so the names below never touch the rest of the app.
+ */
+:root {
+  /* Glide, for a picture that plays backwards. */
+  --ease-glide-back: cubic-bezier(1, 0, 0.68, 0.28);
+  /* Gathers speed before it glides, so a long way across can be followed. */
+  --ease-travel: cubic-bezier(0.45, 0, 0.1, 1);
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* The box to the chat, and back. */
+[data-move="to-chat"],
+[data-move="to-start"] {
+  .site-header {
+    view-transition-name: site-header;
+  }
+  .scene-cloud-left {
+    view-transition-name: scene-cloud-left;
+  }
+  .scene-cloud-right {
+    view-transition-name: scene-cloud-right;
+  }
+  .scene-plane {
+    view-transition-name: scene-plane;
+  }
+  .scene-tower {
+    view-transition-name: scene-tower;
+  }
+  .scene-bushes-left {
+    view-transition-name: scene-bushes-left;
+  }
+  .scene-bushes-right {
+    view-transition-name: scene-bushes-right;
+  }
+  .trip-title {
+    view-transition-name: trip-title;
+  }
+  .trip-tab {
+    view-transition-name: trip-tab;
+  }
+  .trip-ideas {
+    view-transition-name: trip-ideas;
+  }
+  .trip-views {
+    view-transition-name: trip-views;
+  }
+  .trip-side {
+    view-transition-name: trip-side;
+  }
+  .trip-chat {
+    view-transition-name: trip-chat;
+  }
+  .trip-box {
+    view-transition-name: trip-box;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 0.7s;
+  }
+
+  /* The plane goes behind the header, and the box travels over everything. */
+  &::view-transition-group(site-header) {
+    z-index: 4;
+    animation: none;
+  }
+  &::view-transition-old(site-header) {
+    display: none;
+  }
+  &::view-transition-new(site-header) {
+    animation: none;
+  }
+  &::view-transition-group(trip-box) {
+    z-index: 2;
+    animation-duration: var(--box-time);
+    animation-timing-function: var(--ease-travel);
+  }
+
+  /* The ground hides whatever sinks into it. */
+  &::view-transition-group(scene-tower),
+  &::view-transition-group(scene-bushes-left),
+  &::view-transition-group(scene-bushes-right) {
+    overflow: clip;
+  }
+
+  /* Both boxes keep their own size, so nothing in them stretches on the way. */
+  &::view-transition-image-pair(trip-box) {
+    overflow: clip;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: inset 0 0 0 6px var(--color-brand-faint);
+  }
+  &::view-transition-old(trip-box),
+  &::view-transition-new(trip-box) {
+    inset: auto 0 0 auto;
+    width: auto;
+    height: auto;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-old(trip-box) {
+    animation: move-out 0.22s ease-out both;
+  }
+  &::view-transition-new(trip-box) {
+    animation: move-in 0.35s 0.16s ease-out both;
+  }
+}
+
+[data-move="to-chat"] {
+  --box-time: 1.05s;
+
+  .trip-ask {
+    view-transition-name: trip-ask;
+  }
+
+  &::view-transition-old(trip-title) {
+    animation: move-out-up 0.36s var(--ease-glide) both;
+  }
+  &::view-transition-old(trip-tab),
+  &::view-transition-old(trip-ideas) {
+    animation: move-out 0.2s ease-out both;
+  }
+
+  &::view-transition-old(scene-plane) {
+    animation: scene-fly 1s cubic-bezier(0.35, 0.1, 0.75, 0.7) both;
+  }
+  &::view-transition-old(scene-cloud-left) {
+    animation: scene-left 0.95s var(--ease-travel) both;
+  }
+  &::view-transition-old(scene-cloud-right) {
+    animation: scene-right 0.95s var(--ease-travel) both;
+  }
+  &::view-transition-old(scene-tower) {
+    animation: scene-sink 0.7s var(--ease-travel) both;
+  }
+  &::view-transition-old(scene-bushes-left),
+  &::view-transition-old(scene-bushes-right) {
+    animation: scene-sink 0.8s 0.22s var(--ease-travel) both;
+  }
+
+  &::view-transition-image-pair(trip-box) {
+    animation: box-lift var(--box-time) ease-in-out both;
+  }
+
+  &::view-transition-old(trip-box) {
+    animation-duration: 0.35s;
+  }
+  &::view-transition-new(trip-box) {
+    animation-delay: 0.42s;
+  }
+
+  /* The words leave a moment after the box does, and land in the bubble. */
+  &::view-transition-group(trip-ask) {
+    z-index: 3;
+    animation-duration: 1.05s;
+    animation-delay: 0.1s;
+    animation-timing-function: var(--ease-travel);
+  }
+  &::view-transition-old(trip-ask),
+  &::view-transition-new(trip-ask) {
+    width: auto;
+    height: auto;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-old(trip-ask) {
+    animation: move-out 0.12s 0.38s ease-out both;
+  }
+  &::view-transition-new(trip-ask) {
+    animation: move-in 0.2s 0.45s ease-out both;
+  }
+
+  &::view-transition-new(trip-chat) {
+    animation: move-in-up 0.8s 0.38s var(--ease-glide) both;
+  }
+  &::view-transition-new(trip-views) {
+    animation: move-in 0.4s 0.4s ease-out both;
+  }
+  &::view-transition-new(trip-side) {
+    animation: move-in-left 0.7s 0.5s var(--ease-glide) both;
+  }
+
+  /* The pictures of a new page are live, so its lines can come in one by one. */
+  .trip-line {
+    animation: move-in-left 0.55s calc(0.6s + var(--line) * 0.06s)
+      var(--ease-glide) both;
+  }
+  .trip-thinking {
+    opacity: 0;
+  }
+}
+
+[data-move="to-start"] {
+  --box-time: 0.7s;
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 0.45s;
+  }
+  &::view-transition-old(trip-chat),
+  &::view-transition-old(trip-side),
+  &::view-transition-old(trip-views) {
+    animation: move-out 0.22s ease-out both;
+  }
+
+  /* The box grows here, so its words hold on to the left side. */
+  &::view-transition-new(trip-box) {
+    inset: 0 auto auto 0;
+  }
+
+  &::view-transition-new(scene-plane) {
+    animation: scene-land 0.75s var(--ease-glide) both;
+  }
+  &::view-transition-new(scene-cloud-left) {
+    animation: scene-left 0.7s var(--ease-glide-back) reverse both;
+  }
+  &::view-transition-new(scene-cloud-right) {
+    animation: scene-right 0.7s var(--ease-glide-back) reverse both;
+  }
+  &::view-transition-new(scene-tower),
+  &::view-transition-new(scene-bushes-left),
+  &::view-transition-new(scene-bushes-right) {
+    animation: scene-sink 0.7s var(--ease-glide-back) reverse both;
+  }
+  &::view-transition-new(trip-title) {
+    animation: move-out-up 0.55s 0.2s var(--ease-glide-back) reverse both;
+  }
+  &::view-transition-new(trip-tab),
+  &::view-transition-new(trip-ideas) {
+    animation: move-in 0.3s 0.4s ease-out both;
+  }
+}
+
+/* The checklist to the plan, and the loading plan to the found one. */
+[data-move="to-plan"] {
+  .trip-side {
+    view-transition-name: trip-side;
+  }
+
+  &::view-transition-group(trip-side) {
+    animation: none;
+  }
+  &::view-transition-old(trip-side) {
+    animation: move-out-back 0.26s ease-out both;
+  }
+  &::view-transition-new(trip-side) {
+    animation: move-in-up 0.65s 0.14s var(--ease-glide) both;
+  }
+}
+
+@keyframes move-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes move-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes move-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@keyframes move-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes move-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes move-out-back {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes box-lift {
+  from {
+    border-top-left-radius: 0;
+    box-shadow:
+      inset 0 0 0 6px var(--color-brand-faint),
+      0 0 0 rgb(28 54 85 / 0);
+  }
+  35% {
+    border-top-left-radius: 24px;
+    box-shadow:
+      inset 0 0 0 6px var(--color-brand-faint),
+      0 24px 60px rgb(28 54 85 / 0.16);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 6px var(--color-brand-faint),
+      0 0 0 rgb(28 54 85 / 0);
+  }
+}
+@keyframes scene-fly {
+  to {
+    transform: translate(105vw, -105vh) rotate(-10deg);
+  }
+}
+@keyframes scene-land {
+  from {
+    opacity: 0;
+    transform: translate(-60vw, -12vh) rotate(6deg);
+  }
+}
+@keyframes scene-left {
+  to {
+    transform: translateX(-110%);
+  }
+}
+@keyframes scene-right {
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes scene-sink {
+  to {
+    transform: translateY(102%);
+  }
+}
