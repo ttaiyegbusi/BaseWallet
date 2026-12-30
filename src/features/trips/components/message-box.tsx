@@ -17,6 +17,8 @@ interface MessageBoxProps {
   label: string;
   placeholder: string;
   rows: number;
+  /** Leaves the top left corner square, for a tab above it. */
+  hasTab?: boolean;
   /** While the planner is answering. */
   isBusy?: boolean;
   onSend: (text: string) => void;
@@ -30,6 +32,7 @@ export function MessageBox({
   label,
   placeholder,
   rows,
+  hasTab = false,
   isBusy = false,
   onSend,
   sendButton,
@@ -66,7 +69,7 @@ export function MessageBox({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl border-[6px] border-brand-faint bg-white p-2.5"
+      className={`rounded-3xl border-[6px] border-brand-faint bg-white p-2.5 ${hasTab ? "rounded-tl-none" : ""}`}
     >
       <textarea
         aria-label={label}

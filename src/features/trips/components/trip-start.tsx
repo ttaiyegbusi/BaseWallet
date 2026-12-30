@@ -7,7 +7,6 @@ import { useBookingDraft } from "@/features/booking/draft-provider";
 import { fieldPill } from "@/features/search/components/field";
 import { startChat } from "../chat";
 import { MessageBox } from "./message-box";
-import { PlannerAvatar } from "./planner-avatar";
 import { useTypedExamples } from "./use-typed-examples";
 
 const EXAMPLES = [
@@ -23,7 +22,7 @@ const QUICK_IDEAS = [
   "Plan a last-minute escape",
 ];
 
-/** The greeting, the box and the quick ideas on the first page. */
+/** The tab, the box and the quick ideas on the first page. */
 export function TripStart() {
   const router = useRouter();
   const { updateDraft } = useBookingDraft();
@@ -37,17 +36,16 @@ export function TripStart() {
   }
 
   return (
-    <div className="mx-auto max-w-[760px]">
-      <div className="mb-3 flex items-end gap-2">
-        <PlannerAvatar />
-        <p className="rounded-2xl rounded-bl-none bg-white px-4 py-2.5 text-sm text-ink shadow-[0_4px_16px_rgb(28_54_85/0.06)] sm:text-base">
-          Hi, what kind of trip would you like?
-        </p>
-      </div>
+    <div className="mx-auto max-w-[760px] pt-4 sm:pt-5">
+      {/* Looks like the chosen tab on the flight search. */}
+      <p className="flex h-9 w-fit items-center rounded-t-xl bg-brand-faint px-4 text-sm font-medium text-ink">
+        <span className="-translate-y-0.5">Trip Planner</span>
+      </p>
       <MessageBox
         label="Describe your trip"
         placeholder={example}
         rows={3}
+        hasTab
         onSend={start}
         sendClassName="px-4"
         sendButton={
