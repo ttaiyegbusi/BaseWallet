@@ -9,6 +9,7 @@ import Link from "next/link";
 import { AccountMenu } from "./account-menu";
 import { Flag } from "./flag";
 import { Logo } from "./logo";
+import { PlannerLink } from "@/features/trips/components/planner-link";
 
 type Section = "Flights" | "Trip Planner";
 
@@ -31,22 +32,25 @@ export function SiteHeader({
   section = "Flights",
 }: SiteHeaderProps) {
   return (
-    <header className="relative flex h-17 items-center justify-between bg-white px-4 lg:pr-7 lg:pl-11">
+    <header className="site-header relative flex h-17 items-center justify-between bg-white px-4 lg:pr-7 lg:pl-11">
       <Link href="/" className="rounded-sm">
         <Logo />
       </Link>
       {showNav && (
         <div className="absolute left-1/2 hidden -translate-x-[calc(50%+23px)] gap-2 text-sm font-medium text-muted lg:flex">
-          {NAV_LINKS.map(({ name, href, Icon }) => (
-            <Link
-              key={name}
-              href={href}
-              className={`${NAV_ITEM} transition-colors ${name === section ? "bg-brand-soft text-brand" : "hover:bg-canvas"}`}
-            >
-              <Icon aria-hidden="true" className="size-[18px]" />
-              {name}
-            </Link>
-          ))}
+          {NAV_LINKS.map(({ name, href, Icon }) => {
+            const NavLink = name === "Trip Planner" ? PlannerLink : Link;
+            return (
+              <NavLink
+                key={name}
+                href={href}
+                className={`${NAV_ITEM} transition-colors ${name === section ? "bg-brand-soft text-brand" : "hover:bg-canvas"}`}
+              >
+                <Icon aria-hidden="true" className="size-[18px]" />
+                {name}
+              </NavLink>
+            );
+          })}
           <span className={NAV_ITEM}>
             <Radar aria-hidden="true" className="size-[18px]" />
             Flight Tracker

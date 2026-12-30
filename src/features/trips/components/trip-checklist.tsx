@@ -8,6 +8,7 @@ import {
   Sparkles,
   UsersRound,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { AIRPORTS } from "@/features/flights/places";
 import type { AirportCode } from "@/features/flights/types";
 import { canPlan, knownTopics } from "../chat";
@@ -139,10 +140,11 @@ export function TripChecklist({
       </div>
 
       <ol className="mt-6">
-        {items.map(({ topic, name, Icon, hint, value }) => (
+        {items.map(({ topic, name, Icon, hint, value }, index) => (
           <li
             key={topic}
-            className="relative flex gap-3.5 pb-5 before:absolute before:top-7 before:bottom-1 before:left-[13px] before:w-px before:bg-line last:pb-0 last:before:hidden"
+            style={{ "--line": index } as CSSProperties}
+            className="trip-line relative flex gap-3.5 pb-5 before:absolute before:top-7 before:bottom-1 before:left-[13px] before:w-px before:bg-line last:pb-0 last:before:hidden"
           >
             <span
               className={`flex size-[27px] shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
