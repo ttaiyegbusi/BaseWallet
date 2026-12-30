@@ -39,17 +39,9 @@
   --color-seat-taken: #cbced7;
   /* Sets off fast and comes to rest softly, like a sheet on a phone. */
   --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
-  --animate-glow: glow 2.6s ease-in-out infinite;
   --animate-shimmer: shimmer 1.8s ease-in-out infinite;
   --shadow-pill:
     0 16px 44px rgb(15 19 31 / 0.16), 0 0 0 1px rgb(15 19 31 / 0.05);
-
-  @keyframes glow {
-    50% {
-      opacity: 0.55;
-      transform: scale(0.82);
-    }
-  }
 
   @keyframes shimmer {
     from {

@@ -164,7 +164,7 @@ export function TripChecklist({
               {value ? (
                 <Check
                   aria-hidden="true"
-                  className="size-4 transition duration-450 ease-[cubic-bezier(0.34,1.8,0.5,1)] starting:scale-0"
+                  className="size-4 transition duration-500 ease-glide starting:scale-50 starting:opacity-0 starting:blur-xs"
                 />
               ) : (
                 <Icon aria-hidden="true" className="size-3.5" />
