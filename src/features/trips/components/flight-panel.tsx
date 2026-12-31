@@ -9,8 +9,13 @@ import type { TripBrief } from "../types";
 import { ChangeFlight } from "./change-flight";
 import { FlightDetails } from "./flight-details";
 
-/** Like --ease-glide in globals.css. */
-const GLIDE = [0.32, 0.72, 0, 1] as const;
+/** Starts and lands softly. The shade and the panel move as one. */
+const SLIDE = { type: "spring", visualDuration: 0.42, bounce: 0 } as const;
+/** Leaves a little faster, and lets clicks through to the trip at once. */
+const LEAVE = {
+  pointerEvents: "none",
+  transition: { ...SLIDE, visualDuration: 0.34 },
+} as const;
 
 const roundButton =
   "flex size-9 items-center justify-center rounded-full bg-canvas text-body transition-colors hover:bg-panel";
@@ -35,9 +40,10 @@ function OpenPanel({
   // The chat stays usable next to it, so this isn't a real dialog.
   useEffect(() => {
     const opener = document.activeElement;
-    panelRef.current?.focus();
+    // Without preventScroll, the browser scrolls the panel straight into view.
+    panelRef.current?.focus({ preventScroll: true });
     return () => {
-      if (opener instanceof HTMLElement) opener.focus();
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
   }, []);
 
@@ -48,9 +54,9 @@ function OpenPanel({
       aria-label="Your flight"
       onKeyDown={(event) => event.key === "Escape" && onClose()}
       initial={{ x: "100%" }}
-      animate={{ x: 0 }}
-      exit={{ x: "100%" }}
-      transition={{ duration: 0.45, ease: GLIDE }}
+      animate={{ x: 0, pointerEvents: "auto" }}
+      exit={{ x: "100%", ...LEAVE }}
+      transition={SLIDE}
       className="pointer-events-auto absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden bg-white text-sm outline-none lg:max-w-[580px] lg:rounded-3xl"
     >
       <div className="flex shrink-0 items-center justify-between px-4 pt-4 pb-2 sm:px-6">
@@ -103,7 +109,7 @@ function OpenPanel({
 export function FlightPanel({ offer, onClose, ...rest }: FlightPanelProps) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden lg:rounded-3xl">
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-clip lg:rounded-3xl">
         <AnimatePresence>
           {offer && (
             <motion.div
@@ -111,9 +117,9 @@ export function FlightPanel({ offer, onClose, ...rest }: FlightPanelProps) {
               aria-hidden="true"
               onClick={onClose}
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              animate={{ opacity: 1, pointerEvents: "auto" }}
+              exit={{ opacity: 0, ...LEAVE }}
+              transition={SLIDE}
               className="pointer-events-auto absolute inset-0 bg-[rgb(15_30_50/0.45)]"
             />
           )}
