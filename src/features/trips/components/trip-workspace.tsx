@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ComponentProps, useCallback, useEffect, useState } from "react";
+import { GlassTabs } from "@/components/glass/glass-tabs";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { today } from "@/features/flights/time";
 import {
@@ -111,23 +112,19 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
 
   return (
     <main className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:gap-4 lg:p-4">
-      <div
-        role="group"
-        aria-label="Show"
-        className="trip-views m-3 mb-0 flex shrink-0 rounded-full bg-white p-1 text-sm font-medium lg:hidden"
-      >
-        {VIEWS.map(({ view: name, name: label }) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={view === name}
-            onClick={() => setView(name)}
-            className="h-9 flex-1 rounded-full text-body transition-colors aria-pressed:bg-brand-soft aria-pressed:text-brand-text"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <GlassTabs
+        label="Show"
+        tabs={VIEWS.map(({ view: id, name }) => ({ id, content: name }))}
+        chosen={view}
+        onChoose={setView}
+        height={36}
+        inset={4}
+        className="trip-views m-3 mb-0 shrink-0 text-sm font-medium [--bar:#fff] lg:hidden"
+        tabClass="flex-1"
+        chosenClass="text-brand-text"
+        otherClass="text-body"
+        restClass="bg-brand-soft"
+      />
       <div
         className={`trip-side relative flex min-h-0 flex-col max-lg:flex-1 ${hiddenOnPhone("trip")}`}
       >

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GlassTabs } from "@/components/glass/glass-tabs";
 import { DAYS_ON_SALE } from "@/features/flights/search";
 import {
   addDays,
@@ -13,6 +14,10 @@ import { Calendar } from "./calendar";
 import { Reveal } from "./reveal";
 
 const MONTHS_SHOWN = 12;
+const HOW_TO_CHOOSE = [
+  { id: "dates", content: "Dates" },
+  { id: "flexible", content: "Flexible" },
+];
 
 export interface DatePickerProps {
   /** A day, or a whole month for its cheapest day. */
@@ -52,27 +57,19 @@ export function DatePicker({
 
   return (
     <div className="px-2 pt-4 pb-3 text-ink lg:px-3 lg:pt-5">
-      <div
-        role="group"
-        aria-label="How to choose"
-        className="relative mx-auto grid h-11 w-[254px] max-w-full grid-cols-2 rounded-full bg-canvas p-0.5 text-[13px] font-medium"
-      >
-        <span
-          aria-hidden="true"
-          className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-[0_1px_3px_rgb(15_19_31/0.06)] transition-transform duration-450 ease-glide ${isFlexible ? "translate-x-full" : ""}`}
-        />
-        {[false, true].map((flexible) => (
-          <button
-            key={String(flexible)}
-            type="button"
-            aria-pressed={flexible === isFlexible}
-            onClick={() => setIsFlexible(flexible)}
-            className={`relative rounded-full transition-colors ${flexible === isFlexible ? "" : "text-muted"}`}
-          >
-            {flexible ? "Flexible" : "Dates"}
-          </button>
-        ))}
-      </div>
+      <GlassTabs
+        label="How to choose"
+        tabs={HOW_TO_CHOOSE}
+        chosen={isFlexible ? "flexible" : "dates"}
+        onChoose={(id) => setIsFlexible(id === "flexible")}
+        height={40}
+        inset={2}
+        className="mx-auto w-[254px] max-w-full text-[13px] font-medium [--bar:var(--color-canvas)]"
+        tabClass="flex-1"
+        chosenClass="text-ink"
+        otherClass="text-muted"
+        restClass="bg-white shadow-[0_1px_3px_rgb(15_19_31/0.06)]"
+      />
 
       <Reveal
         isShown={!isFlexible}

@@ -5,11 +5,16 @@ import {
   useTransform,
 } from "motion/react";
 import { type ReactNode, useId, useRef, useState } from "react";
-import { left, lift, right } from "./glass";
-import { HEIGHT, lensMaps, RADIUS } from "./lens";
+import type { Glass } from "./glass";
+import { lensMaps } from "./lens";
+import "./glass.css";
 
-/** How much larger the glass is when lifted, and what is seen through it. */
-const LIFTED_SIZE = 0.36;
+/** How many pixels the glass grows when lifted. */
+const GROWS_WIDER = 11;
+const GROWS_TALLER = 11.5;
+/** How many of those it loses at most while it stretches. */
+const THINS = 5;
+/** How much larger things look through it. */
 const LIFTED_ZOOM = 0.12;
 /** The furthest the edge bends, in pixels. The map reaches half each way. */
 const BEND = 16;
@@ -20,6 +25,12 @@ function canBend() {
 }
 
 interface GlassPillProps {
+  glass: Glass;
+  /** The height of the tabs, and the room around them in the bar. */
+  height: number;
+  inset: number;
+  /** How it looks at rest. */
+  restClass: string;
   /** The tabs again, in the colour they have under the glass. */
   children: ReactNode;
 }
@@ -28,21 +39,32 @@ interface GlassPillProps {
  * The highlight behind the chosen tab, which turns to glass when it moves. It
  * covers the real tabs with a copy of them, and bends and magnifies the copy.
  */
-export function GlassPill({ children }: GlassPillProps) {
+export function GlassPill({
+  glass,
+  height,
+  inset,
+  restClass,
+  children,
+}: GlassPillProps) {
+  const { left, right, lift, barWidth } = glass;
+  const radius = height / 2;
   const filterId = useId();
   // The glass is only ever drawn in the browser.
-  const [maps] = useState(() => (canBend() ? lensMaps() : undefined));
+  const [maps] = useState(() => (canBend() ? lensMaps(height) : undefined));
   const lensRef = useRef<HTMLDivElement>(null);
   const middleRef = useRef<SVGFEImageElement>(null);
   const rightEndRef = useRef<SVGFEImageElement>(null);
   const bendRef = useRef<SVGFEDisplacementMapElement>(null);
 
-  const width = useTransform(() => Math.max(HEIGHT, right.get() - left.get()));
+  const width = useTransform(() => Math.max(height, right.get() - left.get()));
   // It gets thinner as it stretches and thicker as it bunches up, like water.
-  const scaleX = useTransform(() => 1 + lift.get() * 0.1);
+  const scaleX = useTransform(
+    () => 1 + (lift.get() * GROWS_WIDER) / width.get(),
+  );
   const scaleY = useTransform(() => {
     const speed = Math.abs(right.getVelocity() + left.getVelocity()) / 2;
-    return 1 + lift.get() * (LIFTED_SIZE - Math.min(0.16, speed / 7000));
+    const grows = GROWS_TALLER - Math.min(THINS, speed / 220);
+    return 1 + (lift.get() * grows) / height;
   });
   // The copy stays in place behind the glass, apart from the zoom.
   const zoom = useTransform(() => 1 + lift.get() * LIFTED_ZOOM);
@@ -59,8 +81,8 @@ export function GlassPill({ children }: GlassPillProps) {
     if (!maps || !lensRef.current) return;
     // Without the filter, resting text stays perfectly sharp.
     lensRef.current.style.filter = amount > 0.01 ? `url("#${filterId}")` : "";
-    const end = width.get() - RADIUS;
-    middleRef.current?.setAttribute("width", String(end - RADIUS + 1));
+    const end = width.get() - radius;
+    middleRef.current?.setAttribute("width", String(end - radius + 1));
     rightEndRef.current?.setAttribute("x", String(end));
     bendRef.current?.setAttribute("scale", String(amount * BEND));
   }
@@ -71,9 +93,13 @@ export function GlassPill({ children }: GlassPillProps) {
     <motion.div
       aria-hidden="true"
       inert
-      style={{ left, width, scaleX, scaleY, height: HEIGHT }}
-      className="pointer-events-none absolute top-1 z-10"
+      style={{ left, width, scaleX, scaleY, height, top: inset }}
+      className="pointer-events-none absolute z-10"
     >
+      <motion.div
+        style={{ opacity: tint }}
+        className={`absolute inset-0 rounded-full ${restClass}`}
+      />
       <motion.div
         style={{ opacity: shine }}
         className="glass-shadow absolute inset-0 rounded-full"
@@ -82,16 +108,18 @@ export function GlassPill({ children }: GlassPillProps) {
         <div ref={lensRef} className="tab-bar absolute inset-0 overflow-clip">
           <motion.div
             style={{ opacity: tint }}
-            className="absolute inset-0 bg-brand-soft"
+            className={`absolute inset-0 ${restClass}`}
           />
           <motion.div
             style={{
               left: copyLeft,
+              top: -inset,
+              width: barWidth,
               scaleX: copyScaleX,
               scaleY: copyScaleY,
               transformOrigin: copyOrigin,
             }}
-            className="absolute -top-1 w-max"
+            className="absolute"
           >
             {children}
           </motion.div>
@@ -115,18 +143,18 @@ export function GlassPill({ children }: GlassPillProps) {
               href={maps.leftEnd}
               x="0"
               y="0"
-              width={RADIUS}
-              height={HEIGHT}
+              width={radius}
+              height={height}
               preserveAspectRatio="none"
               result="left-end"
             />
             <feImage
               ref={middleRef}
               href={maps.middle}
-              x={RADIUS - 0.5}
+              x={radius - 0.5}
               y="0"
               width="1"
-              height={HEIGHT}
+              height={height}
               preserveAspectRatio="none"
               result="middle"
             />
@@ -135,8 +163,8 @@ export function GlassPill({ children }: GlassPillProps) {
               href={maps.rightEnd}
               x="0"
               y="0"
-              width={RADIUS}
-              height={HEIGHT}
+              width={radius}
+              height={height}
               preserveAspectRatio="none"
               result="right-end"
             />

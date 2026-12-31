@@ -1,6 +1,7 @@
 import { Clock, Luggage, Users } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
+import { GlassTabs } from "@/components/glass/glass-tabs";
 import { AirlineLogo } from "@/features/flights/components/airline-logo";
 import { JourneySummary } from "@/features/flights/components/journey-summary";
 import { JourneyTimeline } from "@/features/flights/components/journey-timeline";
@@ -150,23 +151,19 @@ export function FlightDetails({
           {describeTravellers(offer.search.group)}
         </p>
         <LongWaits offer={offer} />
-        <div
-          role="group"
-          aria-label="Show"
-          className="my-4 flex rounded-full bg-canvas p-1 font-medium"
-        >
-          {TABS.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={tab === name}
-              onClick={() => setTab(name)}
-              className="h-9 flex-1 rounded-full text-body transition-colors aria-pressed:bg-brand-soft aria-pressed:text-brand-text"
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <GlassTabs
+          label="Show"
+          tabs={TABS.map((name) => ({ id: name, content: name }))}
+          chosen={tab}
+          onChoose={setTab}
+          height={36}
+          inset={4}
+          className="my-4 font-medium [--bar:var(--color-canvas)]"
+          tabClass="flex-1"
+          chosenClass="text-brand-text"
+          otherClass="text-body"
+          restClass="bg-brand-soft"
+        />
         {tab === "Overview" ? (
           <Overview offer={offer} />
         ) : (

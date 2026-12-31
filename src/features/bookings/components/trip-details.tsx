@@ -1,6 +1,7 @@
 import { ChevronRight, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { GlassTabs } from "@/components/glass/glass-tabs";
 import { Panel, panelCard } from "@/components/panel";
 import { ScrollTarget } from "@/components/scroll-target";
 import { Bags } from "@/features/flights/components/bags";
@@ -31,30 +32,22 @@ function DirectionSwitch({
   onSelect,
 }: DirectionSwitchProps) {
   return (
-    <span
-      role="group"
-      aria-label="Show flights"
-      className="my-1.5 -mr-1.5 flex rounded-full bg-line p-0.5 font-medium"
-    >
-      {journeys.map((journey, index) => {
+    <GlassTabs
+      label="Show flights"
+      tabs={journeys.map((journey, index) => {
         const { day, month } = dateParts(firstLeg(journey).departs);
-        return (
-          <button
-            key={DIRECTIONS[index]}
-            type="button"
-            aria-pressed={index === selected}
-            onClick={() => onSelect(index)}
-            className={`h-7.5 rounded-full px-3.5 whitespace-nowrap transition-colors max-sm:px-2.5 ${
-              index === selected
-                ? "bg-white text-ink shadow-[0_1px_4px_rgb(15_19_31/0.18)]"
-                : "text-body"
-            }`}
-          >
-            {DIRECTIONS[index]} · {day} {month}
-          </button>
-        );
+        return { id: index, content: `${DIRECTIONS[index]} · ${day} ${month}` };
       })}
-    </span>
+      chosen={selected}
+      onChoose={onSelect}
+      height={30}
+      inset={2}
+      className="my-1.5 -mr-1.5 font-medium [--bar:var(--color-line)]"
+      tabClass="px-3.5 whitespace-nowrap max-sm:px-2.5"
+      chosenClass="text-ink"
+      otherClass="text-body"
+      restClass="bg-white shadow-[0_1px_4px_rgb(15_19_31/0.18)]"
+    />
   );
 }
 

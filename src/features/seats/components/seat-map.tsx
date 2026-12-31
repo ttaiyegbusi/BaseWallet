@@ -1,4 +1,5 @@
 import { type Dispatch, type RefObject, useCallback, useState } from "react";
+import { GlassTabs } from "@/components/glass/glass-tabs";
 import { routeName } from "../format";
 import { isFlightOpen, type SeatAction, type SeatState } from "../seat-reducer";
 import type { CabinItem, Seat, SeatBooking } from "../types";
@@ -93,38 +94,38 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
       aria-label={`Seat map, ${routeName(flight)}`}
       className={`flex w-full max-w-[686px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-14 pb-[52px] sm:rounded-t-[200px] ${seatSizes}`}
     >
-      <div
-        role="group"
-        aria-label="Flights"
-        className="flex h-[55px] w-[calc(100%-48px)] max-w-[387px] gap-1 rounded-[30px] bg-canvas p-1"
-      >
-        {booking.flights.map((item, index) => {
-          const isCurrent = index === state.flightIndex;
+      <GlassTabs
+        label="Flights"
+        tabs={booking.flights.map((item, index) => {
           const isOpen = isFlightOpen(state, index);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={isCurrent}
-              disabled={!isOpen}
-              title={isOpen ? undefined : `Finish flight ${index} first`}
-              onClick={() =>
-                dispatch({ type: "goToFlight", flightIndex: index })
-              }
-              className={`flex-1 rounded-[26px] transition-colors ${
-                isCurrent ? "bg-white shadow-[0_3px_8px_rgb(15_19_31/0.1)]" : ""
-              }`}
-            >
-              <span className="block text-xs text-body">
-                Flight {index + 1} of {booking.flights.length}
-              </span>
-              <span className="block text-sm font-medium">
-                {routeName(item)}
-              </span>
-            </button>
-          );
+          return {
+            id: index,
+            isDisabled: !isOpen,
+            title: isOpen ? undefined : `Finish flight ${index} first`,
+            content: (
+              <>
+                <span className="block text-xs text-body">
+                  Flight {index + 1} of {booking.flights.length}
+                </span>
+                <span className="block text-sm font-medium">
+                  {routeName(item)}
+                </span>
+              </>
+            ),
+          };
         })}
-      </div>
+        chosen={state.flightIndex}
+        onChoose={(flightIndex) =>
+          dispatch({ type: "goToFlight", flightIndex })
+        }
+        height={47}
+        inset={4}
+        className="w-[calc(100%-48px)] max-w-[387px] [--bar:var(--color-canvas)]"
+        tabClass="flex-1"
+        chosenClass="text-ink"
+        otherClass="text-ink"
+        restClass="bg-white shadow-[0_3px_8px_rgb(15_19_31/0.1)]"
+      />
 
       <div className="mt-5.5">
         <div
