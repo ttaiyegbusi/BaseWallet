@@ -70,6 +70,19 @@ export function ChatPanel({ chat, onSend, flightTag }: ChatPanelProps) {
     const list = listRef.current;
     list?.scrollTo({ top: list.scrollHeight });
   }, [messages.length, isThinking, replies]);
+  // Also while the box below it grows.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    let height = list.clientHeight;
+    const observer = new ResizeObserver(() => {
+      const wasAtEnd = list.scrollHeight - list.scrollTop - height < 8;
+      height = list.clientHeight;
+      if (wasAtEnd) list.scrollTop = list.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
