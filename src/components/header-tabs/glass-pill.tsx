@@ -82,7 +82,7 @@ export function GlassPill({ children }: GlassPillProps) {
         <div ref={lensRef} className="tab-bar absolute inset-0 overflow-clip">
           <motion.div
             style={{ opacity: tint }}
-            className="tab-chosen absolute inset-0"
+            className="absolute inset-0 bg-brand-soft"
           />
           <motion.div
             style={{

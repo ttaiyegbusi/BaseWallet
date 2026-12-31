@@ -114,7 +114,7 @@ export function HeaderTabs({ section }: { section: Section }) {
               event.preventDefault();
               leavePage(() => router.push(href));
             }}
-            className={`${TAB} ${isChosen && !hasGlass ? "tab-chosen text-brand" : "transition-colors hover:text-body"}`}
+            className={`${TAB} ${isChosen && !hasGlass ? "bg-brand-soft text-brand" : "transition-colors hover:text-body"}`}
           >
             <TabContent name={name} Icon={Icon} />
           </TabLink>
