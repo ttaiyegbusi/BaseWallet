@@ -1,20 +1,14 @@
 /* The bar only shows under the pointer, for the keyboard, or with the glass. */
 .header-tabs {
   --bar: #fff;
-  --chosen: var(--color-brand-soft);
 }
 .header-tabs:is(:hover, :has(:focus-visible), [data-lifted]) {
-  --bar: #f0f2f5;
-  /* The usual blue is hard to see on grey. */
-  --chosen: #d9e9fd;
+  /* The same grey as the buttons on the right of the header. */
+  --bar: var(--color-canvas);
 }
 /* The glass is filled like the bar, so it looks clear. */
 .tab-bar {
   background-color: var(--bar);
-  transition: background-color 0.25s ease-out;
-}
-.tab-chosen {
-  background-color: var(--chosen);
   transition: background-color 0.25s ease-out;
 }
 
