@@ -50,15 +50,22 @@ function Stop({ marker, time, airport, terminal, children }: StopProps) {
   );
 }
 
-function PlaneCard({ leg, cabin }: { leg: Leg; cabin: Cabin }) {
+function PlaneCard({ leg, cabin }: { leg: Leg; cabin?: Cabin }) {
   return (
     <div className="mt-3 flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
       <AirlineLogo airline={leg.airline} className="size-7 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">{AIRLINE_NAMES[leg.airline]}</p>
         <p className="mt-0.5 flex flex-wrap items-center text-[13px] text-body">
-          Cabin Class {CABIN_NAMES[cabin]}
-          <span aria-hidden="true" className="mx-2 h-3 w-px bg-line-strong" />
+          {cabin && (
+            <>
+              Cabin Class {CABIN_NAMES[cabin]}
+              <span
+                aria-hidden="true"
+                className="mx-2 h-3 w-px bg-line-strong"
+              />
+            </>
+          )}
           Flight {leg.flightNumber}
         </p>
       </div>
@@ -98,7 +105,8 @@ const boarding = (
 
 interface JourneyTimelineProps {
   journey: Journey;
-  cabin: Cabin;
+  /** Left out when it isn't about one person's ticket. */
+  cabin?: Cabin;
 }
 
 /** Every take-off, landing and wait, in order. */

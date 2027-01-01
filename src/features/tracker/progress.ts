@@ -6,7 +6,7 @@ import {
 import type { Phase, Progress, TrackedFlight } from "./types";
 
 const MINUTE = 60_000;
-const BOARDING_MINUTES = 45;
+export const BOARDING_MINUTES = 45;
 /** From the gate to the runway, and back to a gate. */
 const TAXI_OUT_MINUTES = 15;
 const TAXI_IN_MINUTES = 8;

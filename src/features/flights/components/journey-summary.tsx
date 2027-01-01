@@ -1,4 +1,5 @@
 import { Plane, PlaneLanding, PlaneTakeoff, Timer } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   firstLeg,
   journeyMinutes,
@@ -11,14 +12,19 @@ import { dateParts, formatDuration, formatTime } from "../time";
 import type { AirportCode, Journey } from "../types";
 import { Dot } from "./dot";
 
+/** The way that is still to fly. */
+export const dashes =
+  "h-[3px] bg-[repeating-linear-gradient(90deg,var(--color-line)_0_8px,transparent_8px_14px)]";
+
 interface EndProps {
   airport: AirportCode;
   time: string;
+  planned?: string;
   aligned?: boolean;
   className?: string;
 }
 
-function End({ airport, time, aligned, className = "" }: EndProps) {
+function End({ airport, time, planned, aligned, className = "" }: EndProps) {
   const { weekday, day, month } = dateParts(time);
   return (
     <div
@@ -27,6 +33,12 @@ function End({ airport, time, aligned, className = "" }: EndProps) {
       <p className="text-lg leading-6 font-medium sm:text-xl">
         {formatTime(time)}
       </p>
+      {planned && planned !== time && (
+        <p className="text-[13px] text-muted">
+          <span className="sr-only">Planned for </span>
+          <s>{formatTime(planned)}</s>
+        </p>
+      )}
       <p className="mt-1 font-medium">
         {aligned && AIRPORTS[airport].shortName ? (
           <>
@@ -55,6 +67,10 @@ interface JourneySummaryProps {
    * airport where a city has several.
    */
   aligned?: boolean;
+  /** The first plan for a flight that is late. Shown crossed out. */
+  planned?: { departs: string; arrives: string };
+  /** Replaces the line with the plane at its start. */
+  line?: ReactNode;
 }
 
 /** Departure on the left, arrival on the right and the route between them. */
@@ -62,6 +78,8 @@ export function JourneySummary({
   journey,
   compact,
   aligned,
+  planned,
+  line,
 }: JourneySummaryProps) {
   const start = firstLeg(journey);
   const end = lastLeg(journey);
@@ -73,7 +91,12 @@ export function JourneySummary({
     <div
       className={`flex flex-1 items-center justify-between text-sm sm:gap-6 ${aligned ? "gap-1.5" : "gap-3"}`}
     >
-      <End airport={start.from} time={start.departs} aligned={aligned} />
+      <End
+        airport={start.from}
+        time={start.departs}
+        planned={planned?.departs}
+        aligned={aligned}
+      />
       <div
         className={`min-w-0 text-[13px] text-body ${
           aligned
@@ -103,8 +126,12 @@ export function JourneySummary({
         )}
         <div aria-hidden="true" className="my-1.5 flex items-center">
           <span className="size-1.5 shrink-0 rounded-full bg-brand" />
-          <Plane className="size-4 shrink-0 rotate-45 fill-ink text-ink" />
-          <span className="h-[3px] flex-1 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_8px,transparent_8px_14px)]" />
+          {line ?? (
+            <>
+              <Plane className="size-4 shrink-0 rotate-45 fill-ink text-ink" />
+              <span className={`${dashes} flex-1`} />
+            </>
+          )}
           <span className="size-1.5 shrink-0 rounded-full bg-brand" />
         </div>
         <p
@@ -134,6 +161,7 @@ export function JourneySummary({
       <End
         airport={end.to}
         time={end.arrives}
+        planned={planned?.arrives}
         aligned={aligned}
         className="text-right"
       />
