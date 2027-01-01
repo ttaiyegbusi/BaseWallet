@@ -37,7 +37,7 @@ function stepHref(step: Step, bookingReference: string): string {
 
 /** The look shared by the buttons on either side of the steps. */
 export const stepRowButton =
-  "press flex h-[35px] items-center gap-2 rounded-lg bg-white px-2 text-sm text-body";
+  "flex h-[35px] items-center gap-2 rounded-lg bg-white px-2 text-sm text-body";
 
 /** Opens the search page with this booking's search filled in. */
 export function BackToSearch({

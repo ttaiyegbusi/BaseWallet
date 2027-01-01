@@ -23,7 +23,7 @@ import { PunctualityBadge } from "./punctuality-badge";
 import { TrackerLink } from "./tracker-link";
 
 const roundButton =
-  "flex size-9 shrink-0 items-center justify-center rounded-full border border-panel-line bg-white text-body transition duration-150 hover:text-ink active:scale-95";
+  "flex size-9 shrink-0 items-center justify-center rounded-full border border-panel-line bg-white text-body transition duration-150 hover:text-ink";
 const number = new Intl.NumberFormat("en-GB");
 const COPIED_MS = 2000;
 

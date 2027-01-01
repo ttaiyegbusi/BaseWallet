@@ -399,7 +399,7 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                       title={name}
                       aria-pressed={index === traveller}
                       onClick={() => index !== traveller && show(flight, index)}
-                      className={`size-10 rounded-full text-[13px] font-semibold transition-[background-color,color,scale] duration-300 ease-glide active:scale-90 ${
+                      className={`size-10 rounded-full text-[13px] font-semibold transition-[background-color,color] duration-300 ease-glide ${
                         index === traveller
                           ? "scale-110 bg-white text-brand-text"
                           : "bg-white/18 text-white hover:bg-white/30"
@@ -419,7 +419,7 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                   type="button"
                   disabled={saved === "saving"}
                   onClick={save}
-                  className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-brand-text transition-transform duration-300 ease-glide active:scale-95"
+                  className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-brand-text"
                 >
                   {saved === "saved" ? (
                     <Check aria-hidden="true" className="size-4" />
