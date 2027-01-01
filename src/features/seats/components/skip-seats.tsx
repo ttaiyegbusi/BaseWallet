@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { useState } from "react";
 import { stepRowButton } from "@/components/booking-header";
 import { Modal } from "@/components/modal";
+import { StepLink } from "@/features/booking/steps/step-link";
 
 interface SkipSeatsProps {
   href: string;
@@ -16,9 +16,9 @@ export function SkipSeats({ href, chosenCount, onSkip }: SkipSeatsProps) {
 
   if (chosenCount === 0) {
     return (
-      <Link href={href} className={stepRowButton}>
+      <StepLink href={href} className={stepRowButton}>
         Skip
-      </Link>
+      </StepLink>
     );
   }
 
@@ -46,7 +46,7 @@ export function SkipSeats({ href, chosenCount, onSkip }: SkipSeatsProps) {
             >
               Keep choosing
             </button>
-            <Link
+            <StepLink
               href={href}
               onClick={() => {
                 setIsAsking(false);
@@ -55,7 +55,7 @@ export function SkipSeats({ href, chosenCount, onSkip }: SkipSeatsProps) {
               className="flex h-12 flex-1 items-center justify-center rounded-full border border-line-strong"
             >
               Skip seats
-            </Link>
+            </StepLink>
           </div>
         </Modal>
       )}

@@ -28,33 +28,35 @@ export function PriceOverview({
   const row = "flex min-h-[30px] items-center justify-between gap-3";
 
   return (
-    <Panel title="Price Overview" note={tripNote(offer)}>
-      <div className={`${panelCard} px-3 pt-[7px] pb-2.5`}>
-        <dl>
-          {priceLines(offer, count).map((line) => (
-            <div key={line.name} className={row}>
-              <dt className="text-body">
-                {line.name}, {count} × {formatNaira(line.each)}
-              </dt>
-              <dd className="font-medium">{formatNaira(line.total)}</dd>
+    <div data-step="price">
+      <Panel title="Price Overview" note={tripNote(offer)}>
+        <div className={`${panelCard} px-3 pt-[7px] pb-2.5`}>
+          <dl>
+            {priceLines(offer, count).map((line) => (
+              <div key={line.name} className={row}>
+                <dt className="text-body">
+                  {line.name}, {count} × {formatNaira(line.each)}
+                </dt>
+                <dd className="font-medium">{formatNaira(line.total)}</dd>
+              </div>
+            ))}
+            {seatFee !== undefined && (
+              <div className={row}>
+                <dt className="text-body">Seat fee</dt>
+                <dd className="font-medium">{formatNaira(seatFee)}</dd>
+              </div>
+            )}
+            <div className={`${row} mt-1.5 border-t border-line pt-1.5`}>
+              <dt className="text-body">Total payment</dt>
+              <dd className="font-medium">
+                {formatNaira(tripTotal(offer, count, seatFee))}
+              </dd>
             </div>
-          ))}
-          {seatFee !== undefined && (
-            <div className={row}>
-              <dt className="text-body">Seat fee</dt>
-              <dd className="font-medium">{formatNaira(seatFee)}</dd>
-            </div>
-          )}
-          <div className={`${row} mt-1.5 border-t border-line pt-1.5`}>
-            <dt className="text-body">Total payment</dt>
-            <dd className="font-medium">
-              {formatNaira(tripTotal(offer, count, seatFee))}
-            </dd>
-          </div>
-        </dl>
-        {children && <div className="mt-2">{children}</div>}
-      </div>
-    </Panel>
+          </dl>
+          {children && <div className="mt-2">{children}</div>}
+        </div>
+      </Panel>
+    </div>
   );
 }
 

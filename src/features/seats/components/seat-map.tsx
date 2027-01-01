@@ -94,38 +94,40 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
       aria-label={`Seat map, ${routeName(flight)}`}
       className={`flex w-full max-w-[686px] flex-col items-center rounded-t-[110px] rounded-b-2xl bg-white pt-14 pb-[52px] sm:rounded-t-[200px] ${seatSizes}`}
     >
-      <GlassTabs
-        label="Flights"
-        tabs={booking.flights.map((item, index) => {
-          const isOpen = isFlightOpen(state, index);
-          return {
-            id: index,
-            isDisabled: !isOpen,
-            title: isOpen ? undefined : `Finish flight ${index} first`,
-            content: (
-              <>
-                <span className="block text-xs text-body">
-                  Flight {index + 1} of {booking.flights.length}
-                </span>
-                <span className="block text-sm font-medium">
-                  {routeName(item)}
-                </span>
-              </>
-            ),
-          };
-        })}
-        chosen={state.flightIndex}
-        onChoose={(flightIndex) =>
-          dispatch({ type: "goToFlight", flightIndex })
-        }
-        height={47}
-        inset={4}
-        className="w-[calc(100%-48px)] max-w-[387px] [--bar:var(--color-canvas)]"
-        tabClass="flex-1"
-        chosenClass="text-ink"
-        otherClass="text-ink"
-        restClass="bg-white shadow-[0_3px_8px_rgb(15_19_31/0.1)]"
-      />
+      <div data-step="flight" className="w-[calc(100%-48px)] max-w-[387px]">
+        <GlassTabs
+          label="Flights"
+          tabs={booking.flights.map((item, index) => {
+            const isOpen = isFlightOpen(state, index);
+            return {
+              id: index,
+              isDisabled: !isOpen,
+              title: isOpen ? undefined : `Finish flight ${index} first`,
+              content: (
+                <>
+                  <span className="block text-xs text-body">
+                    Flight {index + 1} of {booking.flights.length}
+                  </span>
+                  <span className="block text-sm font-medium">
+                    {routeName(item)}
+                  </span>
+                </>
+              ),
+            };
+          })}
+          chosen={state.flightIndex}
+          onChoose={(flightIndex) =>
+            dispatch({ type: "goToFlight", flightIndex })
+          }
+          height={47}
+          inset={4}
+          className="[--bar:var(--color-canvas)]"
+          tabClass="flex-1"
+          chosenClass="text-ink"
+          otherClass="text-ink"
+          restClass="bg-white shadow-[0_3px_8px_rgb(15_19_31/0.1)]"
+        />
+      </div>
 
       <div className="mt-5.5">
         <div

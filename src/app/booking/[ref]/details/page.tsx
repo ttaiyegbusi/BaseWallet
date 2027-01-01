@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackToSearch, BookingHeader } from "@/components/booking-header";
 import { SiteHeader } from "@/components/site-header";
@@ -10,6 +9,7 @@ import {
   continueButton,
   PriceOverview,
 } from "@/features/booking/components/price-overview";
+import { StepLink } from "@/features/booking/steps/step-link";
 import { Itinerary } from "@/features/flights/components/itinerary";
 import { getOffer } from "@/features/flights/data/get-offers";
 
@@ -37,12 +37,12 @@ export default async function DetailsPage({
         aside={
           <>
             <PriceOverview offer={offer}>
-              <Link
+              <StepLink
                 href={`/booking/${offer.reference}/travellers`}
                 className={continueButton}
               >
                 Continue to Traveller details
-              </Link>
+              </StepLink>
             </PriceOverview>
             <FareInfo offer={offer} />
           </>

@@ -90,7 +90,10 @@ export function FlightResults({ search, asked, dates }: FlightResultsProps) {
             {picks} Choose another day below, or edit your search.
           </p>
         )}
-        <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-10">
+        <div
+          data-step="main"
+          className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-10"
+        >
           {selected.offers.length > 0 && (
             <>
               <button

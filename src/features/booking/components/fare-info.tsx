@@ -89,7 +89,7 @@ export function FareInfo({ offer }: { offer: Offer }) {
   const row = "flex h-[30px] items-center gap-2 text-body";
 
   return (
-    <>
+    <div data-step="extras" className="flex flex-col gap-3">
       <Panel
         title="Included Baggage Allowance"
         note="Per traveller"
@@ -145,6 +145,6 @@ export function FareInfo({ offer }: { offer: Offer }) {
           ))}
         </ol>
       </Panel>
-    </>
+    </div>
   );
 }

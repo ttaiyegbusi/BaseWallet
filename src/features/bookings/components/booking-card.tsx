@@ -69,7 +69,7 @@ export function BookingCard({ booking, isNext }: BookingCardProps) {
   const { day, month } = dateParts(start.departs);
 
   return (
-    <article className="relative rounded-2xl border border-panel-line bg-panel p-0.5 text-sm shadow-[0_1px_2px_rgb(15_19_31/0.06)] transition-colors hover:border-brand-line">
+    <article className="card-lift relative rounded-2xl border border-panel-line bg-panel p-0.5 text-sm shadow-[0_1px_2px_rgb(15_19_31/0.06)] hover:border-brand-line">
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 pr-2.5 pl-3">
         <p className="flex items-center gap-2">
           <PlaneTakeoff aria-hidden="true" className="size-5 text-muted" />
