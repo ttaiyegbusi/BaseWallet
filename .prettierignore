@@ -3,3 +3,4 @@ node_modules
 package-lock.json
 AGENTS.md
 next-env.d.ts
+public/illustrations/world.json

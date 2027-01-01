@@ -216,15 +216,15 @@ function Steps({ flight, phase }: { flight: TrackedFlight; phase: Phase }) {
 }
 
 /** The card over the map. It scrolls on its own on a large screen. */
-export function PanelCard({ children }: { children: ReactNode }) {
+function PanelCard({ children }: { children: ReactNode }) {
   return (
-    <div className="tracker-panel relative z-10 -mt-8 rounded-t-[28px] bg-white shadow-pill lg:absolute lg:inset-y-4 lg:left-4 lg:mt-0 lg:w-[400px] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[28px] lg:shadow-[0_6px_24px_rgb(15_19_31/0.12)]">
+    <div className="rounded-t-[28px] bg-white shadow-pill lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:rounded-[28px] lg:shadow-[0_6px_24px_rgb(15_19_31/0.12)]">
       <div className="p-5">{children}</div>
     </div>
   );
 }
 
-export function PanelTop({ children }: { children?: ReactNode }) {
+function PanelTop({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-9 items-center gap-3">
       <TrackerLink

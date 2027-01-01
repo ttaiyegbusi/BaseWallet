@@ -6,7 +6,7 @@ import { progressAt } from "../progress";
 import type { TrackedFlight } from "../types";
 import "../tracker.css";
 import { FlightMap } from "./flight-map";
-import { PanelCard, PanelTop, TrackerPanel } from "./tracker-panel";
+import { TrackerPanel } from "./tracker-panel";
 
 /** Starts with the server's time, so both draw the same page. */
 function useNow(start: number): number {
@@ -18,16 +18,30 @@ function useNow(start: number): number {
   return now;
 }
 
-/** The map, with the panel over its left side, or under it on a phone. */
-function Layout({ map, children }: { map: ReactNode; children: ReactNode }) {
+interface LayoutProps {
+  map?: ReactNode;
+  /** The panel waits for the map to open. */
+  hasPanel: boolean;
+  children: ReactNode;
+}
+
+/** The map, with the panel over its left side, or over its foot on a phone. */
+function Layout({ map, hasPanel, children }: LayoutProps) {
   useArrival();
   useMoveBack("/flight-tracker");
   return (
-    <main className="relative flex-1 lg:mx-4 lg:mb-4 lg:min-h-0">
-      <div className="tracker-map sticky top-0 isolate h-[48dvh] overflow-hidden rounded-t-[40px] lg:absolute lg:inset-0 lg:h-auto lg:rounded-[40px]">
+    <main className="relative flex-1 lg:min-h-0">
+      {/* The same sky as the search page, so the globe rises into it. */}
+      <div className="tracker-map sticky top-0 isolate h-[calc(100dvh-68px)] overflow-hidden rounded-t-[40px] bg-white lg:absolute lg:inset-0 lg:h-auto">
+        <div className="absolute inset-x-0 top-0 h-[310px] bg-linear-to-b from-[#afd4fb] via-[#cee5fd] via-50% to-white" />
         {map}
       </div>
-      {children}
+      <div
+        data-shown={hasPanel || undefined}
+        className="tracker-panel relative z-10 max-lg:-mt-[calc((100dvh-68px)*0.46)] lg:absolute lg:inset-y-4 lg:left-4 lg:w-[400px]"
+      >
+        {children}
+      </div>
     </main>
   );
 }
@@ -40,15 +54,19 @@ interface FlightTrackerProps {
 
 export function FlightTracker({ flight, now: start }: FlightTrackerProps) {
   const now = useNow(start);
+  const [hasPanel, setHasPanel] = useState(false);
+  // The map opens again when the user comes back to the page.
+  useEffect(() => () => setHasPanel(false), []);
   const progress = progressAt(flight, now);
   return (
     <Layout
+      hasPanel={hasPanel}
       map={
         <FlightMap
           flight={flight}
-          phase={progress.phase}
-          flown={progress.flown}
+          progress={progress}
           now={now}
+          onOpened={() => setHasPanel(true)}
         />
       }
     >
@@ -57,26 +75,13 @@ export function FlightTracker({ flight, now: start }: FlightTrackerProps) {
   );
 }
 
-const bone = "overflow-hidden rounded-xl bg-canvas";
-const shimmer = (
-  <span className="block size-full animate-shimmer bg-linear-to-r from-transparent via-white to-transparent" />
-);
-
-/** The world and an empty panel, until the flight is there. */
+/** Only the sky, until the flight is there. */
 export function LoadingTracker() {
   return (
-    <Layout map={<FlightMap flight={null} phase={null} flown={0} now={0} />}>
-      <PanelCard>
-        <PanelTop />
-        <p role="status" className="sr-only">
-          Looking for your flight
-        </p>
-        {["h-10 w-3/4", "h-20", "h-16", "h-36", "h-28"].map((size) => (
-          <div key={size} className={`mt-5 ${bone} ${size}`}>
-            {shimmer}
-          </div>
-        ))}
-      </PanelCard>
+    <Layout hasPanel={false}>
+      <p role="status" className="sr-only">
+        Looking for your flight
+      </p>
     </Layout>
   );
 }

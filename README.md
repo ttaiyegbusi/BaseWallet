@@ -42,8 +42,10 @@ where the user can see all of it, switch to another one or take it out.
 
 `/flight-tracker` finds a flight by its number, airline or route, and
 `/flight-tracker/[flight]` follows it on a map, for example
-`/flight-tracker/VS412-LOS-LHR-2027-01-20`. The dark part of the map is where it
-is night.
+`/flight-tracker/VS412-LOS-LHR-2027-01-20`. A globe spins to the route and opens
+out into the map, then the plane flies to the destination and stays there. A tap
+skips this. **Where it is now** takes the plane to its real place. The darker blue
+part of the map is where it is night.
 
 `/bookings` lists the flights already booked. It opens from the menu under the
 profile picture. `/bookings/[ref]` shows one booking, for example
@@ -83,8 +85,12 @@ correcting a name and cancelling open as pop-ups on the booking.
   compares other flights with the one in the trip. `move.ts` and
   `move.css` have the moves between its pages.
 - `src/features/tracker` has the flight tracker. `progress.ts` works out where a
-  plane is, `route.ts` has the line on the map, its camera and the night, and
-  `sample-flights.ts` in `data` makes up the flights.
+  plane is, and `sample-flights.ts` in `data` makes up the flights. The map uses
+  [MapLibre](https://maplibre.org). `route.ts` has the line on it, the moves of the
+  opening and the night, `world-style.ts` its colours, and `world.ts` the names of
+  cities. The coasts and borders are in `public/illustrations/world.json`, made
+  from [Natural Earth](https://www.naturalearthdata.com), which is free to use, so
+  the map needs no account or key.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
 - `src/features/flights/data/get-offers.ts`,
   `src/features/seats/data/get-seat-booking.ts`,

@@ -17,6 +17,7 @@ import type { FieldId, FlightRow } from "@/features/search/form";
 import { moveToPage, useArrival } from "@/features/trips/move";
 import type { Day } from "../types";
 import { useFoundFlights } from "../use-found-flights";
+import { loadWorld } from "../world";
 import "../tracker.css";
 import { FoundFlight } from "./found-flight";
 import { SmoothHeight } from "./smooth-height";
@@ -73,6 +74,8 @@ export function TrackerStart({ children }: { children: ReactNode }) {
   const active = isLoading ? undefined : flights.at(activeIndex);
 
   useArrival();
+  // The globe is large, so it is fetched before it is asked for.
+  useEffect(() => void loadWorld().catch(() => {}), []);
   const nextHref = active && flightHref(active);
   useEffect(() => {
     if (nextHref) router.prefetch(nextHref);

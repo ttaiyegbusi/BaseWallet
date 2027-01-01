@@ -8,7 +8,16 @@ import {
   trackedFlight,
 } from "./data/sample-flights";
 import { announced, headline, progressAt, punctuality } from "./progress";
-import { darknessAt, placeOnRoute, routePoints, sunPosition } from "./route";
+import {
+  darknessAt,
+  globeShape,
+  OPENING_SECONDS,
+  openingAt,
+  placeOnRoute,
+  planOpening,
+  routeLine,
+  sunPosition,
+} from "./route";
 import type { TrackedFlight } from "./types";
 
 function find(
@@ -129,17 +138,71 @@ describe("sample flights to track", () => {
   });
 });
 
-describe("the map", () => {
-  it("bends over the north between New York and London", () => {
-    const points = routePoints(AIRPORTS.JFK.position, AIRPORTS.LHR.position);
-    const middle = placeOnRoute(points, 0.5);
-    expect(middle.y).toBeLessThan(points[0].y);
-    expect(middle.y).toBeLessThan(points.at(-1)!.y);
-    expect(placeOnRoute(points, 0).turn).toBeGreaterThan(0);
-    expect(placeOnRoute(points, 0).turn).toBeLessThan(90);
+const lineOf = (from: AirportCode, to: AirportCode) =>
+  routeLine(AIRPORTS[from].position, AIRPORTS[to].position);
+const desktop = {
+  width: 1440,
+  height: 832,
+  left: 510,
+  right: 120,
+  top: 100,
+  bottom: 100,
+};
+const phone = {
+  width: 390,
+  height: 776,
+  left: 64,
+  right: 64,
+  top: 72,
+  bottom: 429,
+};
+
+describe("the route on the map", () => {
+  it("bends, and starts and ends at the airports", () => {
+    for (const [from, to] of [
+      ["JFK", "LHR"],
+      ["LOS", "AMS"],
+      ["AMS", "LOS"],
+      ["ABV", "LOS"],
+    ] as const) {
+      const line = lineOf(from, to);
+      const [lat, lon] = AIRPORTS[to].position;
+      expect(line.at(-1)![0]).toBeCloseTo(lon);
+      expect(line.at(-1)![1]).toBeCloseTo(lat);
+      const straight = (line[0][0] + lon) / 2;
+      const middle = placeOnRoute(line, 0.5).at;
+      const off = Math.hypot(
+        middle[0] - straight,
+        middle[1] - (line[0][1] + lat) / 2,
+      );
+      expect(off).toBeGreaterThan(0.3);
+    }
+  });
+});
+
+describe("the opening", () => {
+  it("goes from a whole globe to the route", () => {
+    const plan = planOpening(lineOf("LOS", "LHR"), desktop);
+    const first = openingAt(0, plan);
+    const last = openingAt(OPENING_SECONDS, plan);
+    expect(globeShape(first, desktop.height).radius * 2).toBeLessThan(
+      desktop.height,
+    );
+    expect(first).toMatchObject({ flown: 0, expanded: 0 });
+    expect(last).toMatchObject({ flown: 1, expanded: 1 });
+    expect(last.center[0]).toBeCloseTo(plan.route.center[0]);
+    expect(last.zoom).toBeCloseTo(plan.route.zoom);
+    expect(plan.flattens![1]).toBeLessThan(plan.route.zoom);
   });
 
-  it("knows where it is night", () => {
+  it("stays a globe when the route is too long for a small screen", () => {
+    expect(planOpening(lineOf("YYZ", "JNB"), phone).flattens).toBeNull();
+    expect(planOpening(lineOf("LOS", "ABV"), phone).flattens).not.toBeNull();
+  });
+});
+
+describe("the night", () => {
+  it("is where the sun is down", () => {
     const sun = sunPosition(Date.parse("2027-01-01T12:00:00Z"));
     expect(sun[0]).toBeCloseTo(-23, 0);
     expect(Math.abs(sun[1])).toBeLessThan(2);
