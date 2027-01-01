@@ -320,7 +320,7 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
         <div ref={backdropRef} className="pass-backdrop absolute inset-0" />
 
         <div className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain">
-          <div className="mx-auto grid min-h-full max-w-[960px] content-center justify-items-center gap-y-5 px-5 py-6 lg:grid-cols-[1fr_auto] lg:justify-items-start lg:gap-x-24 lg:gap-y-7">
+          <div className="mx-auto grid min-h-full max-w-[960px] grid-cols-1 content-center justify-items-center gap-y-5 px-5 py-6 max-lg:overflow-x-clip lg:grid-cols-[1fr_auto] lg:justify-items-start lg:gap-x-24 lg:gap-y-7">
             <motion.div
               initial={isPlayed ? "initial" : false}
               animate={state}
@@ -419,7 +419,7 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                 <div
                   role="group"
                   aria-label="Travellers"
-                  className="flex flex-wrap justify-center gap-1.5 lg:justify-start"
+                  className="flex gap-1.5 max-lg:w-[calc(100%+40px)] max-lg:shrink-0 max-lg:[scrollbar-width:none] max-lg:gap-1 max-lg:overflow-x-auto max-lg:px-5 max-lg:before:m-auto max-lg:after:m-auto lg:flex-wrap"
                 >
                   {group.map(({ id, traveller: name }, index) => (
                     <button
@@ -427,12 +427,18 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                       type="button"
                       aria-label={name}
                       aria-pressed={index === traveller}
-                      onClick={() => {
+                      onClick={({ currentTarget }) => {
+                        // On phones the names are in one line that scrolls.
+                        currentTarget.scrollIntoView({
+                          behavior: isStill ? "auto" : "smooth",
+                          block: "nearest",
+                          inline: "center",
+                        });
                         if (index === traveller) return;
                         if (hasFlights) void turnTo(index);
                         else choose(index);
                       }}
-                      className={`h-9 rounded-full px-3.5 font-medium transition-colors duration-300 ${
+                      className={`h-9 shrink-0 rounded-full px-2.5 font-medium transition-colors duration-300 lg:px-3.5 ${
                         index === traveller
                           ? "bg-white text-brand-text"
                           : "bg-white/14 text-white hover:bg-white/24"
