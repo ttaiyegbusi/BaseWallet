@@ -106,7 +106,7 @@ correcting a name and cancelling open as pop-ups on the booking.
   from [Natural Earth](https://www.naturalearthdata.com), which is free to use, so
   the map needs no account or key.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
-  `press.css` says how buttons and cards answer to a press or the pointer.
+  `card-lift.css` says how cards answer to a press or the pointer.
 - `src/features/flights/data/get-offers.ts`,
   `src/features/seats/data/get-seat-booking.ts`,
   `src/features/tracker/data/get-flights.ts` and

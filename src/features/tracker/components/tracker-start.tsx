@@ -218,7 +218,7 @@ export function TrackerStart({ children }: { children: ReactNode }) {
             <button
               type="submit"
               disabled={!active}
-              className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-medium text-white transition duration-150 active:scale-95 disabled:scale-100 disabled:bg-panel disabled:text-seat-taken max-sm:h-11"
+              className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-sm font-medium text-white transition duration-150 disabled:bg-panel disabled:text-seat-taken max-sm:h-11"
             >
               Track flight
               <Radar aria-hidden="true" className="size-4" />

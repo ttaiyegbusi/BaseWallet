@@ -89,13 +89,12 @@ export function PassengerTabs({
               aria-current={isOpen}
               title={isOpen ? undefined : label}
               onClick={() => onSelect(index)}
-              className="no-press absolute inset-y-0 left-0 overflow-hidden rounded-full text-left"
+              className="absolute inset-y-0 left-0 overflow-hidden rounded-full text-left"
               initial={false}
               animate={{
                 x: tabX(index),
                 width: isOpen ? OPEN_WIDTH : ICON_WIDTH,
               }}
-              whileTap={{ scale: 0.96 }}
               transition={glide}
             >
               <motion.span

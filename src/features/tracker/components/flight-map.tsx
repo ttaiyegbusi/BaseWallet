@@ -79,7 +79,7 @@ const clockAt = (local: string, moment: number, now: number): string =>
   addMinutes(local, Math.floor((now - moment) / MINUTE));
 
 const controlClass =
-  "flex h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-white/90 text-sm font-medium text-body shadow-pill backdrop-blur-xl transition duration-150 hover:text-ink active:scale-95";
+  "flex h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-white/90 text-sm font-medium text-body shadow-pill backdrop-blur-xl transition duration-150 hover:text-ink";
 
 /** Everything that is drawn by hand on every frame. */
 interface Scene {

@@ -1,0 +1,31 @@
+/*
+ * Cards that open something lift softly under the pointer, and press in.
+ *
+ * This only uses `transform`, as Tailwind places things with the other ones.
+ */
+.card-lift {
+  transition:
+    transform 0.4s var(--ease-glide),
+    box-shadow 0.4s var(--ease-glide),
+    border-color 0.15s ease-out;
+}
+
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px -12px rgb(28 54 85 / 0.18);
+  }
+}
+
+/* Goes in quickly, and comes back softly. */
+.card-lift:has(a:active) {
+  transform: scale(0.988);
+  box-shadow: none;
+  transition-duration: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-lift {
+    transform: none !important;
+  }
+}
