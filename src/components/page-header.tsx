@@ -13,7 +13,7 @@ export function PageHeader({ title, description, children }: PageHeaderProps) {
   return (
     <div className="relative isolate">
       <Sky />
-      <div className="px-4 pt-[60px] text-center">
+      <div data-step="title" className="px-4 pt-[60px] text-center">
         <h1 className="text-[42px] leading-[50px] font-semibold tracking-[-0.01em] text-title">
           {title}
         </h1>

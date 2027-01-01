@@ -17,7 +17,10 @@ export function SiteHeader({
   section = "Flights",
 }: SiteHeaderProps) {
   return (
-    <header className="site-header relative flex h-17 items-center justify-between bg-white px-4 lg:pr-7 lg:pl-11">
+    <header
+      data-step="header"
+      className="site-header relative flex h-17 items-center justify-between bg-white px-4 lg:pr-7 lg:pl-11"
+    >
       <Link href="/" className="rounded-sm">
         <Logo />
       </Link>

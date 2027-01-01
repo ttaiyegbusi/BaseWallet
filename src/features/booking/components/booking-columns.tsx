@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Columns } from "@/components/columns";
 import { TripBar } from "@/features/flights/components/trip-bar";
 import type { Offer } from "@/features/flights/types";
+import { StepArrival } from "../steps/step-move";
 
 interface BookingColumnsProps {
   offer: Offer;
@@ -17,6 +18,7 @@ export function BookingColumns({
 }: BookingColumnsProps) {
   return (
     <main className="relative mx-auto mt-3 max-w-[985px] px-2 pb-20">
+      <StepArrival />
       <TripBar search={offer.search} />
       <div className="mt-3">
         <Columns aside={aside}>{children}</Columns>

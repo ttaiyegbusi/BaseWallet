@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { BackToSearch, BookingHeader } from "@/components/booking-header";
+import { StepArrival } from "@/features/booking/steps/step-move";
 import { useTravellers } from "@/features/booking/use-travellers";
 import { departDateOf } from "@/features/flights/search";
 import type { FlightSearch } from "@/features/flights/types";
@@ -37,31 +38,34 @@ export function BookingSeats({
   const reviewHref = `/booking/${booking.reference}/review`;
 
   return (
-    <SeatPicker
-      booking={booking}
-      after={{
-        href: reviewHref,
-        label: "Review and Pay",
-        seatsHref: `${reviewHref}#${REVIEW_SEATS_ID}`,
-        feeNote: "You'll pay for your seats together with your flights.",
-      }}
-      header={(chosenCount, clearSeats) => (
-        <BookingHeader
-          title="Select seats"
-          description="Pick a traveller, then tap a seat. Choose seats for each flight."
-          currentStep="Select Seat"
-          isWide
-          bookingReference={booking.reference}
-          before={<BackToSearch bookingReference={booking.reference} />}
-          after={
-            <SkipSeats
-              href={reviewHref}
-              chosenCount={chosenCount}
-              onSkip={clearSeats}
-            />
-          }
-        />
-      )}
-    />
+    <>
+      <StepArrival />
+      <SeatPicker
+        booking={booking}
+        after={{
+          href: reviewHref,
+          label: "Review and Pay",
+          seatsHref: `${reviewHref}#${REVIEW_SEATS_ID}`,
+          feeNote: "You'll pay for your seats together with your flights.",
+        }}
+        header={(chosenCount, clearSeats) => (
+          <BookingHeader
+            title="Select seats"
+            description="Pick a traveller, then tap a seat. Choose seats for each flight."
+            currentStep="Select Seat"
+            isWide
+            bookingReference={booking.reference}
+            before={<BackToSearch bookingReference={booking.reference} />}
+            after={
+              <SkipSeats
+                href={reviewHref}
+                chosenCount={chosenCount}
+                onSkip={clearSeats}
+              />
+            }
+          />
+        )}
+      />
+    </>
   );
 }

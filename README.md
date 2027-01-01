@@ -76,12 +76,16 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/bookings` has the list of booked flights. `bookings.ts` decides
   which tab a booking is in and what the search and filter find. `changes.ts`
   works out bag prices and refunds.
+- `src/features/booking/steps` has the moves between the booking steps. Parts
+  marked with `data-step` carry on to the next page, and `step-move.ts` says what
+  each name means. Link to a step with `StepLink` to get the move.
 - `src/features/trips` has the trip planner. `read-message.ts` finds places,
   dates, people and interests in a message, and `chat.ts` decides what the
   planner answers. `plan.ts` fills the days between the flights. `flight-choices.ts`
   compares other flights with the one in the trip. `move.ts` and
   `move.css` have the moves between its pages.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
+  `press.css` says how buttons and cards answer to a press or the pointer.
 - `src/features/flights/data/get-offers.ts`,
   `src/features/seats/data/get-seat-booking.ts` and
   `src/features/bookings/data/get-bookings.ts` are the only places that load

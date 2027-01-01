@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/checkbox";
 import { Panel, panelCard } from "@/components/panel";
 import { useBookingDraft } from "@/features/booking/draft-provider";
 import { continueButton } from "@/features/booking/components/price-overview";
+import { playStepMove } from "@/features/booking/steps/step-move";
 import { useTravellers } from "@/features/booking/use-travellers";
 import { departDateOf, lastDateOf } from "@/features/flights/search";
 import type { FlightSearch } from "@/features/flights/types";
@@ -43,6 +44,11 @@ export function TravellerForm({
   );
   const errors = attempts > 0 ? problems : {};
 
+  useEffect(
+    () => router.prefetch(nextHref, { kind: "full" }),
+    [router, nextHref],
+  );
+
   useEffect(() => {
     if (attempts === 0) return;
     formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
@@ -54,7 +60,8 @@ export function TravellerForm({
       setAttempts((count) => count + 1);
       return;
     }
-    router.push(nextHref);
+    const goOn = () => router.push(nextHref);
+    if (!playStepMove(nextHref, goOn)) goOn();
   }
 
   const changeContact = (change: Partial<Contact>) =>

@@ -94,6 +94,7 @@ export function SeatPill({
     <MotionConfig reducedMotion="user">
       <div
         ref={ref}
+        data-step="pill"
         className="pointer-events-none fixed inset-x-2 bottom-3 z-20 flex flex-col items-center gap-2.5 *:pointer-events-auto md:bottom-[22px]"
       >
         <SameSeatsOffer
