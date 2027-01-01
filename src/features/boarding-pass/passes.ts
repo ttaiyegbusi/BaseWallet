@@ -1,0 +1,124 @@
+import {
+  airlineName,
+  firstLeg,
+  journeyMinutes,
+  lastLeg,
+  stopsLabel,
+} from "@/features/flights/journey";
+import { AIRPORTS } from "@/features/flights/places";
+import {
+  addMinutes,
+  formatDate,
+  formatDuration,
+  formatTime,
+} from "@/features/flights/time";
+import type { AirlineId, Cabin, Offer } from "@/features/flights/types";
+import type { FlightSeats } from "@/features/seats/rules";
+import type { Passenger } from "@/features/seats/types";
+
+const BOARDING_MINUTES = 45;
+
+interface PassEnd {
+  code: string;
+  city: string;
+  time: string;
+  date: string;
+}
+
+/** What is printed on the pass of one traveller for one flight. */
+export interface BoardingPass {
+  id: string;
+  airline: AirlineId;
+  airlineName: string;
+  flightNumber: string;
+  cabin: Cabin;
+  from: PassEnd;
+  to: PassEnd;
+  duration: string;
+  stops: string;
+  traveller: string;
+  boards: string;
+  terminal: string;
+  /** Null when no seat was chosen. */
+  seat: string | null;
+  /** Six letters and numbers, the same for everyone in the booking. */
+  bookingCode: string;
+  bags: string;
+  /** The traveller's place in the booking, for example "003". */
+  sequence: string;
+}
+
+/** A number that is always the same for the same text. */
+export function hashText(text: string): number {
+  let hash = 2166136261;
+  for (const letter of text) {
+    hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619);
+  }
+  return hash >>> 0;
+}
+
+/** Numbers from 0 up to 1 that look random, always the same for one seed. */
+export function seededNumbers(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+// Without the ones that are easily mixed up, such as 0 and O.
+const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** Placeholder: the airline gives out the real one. */
+export function bookingCode(reference: string): string {
+  const next = seededNumbers(hashText(reference));
+  return Array.from(
+    { length: 6 },
+    () => CODE_LETTERS[Math.floor(next() * CODE_LETTERS.length)],
+  ).join("");
+}
+
+/** The passes for each flight, with one for every traveller in it. */
+export function buildPasses(
+  offer: Offer,
+  passengers: Passenger[],
+  seats: FlightSeats[],
+): BoardingPass[][] {
+  const code = bookingCode(offer.reference);
+  return offer.journeys.map((journey, flightIndex) => {
+    const start = firstLeg(journey);
+    const end = lastLeg(journey);
+    return passengers.map((passenger, index) => ({
+      id: `${flightIndex}-${passenger.id}`,
+      airline: offer.airline,
+      airlineName: airlineName(offer),
+      flightNumber: start.flightNumber,
+      cabin: offer.cabin,
+      from: {
+        code: start.from,
+        city: AIRPORTS[start.from].city,
+        time: formatTime(start.departs),
+        date: formatDate(start.departs),
+      },
+      to: {
+        code: end.to,
+        city: AIRPORTS[end.to].city,
+        time: formatTime(end.arrives),
+        date: formatDate(end.arrives),
+      },
+      duration: formatDuration(journeyMinutes(journey)),
+      stops: stopsLabel(journey),
+      traveller: passenger.fullName,
+      boards: formatTime(addMinutes(start.departs, -BOARDING_MINUTES)),
+      terminal: start.fromTerminal,
+      seat: seats[flightIndex]?.[index] ?? null,
+      bookingCode: code,
+      bags: offer.checkedBag
+        ? `${offer.checkedBag.count} × ${offer.checkedBag.kg}kg`
+        : "Cabin only",
+      sequence: String(index + 1).padStart(3, "0"),
+    }));
+  });
+}

@@ -1,7 +1,10 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { Panel } from "@/components/panel";
 import { ScrollTarget } from "@/components/scroll-target";
+import { PassStage } from "@/features/boarding-pass/components/pass-stage";
+import { buildPasses } from "@/features/boarding-pass/passes";
 import { departDateOf } from "@/features/flights/search";
 import type { Offer } from "@/features/flights/types";
 import { FlightSeatList } from "@/features/seats/components/flight-seat-list";
@@ -43,6 +46,17 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
   const missing =
     travellers.length * booking.flights.length - countSeated(seats.flat());
 
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const [isPaid, setIsPaid] = useState(false);
+  /** Where the summary was when it was paid for, or null to only look again. */
+  const [stage, setStage] = useState<{ box: DOMRect | null } | null>(null);
+  const summary = <JourneysCard title="Flight" offer={offer} />;
+
+  function showPasses(box: DOMRect | null) {
+    setIsPaid(true);
+    setStage({ box });
+  }
+
   return (
     <BookingColumns
       offer={offer}
@@ -52,13 +66,21 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
           <div data-step="pay">
             <PaymentMethod
               total={tripTotal(offer, travellers.length, seatFee)}
+              isPaid={isPaid}
+              onPaid={() =>
+                showPasses(summaryRef.current?.getBoundingClientRect() ?? null)
+              }
+              onViewPass={() => showPasses(null)}
             />
           </div>
           <FareInfo offer={offer} />
         </>
       }
     >
-      <JourneysCard title="Flight" offer={offer} />
+      {/* Its place is empty while the copy of it folds up. */}
+      <div ref={summaryRef} className={stage?.box ? "invisible" : undefined}>
+        {summary}
+      </div>
       <ScrollTarget id={REVIEW_SEATS_ID}>
         <Panel title="Travellers and seats" note={groupSummary(travellers)}>
           <div className="flex flex-col gap-[3px]">
@@ -85,6 +107,13 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
           </div>
         </Panel>
       </ScrollTarget>
+      {stage && (
+        <PassStage
+          passes={buildPasses(offer, booking.passengers, seats)}
+          summary={stage.box && { box: stage.box, content: summary }}
+          onClose={() => setStage(null)}
+        />
+      )}
     </BookingColumns>
   );
 }

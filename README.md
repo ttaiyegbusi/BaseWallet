@@ -83,6 +83,10 @@ correcting a name and cancelling open as pop-ups on the booking.
   `components/seat-view.tsx` draws it from the pictures in `public/seat-views`.
 - `src/features/booking` has what the steps share. `draft-provider.tsx` keeps the
   user's choices while they move between steps, and `price.ts` adds up the trip.
+- `src/features/boarding-pass` has the boarding pass shown after paying.
+  `passes.ts` decides what is printed on each one, `pass-stage.tsx` plays the
+  folding and printing, `use-tilt.ts` follows the mouse or the phone, and
+  `save-pass.ts` turns a pass into a picture.
 - `src/features/bookings` has the list of booked flights. `bookings.ts` decides
   which tab a booking is in and what the search and filter find. `changes.ts`
   works out bag prices and refunds.
@@ -131,8 +135,9 @@ correcting a name and cancelling open as pop-ups on the booking.
 - Adding bags, name corrections and cancelling only change what the page shows.
   Nothing is charged, uploaded or sent. The bag and cancellation fees in
   `src/features/bookings/data/sample-fees.ts` are made up.
-- The Pay button does not take payment. It needs a payment provider and a server
-  route.
+- The Pay button does not take payment. It waits a moment, then shows sample
+  boarding passes. It needs a payment provider and a server route. The booking
+  code and the bars on a pass are made up, and the gate is never known.
 - Review and Pay is put together from the other pages' cards until it is
   designed.
 - The flight tracker is not live. Its flights leave at the same times every day,

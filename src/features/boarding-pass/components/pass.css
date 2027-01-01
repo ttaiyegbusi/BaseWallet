@@ -1,0 +1,103 @@
+/* The light over a boarding pass. --light-x and --light-y run from 0 to 1. */
+
+/* The empty edge around the paper keeps its sides smooth while it tilts. */
+.pass-paper {
+  isolation: isolate;
+}
+
+.pass-layer {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  pointer-events: none;
+  mask-size: 100% 100%;
+}
+
+/* Rainbow foil on the fine lines, brightest where the light falls. */
+.pass-foil {
+  background:
+    radial-gradient(
+      70% 46% at calc(var(--light-x) * 100%) calc(var(--light-y) * 62%),
+      rgb(255 255 255 / 0.95),
+      rgb(255 255 255 / 0) 75%
+    ),
+    linear-gradient(
+      115deg,
+      #9fe8ff,
+      #c9b6ff 18%,
+      #ffc4dd 34%,
+      #ffe6ab 50%,
+      #b9f5d8 66%,
+      #9fd4ff 82%,
+      #c9b6ff
+    );
+  background-size:
+    100% 100%,
+    260% 100%;
+  background-position:
+    0 0,
+    calc(var(--light-x) * 100%) 0;
+  opacity: 0.45;
+}
+
+/* A soft band that slides across, then a pearl colour on the white. */
+.pass-shine-band {
+  background: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgb(255 255 255 / 0.1) 42%,
+    rgb(255 255 255 / 0.5) 50%,
+    rgb(255 255 255 / 0.1) 58%,
+    transparent 66%
+  );
+  background-size: 300% 100%;
+  background-position: calc(100% - var(--light-x) * 100%) 0;
+  mix-blend-mode: soft-light;
+}
+
+.pass-shine-pearl {
+  background: linear-gradient(
+    118deg,
+    #fff 30%,
+    #e3f1ff 40%,
+    #efe8ff 47%,
+    #ffeef4 53%,
+    #fff8e6 59%,
+    #fff 70%
+  );
+  background-size: 260% 130%;
+  background-position: calc(100% - var(--light-x) * 100%)
+    calc(var(--light-y) * 100%);
+  mix-blend-mode: multiply;
+}
+
+/* The line of light that the pass comes out of. */
+.pass-slot {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    #fff 0%,
+    #fff 55%,
+    rgb(190 221 255 / 0.85) 75%,
+    rgb(140 192 255 / 0) 100%
+  );
+}
+
+.pass-slot-glow {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgb(150 203 255 / 0.75),
+    rgb(83 153 255 / 0.3) 42%,
+    rgb(61 136 246 / 0) 100%
+  );
+}
+
+.pass-backdrop {
+  background:
+    radial-gradient(
+      60% 55% at 50% 46%,
+      rgb(92 160 255 / 0.55),
+      rgb(61 136 246 / 0) 100%
+    ),
+    linear-gradient(#081f4f, #124299 52%, #3d88f6 118%);
+}
