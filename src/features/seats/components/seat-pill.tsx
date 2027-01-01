@@ -18,8 +18,8 @@ import { PassengerTabs } from "./passenger-tabs";
 import { SameSeatsOffer } from "./same-seats-offer";
 import { usePullUp } from "./use-pull-up";
 
-/** Lets the user see the seat fill in before the pill covers the map. */
-const SEE_SEAT_SECONDS = 0.25;
+/** Lets the user see the initials land before the pill covers the map. */
+const SEE_SEAT_SECONDS = 0.75;
 
 interface SeatPillProps {
   ref: Ref<HTMLDivElement>;

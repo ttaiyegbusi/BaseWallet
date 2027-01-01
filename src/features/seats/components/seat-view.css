@@ -1,0 +1,138 @@
+/*
+ * The picture in a seat's card. Everything is placed in % of the picture, so
+ * it can be any size. --look-x and --look-y go from -1 to 1 with the mouse, and
+ * layers further away move more, as they do when you lean towards a window.
+ */
+.seat-view {
+  --look-x: 0;
+  --look-y: 0;
+  aspect-ratio: 1000 / 547;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+
+.seat-view-layer {
+  inset: 0;
+  position: absolute;
+  background-size: 100% 100%;
+  transition: translate 0.5s ease-out;
+}
+
+/* Seats on the other side of the plane see the same thing mirrored. */
+.seat-view-mirror {
+  inset: 0;
+  position: absolute;
+}
+.seat-view[data-flip="true"] .seat-view-mirror {
+  scale: -1 1;
+}
+
+/* Just larger than the glass, so its edges stay under the frame. */
+.seat-view-glass {
+  inset: 3% 21% 5%;
+  overflow: hidden;
+  position: absolute;
+}
+
+.seat-view-sky {
+  inset: -4% -10%;
+  overflow: hidden;
+  position: absolute;
+  translate: calc(var(--look-x) * 4%) calc(var(--look-y) * 2%);
+  transition: translate 0.5s ease-out;
+}
+.seat-view-sky::before {
+  animation: seat-view-fly 70s linear infinite;
+  background: url("/seat-views/sky.webp") repeat-x 0 0 / 50% 100%;
+  content: "";
+  inset: 0 auto 0 0;
+  position: absolute;
+  width: 300%;
+}
+@keyframes seat-view-fly {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* --wing goes from 0, beside the front of the wing, to 1, well behind it. */
+.seat-view-wing {
+  --size: calc(150% - var(--wing) * 52%);
+  aspect-ratio: 1000 / 807;
+  background: url("/seat-views/wing.webp") 0 0 / 100% 100%;
+  filter: brightness(0.93);
+  position: absolute;
+  right: calc(-10% - var(--wing) * 22%);
+  top: calc(8% + var(--wing) * 22%);
+  translate: calc(var(--look-x) * 2%) calc(var(--look-y) * 1%);
+  transition: translate 0.5s ease-out;
+  width: var(--size);
+}
+
+/* The blind, which goes up when the card opens. */
+.seat-view-blind {
+  background: linear-gradient(#e9ebef, #f7f8fa 70%, #dfe2e7 97%, #c9cdd5);
+  inset: 0;
+  position: absolute;
+  transition: translate 1s var(--ease-glide) 0.18s;
+  translate: 0 -102%;
+}
+@starting-style {
+  .seat-view-blind {
+    translate: 0 0;
+  }
+}
+
+/* The cabin comes into focus, like sitting down and looking up. */
+.seat-view-cabin {
+  filter: blur(0);
+  inset: -3%;
+  position: absolute;
+  background-size: 100% 100%;
+  scale: 1;
+  transition:
+    scale 1.1s var(--ease-glide),
+    filter 0.7s ease-out,
+    translate 0.5s ease-out;
+  translate: calc(var(--look-x) * -1.4%) calc(var(--look-y) * -1%);
+}
+@starting-style {
+  .seat-view-cabin {
+    filter: blur(6px);
+    scale: 1.12;
+  }
+}
+
+.seat-view-screen {
+  opacity: 1;
+  position: absolute;
+  transition: opacity 0.6s ease-out 0.45s;
+}
+@starting-style {
+  .seat-view-screen {
+    opacity: 0;
+  }
+}
+.seat-view-plane {
+  animation: seat-view-route 9s ease-in-out 0.6s both;
+  offset-path: path("M14 30 Q50 4 86 30");
+}
+@keyframes seat-view-route {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 62%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat-view-sky::before {
+    animation: none;
+  }
+  .seat-view-plane {
+    animation: none;
+    offset-distance: 50%;
+  }
+}

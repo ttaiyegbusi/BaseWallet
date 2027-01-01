@@ -1,10 +1,18 @@
-import { type Dispatch, type RefObject, useCallback, useState } from "react";
+import { MotionConfig } from "motion/react";
+import {
+  type Dispatch,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { GlassTabs } from "@/components/glass/glass-tabs";
 import { routeName } from "../format";
 import { isFlightOpen, type SeatAction, type SeatState } from "../seat-reducer";
 import type { CabinItem, Seat, SeatBooking } from "../types";
 import { CabinStrip, ExitMarkers, FacilityStrip, WingMarkers } from "./cabin";
 import { SeatButton } from "./seat-button";
+import { loadSeatViews } from "./seat-view";
 
 const ROOMY =
   "[--aisle:24px] [--seat-gap:3px] [--seat:34px] sm:[--aisle:48px] sm:[--seat-gap:4px] sm:[--seat:40px]";
@@ -24,6 +32,7 @@ interface SeatMapProps {
 export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
   const [hoveredSeat, setHoveredSeat] = useState<string | null>(null);
   const [openSeat, setOpenSeat] = useState<string | null>(null);
+  useEffect(loadSeatViews, []);
   const closeSeat = useCallback(() => setOpenSeat(null), []);
   const flight = booking.flights[state.flightIndex];
   const blockSizes = flight.columns.map((letters) => letters.length);
@@ -36,6 +45,7 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
     return (
       <SeatButton
         key={seat.id}
+        flight={flight}
         seat={seat}
         price={booking.prices[seat.kind]}
         passenger={passenger}
@@ -146,7 +156,10 @@ export function SeatMap({ booking, state, dispatch, pillRef }: SeatMapProps) {
             ))}
           />
         </div>
-        {flight.cabin.map(renderCabinItem)}
+        {/* A new map for each flight, so only a seat just picked moves. */}
+        <MotionConfig key={flight.id} reducedMotion="user">
+          {flight.cabin.map(renderCabinItem)}
+        </MotionConfig>
       </div>
     </section>
   );
