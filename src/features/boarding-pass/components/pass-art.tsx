@@ -7,15 +7,29 @@ import {
   PASS_OUTLINE,
   PASS_WIDTH,
   TEAR_Y,
+  WIND_FADE,
   WIND_LINES,
 } from "../pass-shape";
-import { type BoardingPass, hashText, seededNumbers } from "../passes";
+import {
+  type BoardingPass,
+  hashText,
+  seededNumbers,
+  type Sky,
+} from "../passes";
 
 const LEFT = 26;
 const RIGHT = PASS_WIDTH - LEFT;
 const MIDDLE = PASS_WIDTH / 2;
 const INK = "#0f131f";
 const MUTED = "#878ea0";
+
+/** From the top left to the bottom right. White text has to stay readable. */
+const SKIES: Record<Sky, { colors: [string, string, string]; sun: string }> = {
+  dawn: { colors: ["#1d3f9e", "#5a6fd8", "#b9719f"], sun: "#ffc9a3" },
+  day: { colors: ["#1149b0", "#2f7bf0", "#4d9cf5"], sun: "#a9dcff" },
+  dusk: { colors: ["#241a66", "#6a45b8", "#c25c7e"], sun: "#ffb27d" },
+  night: { colors: ["#0a1440", "#1d3a94", "#3c6ad0"], sun: "#8fa9ff" },
+};
 
 /** Smaller letters for a text that is too long for its space. */
 const fitSize = (text: string, size: number, width: number) =>
@@ -78,8 +92,9 @@ function Field({ x, y, name, value, isLast }: FieldProps) {
 }
 
 /** The empty paper. */
-export function PassPaper() {
+export function PassPaper({ pass }: { pass: BoardingPass }) {
   const id = useId();
+  const { colors, sun } = SKIES[pass.sky];
   return (
     <svg
       data-pass-layer
@@ -94,14 +109,36 @@ export function PassPaper() {
         <clipPath id={`${id}header`}>
           <path d={`M0 0H${PASS_WIDTH}V${HEADER_HEIGHT}H0Z`} />
         </clipPath>
-        <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0.55" y2="1">
-          <stop offset="0" stopColor="#1550bd" />
-          <stop offset="0.5" stopColor="#3d88f6" />
-          <stop offset="1" stopColor="#8cc4ff" />
+        <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0.7" y2="1">
+          {colors.map((color, index) => (
+            <stop key={color} offset={index / 2} stopColor={color} />
+          ))}
+        </linearGradient>
+        <radialGradient id={`${id}sun`} cx="0.86" cy="0.02" r="0.72">
+          <stop offset="0" stopColor={sun} stopOpacity="0.6" />
+          <stop offset="0.45" stopColor={sun} stopOpacity="0.16" />
+          <stop offset="1" stopColor={sun} stopOpacity="0" />
+        </radialGradient>
+        <linearGradient
+          id={`${id}wind`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2={HEADER_HEIGHT}
+        >
+          {WIND_FADE.map(([place, strength]) => (
+            <stop
+              key={place}
+              offset={place}
+              stopColor="#fff"
+              stopOpacity={strength * 0.16}
+            />
+          ))}
         </linearGradient>
         <linearGradient id={`${id}body`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#f3f7fd" />
+          <stop offset="1" stopColor="#f4f7fc" />
         </linearGradient>
       </defs>
 
@@ -116,11 +153,14 @@ export function PassPaper() {
             fill={`url(#${id}sky)`}
           />
           <path
+            d={`M0 0H${PASS_WIDTH}V${HEADER_HEIGHT}H0Z`}
+            fill={`url(#${id}sun)`}
+          />
+          <path
             d={WIND_LINES}
             fill="none"
-            stroke="#fff"
-            strokeOpacity="0.1"
-            strokeWidth="0.8"
+            stroke={`url(#${id}wind)`}
+            strokeWidth="0.9"
           />
         </g>
       </g>

@@ -1,12 +1,18 @@
 import { useAnimationFrame, useMotionValue, useSpring } from "motion/react";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 
-const MAX_TILT = 13;
+const MAX_TILT = 9;
 /** How far a phone turns, in degrees, to tilt the pass all the way. */
-const PHONE_RANGE = 26;
-const SPRING = { stiffness: 110, damping: 17, mass: 0.9 };
+const PHONE_RANGE = 24;
+/** Heavy and slow to stop, without ever swinging past. */
+const FOLLOW = { stiffness: 85, damping: 20, mass: 1.1 };
+const LIFT = { stiffness: 130, damping: 22, mass: 1 };
+/** The mouse is felt a little before it reaches the pass. */
+const MARGIN = 28;
 
 const limit = (value: number) => Math.min(1, Math.max(-1, value));
+/** Flattens out near the ends, so the edges of the pass don't feel like a wall. */
+const soften = (value: number) => Math.sin((limit(value) * Math.PI) / 2);
 
 /** iPhones only tell a page how they move after the user has agreed. */
 interface AskingEvent {
@@ -18,8 +24,8 @@ const askToMove = (): AskingEvent["requestPermission"] =>
     : (DeviceOrientationEvent as unknown as AskingEvent).requestPermission;
 
 /**
- * Tilts something towards the mouse, a finger or the way a phone is held, with
- * a light that moves over it. It sways a little by itself until then.
+ * Leans something towards the mouse while it is over it, or with the way a
+ * phone is held. Only the light moves by itself, never the pass.
  */
 export function useTilt(ref: RefObject<HTMLElement | null>, isOn: boolean) {
   const [canAsk, setCanAsk] = useState(
@@ -29,60 +35,67 @@ export function useTilt(ref: RefObject<HTMLElement | null>, isOn: boolean) {
   /** From -1 to 1, left to right and top to bottom. */
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const smoothX = useSpring(x, SPRING);
-  const smoothY = useSpring(y, SPRING);
-  const lastInput = useRef(-Infinity);
+  const over = useMotionValue(0);
+  const smoothX = useSpring(x, FOLLOW);
+  const smoothY = useSpring(y, FOLLOW);
+  const lift = useSpring(over, LIFT);
+  const drift = useMotionValue(0);
 
   useAnimationFrame((time) => {
-    if (!isOn || performance.now() - lastInput.current < 2500) return;
-    x.set(0.42 * Math.sin(time / 1700));
-    y.set(0.3 * Math.sin(time / 2300 + 1));
+    // It fades out under the mouse, which then moves the light instead.
+    if (isOn) drift.set(0.3 * Math.sin(time / 2600) * (1 - lift.get()));
   });
 
   useEffect(() => {
     if (!isOn) return;
 
-    function onMove(event: PointerEvent) {
-      const box = ref.current?.getBoundingClientRect();
-      if (!box) return;
-      // A finger has to be on the pass, a mouse can be anywhere.
-      if (event.pointerType !== "mouse" && event.target instanceof Node) {
-        if (!ref.current?.contains(event.target)) return;
-      }
-      lastInput.current = performance.now();
-      const reach = event.pointerType === "mouse" ? 1.1 : 0.5;
-      x.set(
-        limit((event.clientX - box.x - box.width / 2) / (box.width * reach)),
-      );
-      y.set(
-        limit((event.clientY - box.y - box.height / 2) / (box.height * reach)),
-      );
+    function rest() {
+      x.set(0);
+      y.set(0);
+      over.set(0);
     }
 
-    let rest: { beta: number; gamma: number } | null = null;
+    function onMove(event: PointerEvent) {
+      const box = ref.current?.getBoundingClientRect();
+      if (!box || event.pointerType !== "mouse") return;
+      const fromMiddleX = event.clientX - box.x - box.width / 2;
+      const fromMiddleY = event.clientY - box.y - box.height / 2;
+      const isOver =
+        Math.abs(fromMiddleX) < box.width / 2 + MARGIN &&
+        Math.abs(fromMiddleY) < box.height / 2 + MARGIN;
+      if (!isOver) {
+        rest();
+        return;
+      }
+      x.set(soften(fromMiddleX / (box.width / 2)));
+      y.set(soften(fromMiddleY / (box.height / 2)));
+      over.set(1);
+    }
+
+    let held: { beta: number; gamma: number } | null = null;
     function onTurn({ beta, gamma }: DeviceOrientationEvent) {
       if (beta === null || gamma === null) return;
       setCanAsk(false);
-      rest ??= { beta, gamma };
-      const turnX = gamma - rest.gamma;
-      const turnY = beta - rest.beta;
+      held ??= { beta, gamma };
+      const turnX = gamma - held.gamma;
+      const turnY = beta - held.beta;
       // However the phone is held, that slowly becomes the middle.
-      rest.gamma += turnX * 0.012;
-      rest.beta += turnY * 0.012;
-      if (Math.abs(turnX) + Math.abs(turnY) < 1.2) return;
-      lastInput.current = performance.now();
-      x.set(limit(turnX / PHONE_RANGE));
-      y.set(limit(turnY / PHONE_RANGE));
+      held.gamma += turnX * 0.01;
+      held.beta += turnY * 0.01;
+      x.set(soften(turnX / PHONE_RANGE));
+      y.set(soften(turnY / PHONE_RANGE));
     }
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("deviceorientation", onTurn);
+    document.documentElement.addEventListener("pointerleave", rest);
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("deviceorientation", onTurn);
+      document.documentElement.removeEventListener("pointerleave", rest);
     };
     // Listen again once it is allowed, as Safari ignores the first time.
-  }, [isOn, isAllowed, ref, x, y]);
+  }, [isOn, isAllowed, ref, x, y, over]);
 
   /** Has to be called from a tap. */
   async function allowMoving() {
@@ -94,10 +107,12 @@ export function useTilt(ref: RefObject<HTMLElement | null>, isOn: boolean) {
   return {
     x: smoothX,
     y: smoothY,
+    lift,
+    drift,
     maxTilt: MAX_TILT,
     /** Undefined when there is nothing to ask. */
     allowMoving: canAsk ? allowMoving : undefined,
   };
 }
 
-export type Tilt = Pick<ReturnType<typeof useTilt>, "x" | "y" | "maxTilt">;
+export type Tilt = Omit<ReturnType<typeof useTilt>, "allowMoving">;

@@ -18,6 +18,17 @@ import type { Passenger } from "@/features/seats/types";
 
 const BOARDING_MINUTES = 45;
 
+/** What the sky looks like when the plane leaves. */
+export type Sky = "dawn" | "day" | "dusk" | "night";
+
+/** For a local time such as "2026-11-13T23:00". */
+export function skyAt(local: string): Sky {
+  const hour = Number(local.slice(11, 13));
+  if (hour >= 5 && hour < 8) return "dawn";
+  if (hour >= 8 && hour < 17) return "day";
+  return hour >= 17 && hour < 20 ? "dusk" : "night";
+}
+
 interface PassEnd {
   code: string;
   city: string;
@@ -32,6 +43,7 @@ export interface BoardingPass {
   airlineName: string;
   flightNumber: string;
   cabin: Cabin;
+  sky: Sky;
   from: PassEnd;
   to: PassEnd;
   duration: string;
@@ -96,6 +108,7 @@ export function buildPasses(
       airlineName: airlineName(offer),
       flightNumber: start.flightNumber,
       cabin: offer.cabin,
+      sky: skyAt(start.departs),
       from: {
         code: start.from,
         city: AIRPORTS[start.from].city,
@@ -121,4 +134,26 @@ export function buildPasses(
       sequence: String(index + 1).padStart(3, "0"),
     }));
   });
+}
+
+/** Where the trip goes: the far end of a return trip, or else the last stop. */
+export function tripTitle(passes: BoardingPass[][]): string {
+  const ends = passes.map(([pass]) => pass);
+  const start = ends[0].from;
+  const last = ends[ends.length - 1].to;
+  if (last.code !== start.code) return `You're going to ${last.city}`;
+  // A round trip with several stops has no single place to name.
+  return ends.length === 2
+    ? `You're going to ${ends[0].to.city}`
+    : "You're going places";
+}
+
+/** First names, or whole names where two people share one. */
+export function shortNames(names: string[]): string[] {
+  const first = names.map((name) => name.split(" ")[0]);
+  return names.map((name, index) =>
+    first.filter((other) => other === first[index]).length > 1
+      ? name
+      : first[index],
+  );
 }
