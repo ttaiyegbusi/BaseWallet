@@ -67,6 +67,8 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/seats` has the seat map. `seat-reducer.ts` decides whose turn it
   is, what Next and Back do, and when each flight opens. `rules.ts` holds fees
   and who can sit where.
+  `seat-view.ts` works out what someone sees from a seat, and
+  `components/seat-view.tsx` draws it from the pictures in `public/seat-views`.
 - `src/features/booking` has what the steps share. `draft-provider.tsx` keeps the
   user's choices while they move between steps, and `price.ts` adds up the trip.
 - `src/features/bookings` has the list of booked flights. `bookings.ts` decides
@@ -115,6 +117,9 @@ correcting a name and cancelling open as pop-ups on the booking.
 - The city pictures in `public/destinations` are drawings made with an image
   model, not photos. `public/illustrations/world-map.svg` is drawn from Natural
   Earth's public domain map data.
+- The view from each seat is an example, not a photo of the real plane. The
+  pictures in `public/seat-views` were made with an image model. Where the wing
+  is comes from the seat map.
 - The logo, clouds, profile picture, airline logos and the pictures in
   `public/illustrations` were redrawn or cropped from screenshots. The plane,
   tower and bushes on the home page are drawings made from its design. Replace

@@ -1,12 +1,15 @@
 import { X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { type RefObject, useRef } from "react";
 import { formatSeatFee, seatFeatures } from "../format";
-import type { Passenger, Seat } from "../types";
+import type { Flight, Passenger, Seat } from "../types";
+import { dropIn, landingRing } from "./motion";
 import { seatColors } from "./seat-colors";
 import { SeatCard } from "./seat-card";
 import { SeatLabel } from "./seat-label";
 
 interface SeatButtonProps {
+  flight: Flight;
   seat: Seat;
   price: number;
   /** Whoever is choosing right now. */
@@ -25,6 +28,7 @@ interface SeatButtonProps {
 }
 
 export function SeatButton({
+  flight,
   seat,
   price,
   passenger,
@@ -40,7 +44,7 @@ export function SeatButton({
 }: SeatButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const base =
-    "flex size-(--seat) items-center justify-center rounded-[10px] border text-xs font-semibold transition-colors";
+    "relative flex size-(--seat) items-center justify-center rounded-[10px] border text-xs font-semibold transition-colors";
 
   if (!owner && !seat.available) {
     return (
@@ -56,7 +60,9 @@ export function SeatButton({
   }
 
   let look = `${seatColors[seat.kind]} border-seat-line hover:border-brand`;
-  if (owner || isOpen) look = "border-brand bg-brand text-white";
+  if (isOpen) look = "border-brand bg-brand text-white";
+  // The initials bring the blue with them, so the seat is empty until they land.
+  else if (owner) look = `${seatColors[seat.kind]} border-brand text-white`;
   if (owner?.id === passenger.id) look += " ring-3 ring-brand-line";
 
   /** The card is about to go, so the keyboard carries on from its seat. */
@@ -99,11 +105,29 @@ export function SeatButton({
         onBlur={() => onHover(null)}
         className={`${base} ${look}`}
       >
-        {owner?.initials}
+        <AnimatePresence initial={false}>
+          {owner && (
+            <motion.span
+              key={owner.id}
+              {...dropIn}
+              className="absolute -inset-px z-10 flex items-center justify-center bg-brand"
+            >
+              {owner.initials}
+            </motion.span>
+          )}
+          {owner && (
+            <motion.span
+              key={`${owner.id}-ring`}
+              {...landingRing}
+              className="pointer-events-none absolute -inset-px rounded-[10px] border-2 border-brand"
+            />
+          )}
+        </AnimatePresence>
       </button>
       {showLabel && !owner && <SeatLabel seat={seat} pillRef={pillRef} />}
       {isOpen && (
         <SeatCard
+          flight={flight}
           seat={seat}
           price={price}
           passenger={passenger}
