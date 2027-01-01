@@ -5,6 +5,7 @@ import {
   type BoardingPass,
   bookingCode,
   buildPasses,
+  routeStops,
   shortNames,
   skyAt,
   tripTitle,
@@ -92,6 +93,27 @@ describe("tripTitle", () => {
     expect(tripTitle(trip("Lagos", "Cairo", "London", "Lagos"))).toBe(
       "You're going places",
     );
+  });
+});
+
+describe("routeStops", () => {
+  const flight = (from: string, to: string) =>
+    ({ from: { code: from }, to: { code: to } }) as BoardingPass;
+
+  it("names every airport once", () => {
+    expect(routeStops([flight("LOS", "ABV"), flight("ABV", "CAI")])).toEqual([
+      "LOS",
+      "ABV",
+      "CAI",
+    ]);
+  });
+
+  it("names both when the next flight leaves from elsewhere", () => {
+    expect(routeStops([flight("LOS", "LHR"), flight("CDG", "JFK")])).toEqual([
+      "LOS",
+      "LHR/CDG",
+      "JFK",
+    ]);
   });
 });
 

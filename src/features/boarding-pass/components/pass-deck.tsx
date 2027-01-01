@@ -247,6 +247,10 @@ function DeckPass({
     animate(pull, 0, SETTLE);
   }
 
+  // Drawing a pass takes memory, so the ones that can't come up next are empty.
+  const isDrawn =
+    depth <= SHOWN_BEHIND + 1 || depth === count - 1 || role !== "follows";
+
   return (
     <motion.div
       ref={boxRef}
@@ -270,13 +274,15 @@ function DeckPass({
       }`}
     >
       <div ref={isFront ? frontRef : undefined} className="absolute inset-0">
-        <TiltingPass
-          pass={pass}
-          tilt={tilt}
-          turn={turn}
-          sweep={sweep}
-          nearness={nearness}
-        />
+        {isDrawn && (
+          <TiltingPass
+            pass={pass}
+            tilt={tilt}
+            turn={turn}
+            sweep={sweep}
+            nearness={nearness}
+          />
+        )}
       </div>
       <motion.div
         aria-hidden="true"

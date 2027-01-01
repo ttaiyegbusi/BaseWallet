@@ -148,6 +148,17 @@ export function tripTitle(passes: BoardingPass[][]): string {
     : "You're going places";
 }
 
+/** The airports on the way, with both where the next flight leaves elsewhere. */
+export function routeStops(passes: BoardingPass[]): string[] {
+  return [
+    passes[0].from.code,
+    ...passes.map(({ to }, index) => {
+      const next = passes[index + 1]?.from.code ?? to.code;
+      return next === to.code ? to.code : `${to.code}/${next}`;
+    }),
+  ];
+}
+
 /** First names, or whole names where two people share one. */
 export function shortNames(names: string[]): string[] {
   const first = names.map((name) => name.split(" ")[0]);
