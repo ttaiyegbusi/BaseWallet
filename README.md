@@ -65,6 +65,11 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/search` has the home page. `form.ts` decides what each field
   changes, when Search can be pressed and which field opens next. The calendar
   gets its fares from `/api/fares`.
+- `src/features/sky` has the sky of the first pages, which follows the visitor's
+  clock. `time-of-day.ts` says when each sky starts and `sky.css` has its colours.
+  `lights.tsx` has the lights of the tower and the plane at night, and `depth.tsx`
+  moves the scene with the mouse. Add `?sky=night` to the address, or `sunrise`,
+  `day` or `sunset`, to see that sky and a bar to switch between them.
 - `src/features/flights` has the flights, filters, sorting and the results page.
   `search-progress.tsx` sets how long the blue loading line takes, 2 seconds for
   now, and `results-skeleton.tsx` has the grey shapes shown with it.

@@ -1,0 +1,272 @@
+/*
+ * The colours of the scene on the first pages, for each time of day. The sky is
+ * named on <html> (see time-of-day.ts). The colours are registered, so that one
+ * sky melts into the next. The day has the colours of the design.
+ */
+@property --sky-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #afd4fb;
+}
+@property --sky-middle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #cee5fd;
+}
+@property --sky-low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+/* The end of the sky, and what the bushes fade into. */
+@property --sky-ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --sky-cloud {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --sky-cloud-shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6f9fe;
+}
+/* The light that falls on the plane and the tower. */
+@property --sky-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --sky-title {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c3655;
+}
+@property --sky-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4e5464;
+}
+
+.sky-scene {
+  --melt: 1.8s cubic-bezier(0.45, 0, 0.2, 1);
+  background: var(--sky-ground);
+  transition:
+    --sky-top var(--melt),
+    --sky-middle var(--melt),
+    --sky-low var(--melt),
+    --sky-ground var(--melt),
+    --sky-cloud var(--melt),
+    --sky-cloud-shade var(--melt),
+    --sky-tint var(--melt),
+    /* Quick, as the words are hard to read halfway between dark and light. */
+    --sky-title 0.45s 0.4s ease-in-out,
+    --sky-text 0.45s 0.4s ease-in-out;
+}
+[data-sky="sunrise"] .sky-scene {
+  --sky-top: #a5c8f6;
+  --sky-middle: #ddd6f5;
+  --sky-low: #ffe3d3;
+  --sky-ground: #fff8f0;
+  --sky-cloud: #fffaf6;
+  --sky-cloud-shade: #ffe9de;
+  --sky-tint: #fff0e6;
+}
+[data-sky="sunset"] .sky-scene {
+  --sky-top: #8fa9e8;
+  --sky-middle: #e0b9e0;
+  --sky-low: #ffc9a6;
+  --sky-ground: #ffeedd;
+  --sky-cloud: #ffe6dc;
+  --sky-cloud-shade: #fbcfca;
+  --sky-tint: #ffe9dd;
+  --sky-text: #474559;
+}
+[data-sky="night"] .sky-scene {
+  --sky-top: #0a1633;
+  --sky-middle: #12244d;
+  --sky-low: #1b3468;
+  --sky-ground: #2a4a86;
+  --sky-cloud: #2c4880;
+  --sky-cloud-shade: #253f73;
+  --sky-tint: #7f9cd6;
+  --sky-title: #fff;
+  --sky-text: #c9d8f2;
+}
+
+.sky-air {
+  background: linear-gradient(
+    var(--sky-top),
+    var(--sky-middle) 155px,
+    var(--sky-low) 310px,
+    var(--sky-ground)
+  );
+}
+
+/* The words that lie on the sky. The box keeps its own colours. */
+.sky-scene .home-page {
+  & h1 {
+    color: var(--sky-title);
+  }
+  & > p,
+  & .trip-title p {
+    color: var(--sky-text);
+  }
+}
+/* The labels before the quick links, on Flights and on Flight Tracker. */
+html:is([data-sky="sunrise"], [data-sky="sunset"], [data-sky="night"])
+  .home-page
+  :is(#popular, #in-the-air) {
+  color: var(--sky-text);
+  background: none;
+}
+
+/*
+ * A picture with the light around it multiplied over it, so white becomes the
+ * light itself. Cut out together, or a pale line would show along the edges.
+ */
+.sky-lit {
+  mask: var(--picture) center / 100% 100% no-repeat;
+}
+
+/* The sun rises from the ground on the left, and sets on the right. */
+/* The glow is gone where the picture ends, so no line shows there. */
+.sky-suns {
+  mask: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 20px));
+}
+.sky-sun {
+  border-radius: 50%;
+  background: linear-gradient(var(--sun-top), var(--sun-bottom));
+  opacity: 0;
+  transition:
+    opacity 1.4s ease-out,
+    translate 2.2s var(--ease-glide);
+}
+.sky-sun::before {
+  position: absolute;
+  inset: -230%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--glow) / 0.75) 18%,
+    rgb(var(--glow) / 0.42) 32%,
+    rgb(var(--glow) / 0.18) 52%,
+    rgb(var(--glow) / 0.05) 76%,
+    transparent
+  );
+  content: "";
+}
+.sky-sunrise {
+  --sun-top: #fff8e2;
+  --sun-bottom: #ffdca8;
+  --glow: 255 214 160;
+  translate: 0 170px;
+}
+.sky-sunset {
+  --sun-top: #ffe2a6;
+  --sun-bottom: #ff9d78;
+  --glow: 255 166 120;
+  translate: 0 -150px;
+}
+[data-sky="sunrise"] .sky-sunrise,
+[data-sky="sunset"] .sky-sunset {
+  opacity: 1;
+  translate: none;
+}
+
+.sky-moon {
+  opacity: 0;
+  translate: 0 60px;
+  transition:
+    opacity 1.2s ease-out,
+    translate 2.2s var(--ease-glide);
+}
+.sky-stars {
+  opacity: 0;
+  mask: linear-gradient(#000 40%, transparent 70%);
+  transition: opacity 1.4s ease-out;
+}
+.sky-light {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+[data-sky="night"] {
+  & .sky-moon {
+    opacity: 1;
+    translate: none;
+  }
+  & .sky-stars,
+  & .sky-light {
+    opacity: 1;
+  }
+  & .sky-stars {
+    transition-delay: 0.5s;
+  }
+  /* After dark, one floor at a time. */
+  & .sky-light {
+    transition-delay: calc(1s + var(--wait, 0s));
+  }
+}
+
+/* The moves in trips/move.css cut the tower out of the page, and would cut its
+   glow into a square. */
+[data-sky][data-move] .sky-halo {
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-cloud-left {
+    animation: sky-drift 26s ease-in-out infinite alternate;
+    --drift: -26px;
+  }
+  .sky-cloud-right {
+    animation: sky-drift 34s ease-in-out infinite alternate;
+    --drift: 26px;
+  }
+  [data-sky="night"] {
+    & .sky-stars > :nth-child(2) {
+      animation: sky-twinkle 4.5s ease-in-out infinite alternate;
+    }
+    & .sky-stars > :nth-child(3) {
+      animation: sky-twinkle 3.2s 1.3s ease-in-out infinite alternate;
+    }
+    & .sky-beacon {
+      animation: sky-beacon 3s ease-in-out infinite;
+    }
+    & .sky-strobe {
+      animation: sky-strobe 2.4s linear infinite;
+    }
+  }
+}
+
+@keyframes sky-drift {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+@keyframes sky-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+@keyframes sky-beacon {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes sky-strobe {
+  0%,
+  6%,
+  12%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  9% {
+    opacity: 1;
+  }
+}
