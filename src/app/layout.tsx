@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Reddit_Sans } from "next/font/google";
 import { BookingDraftProvider } from "@/features/booking/draft-provider";
+import { SKY_SCRIPT } from "@/features/sky/time-of-day";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,8 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // The script below names the sky here before the page is hydrated.
+      suppressHydrationWarning
       className={`${inter.variable} ${redditSans.variable} antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SKY_SCRIPT }} />
+      </head>
       <body className="min-h-dvh font-sans">
         <BookingDraftProvider>{children}</BookingDraftProvider>
       </body>
