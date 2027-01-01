@@ -78,7 +78,8 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/travellers` has the traveller form and its checks.
 - `src/features/seats` has the seat map. `seat-reducer.ts` decides whose turn it
   is, what Next and Back do, and when each flight opens. `rules.ts` holds fees
-  and who can sit where.
+  and who can sit where. `flight-tabs.tsx` has the tabs above the map, and
+  `use-sliding-row.ts` slides them sideways when they don't all fit.
   `seat-view.ts` works out what someone sees from a seat, and
   `components/seat-view.tsx` draws it from the pictures in `public/seat-views`.
 - `src/features/booking` has what the steps share. `draft-provider.tsx` keeps the
