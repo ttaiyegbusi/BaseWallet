@@ -22,6 +22,7 @@ function End({ airport, time, aligned, className = "" }: EndProps) {
   const { weekday, day, month } = dateParts(time);
   return (
     <div
+      data-journey-part="end"
       className={`whitespace-nowrap ${aligned ? "max-sm:shrink-0 sm:flex-1" : "shrink-0"} ${className}`}
     >
       <p className="text-lg leading-6 font-medium sm:text-xl">
@@ -75,6 +76,7 @@ export function JourneySummary({
     >
       <End airport={start.from} time={start.departs} aligned={aligned} />
       <div
+        data-journey-part="line"
         className={`min-w-0 text-[13px] text-body ${
           aligned
             ? "max-w-[253px] flex-1 sm:flex-[0_1_253px]"

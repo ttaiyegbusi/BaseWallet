@@ -37,7 +37,7 @@ export function TripBar({ search }: { search: FlightSearch }) {
   const departDate = departDateOf(search);
   const lastDate = lastDateOf(search);
   return (
-    <section aria-label="Your search" className={BAR}>
+    <section aria-label="Your search" data-step="trip" className={BAR}>
       <h2 className="flex min-h-9 flex-wrap items-center gap-x-1 px-3 py-1.5 font-semibold">
         {placesOf(search).map((code, index) => (
           <Fragment key={index}>

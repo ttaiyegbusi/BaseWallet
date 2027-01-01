@@ -1,10 +1,10 @@
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingHeader, stepRowButton } from "@/components/booking-header";
 import { SiteHeader } from "@/components/site-header";
 import { ReviewBooking } from "@/features/booking/components/review-booking";
+import { StepLink } from "@/features/booking/steps/step-link";
 import { getOffer } from "@/features/flights/data/get-offers";
 import { getSeatBooking } from "@/features/seats/data/get-seat-booking";
 
@@ -30,13 +30,13 @@ export default async function ReviewPage({
         currentStep="Review and Pay"
         bookingReference={offer.reference}
         before={
-          <Link
+          <StepLink
             href={`/booking/${offer.reference}/seats`}
             className={stepRowButton}
           >
             <ChevronLeft aria-hidden="true" className="size-4" />
             Back to seats
-          </Link>
+          </StepLink>
         }
       />
       <ReviewBooking offer={offer} seatBooking={seatBooking} />

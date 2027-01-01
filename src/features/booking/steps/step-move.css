@@ -1,0 +1,151 @@
+/*
+ * The moves between the booking steps. step-move.ts names the parts, and
+ * trips/move.ts says which way the move goes.
+ */
+[data-move="step-forward"] {
+  --step-way: 1;
+}
+[data-move="step-back"] {
+  --step-way: -1;
+}
+
+[data-move^="step-"] {
+  --step-time: 0.68s;
+
+  &::view-transition-group(*) {
+    animation-duration: var(--step-time);
+    animation-timing-function: var(--ease-glide);
+  }
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 0.4s;
+  }
+
+  /* The header and the sky stay, as the same place goes on. */
+  &::view-transition-group(step-header) {
+    z-index: 6;
+    animation: none;
+  }
+  &::view-transition-group(step-steps) {
+    z-index: 4;
+  }
+  &::view-transition-group(step-dot) {
+    z-index: 5;
+  }
+
+  &::view-transition-old(step-title) {
+    animation: step-leave 0.2s ease-out both;
+  }
+  &::view-transition-new(step-title) {
+    animation: step-enter 0.6s 0.1s var(--ease-glide) both;
+  }
+
+  &::view-transition-old(step-leave) {
+    animation: step-leave 0.22s ease-out both;
+  }
+  &::view-transition-new(step-enter) {
+    animation: step-enter 0.66s 0.12s var(--ease-glide) both;
+  }
+
+  /* Cards on only one of the pages come and go with what is around them. */
+  &::view-transition-old(step-flight):only-child,
+  &::view-transition-old(step-trip):only-child,
+  &::view-transition-old(step-price):only-child,
+  &::view-transition-old(step-extras):only-child,
+  &::view-transition-old(step-pay):only-child {
+    animation: step-leave 0.22s ease-out both;
+  }
+  &::view-transition-new(step-trip):only-child,
+  &::view-transition-new(step-flight):only-child {
+    animation: step-enter 0.66s 0.12s var(--ease-glide) both;
+  }
+  &::view-transition-new(step-price):only-child {
+    animation: step-enter 0.66s 0.16s var(--ease-glide) both;
+  }
+  &::view-transition-new(step-pay):only-child {
+    animation: step-enter 0.66s 0.2s var(--ease-glide) both;
+  }
+  &::view-transition-new(step-extras):only-child {
+    animation: step-enter 0.66s 0.24s var(--ease-glide) both;
+  }
+
+  /* The chosen flight glides over everything to its next place. */
+  &::view-transition-group(step-flight) {
+    z-index: 2;
+  }
+  &::view-transition-image-pair(step-flight) {
+    overflow: clip;
+    border-radius: 16px;
+    background: var(--color-panel);
+  }
+  &::view-transition-old(step-flight),
+  &::view-transition-new(step-flight) {
+    mix-blend-mode: normal;
+  }
+
+  /* Swaps one look for the other quickly, while their words hardly mix. */
+  &::view-transition-old(step-flight),
+  &::view-transition-old(.step-line) {
+    animation: step-fade-out 0.2s ease-in both;
+  }
+  &::view-transition-new(step-flight),
+  &::view-transition-new(.step-line) {
+    animation: step-fade-in 0.2s 0.05s ease-out both;
+  }
+
+  &::view-transition-old(.step-line),
+  &::view-transition-new(.step-line) {
+    left: 50%;
+    width: auto;
+    translate: -50%;
+  }
+
+  /* The times and cities ride on top of it, each on its own. */
+  &::view-transition-group(.step-ride) {
+    z-index: 3;
+  }
+  &::view-transition-old(.step-ride):only-child {
+    animation: step-fade-out 0.14s ease-out both;
+  }
+
+  /* The bar at the bottom of the seat map stays over it. */
+  &::view-transition-group(step-pill) {
+    z-index: 4;
+  }
+  &::view-transition-old(step-pill) {
+    animation: step-fade-out 0.2s ease-out both;
+  }
+  &::view-transition-new(step-pill) {
+    animation: step-rise 0.6s 0.3s var(--ease-glide) both;
+  }
+}
+
+@keyframes step-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes step-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes step-rise {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+
+@keyframes step-leave {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--step-way) * -24px));
+  }
+}
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--step-way) * 40px));
+  }
+}

@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
+import type { StepMove } from "@/features/booking/steps/step-path";
 import { setPlayBack } from "./back-button";
 import "./move.css";
 
@@ -13,7 +14,7 @@ let current: ViewTransition | null = null;
 let arrive: (() => void) | null = null;
 
 /** Plays a move while the page changes. Just changes it in older browsers. */
-function play(move: Move, change: () => void | Promise<void>) {
+function play(move: Move | StepMove, change: () => void | Promise<void>) {
   if (!document.startViewTransition) {
     void change();
     return;
@@ -39,8 +40,15 @@ export function moveWithin(move: Move, change: () => void) {
   play(move, () => flushSync(change));
 }
 
-/** Goes to a page that calls `useArrival`. */
-export function moveToPage(move: Move, navigate: () => void) {
+/**
+ * Goes to a page that calls `useArrival`. `onArrive` runs when that page is
+ * there but not on the screen yet.
+ */
+export function moveToPage(
+  move: Move | StepMove,
+  navigate: () => void,
+  onArrive?: () => void,
+) {
   play(move, async () => {
     const arrived = new Promise<boolean>((resolve) => {
       arrive = () => resolve(true);
@@ -49,6 +57,7 @@ export function moveToPage(move: Move, navigate: () => void) {
     navigate();
     if (!(await arrived)) current?.skipTransition();
     arrive = null;
+    onArrive?.();
   });
 }
 

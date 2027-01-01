@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Panel } from "@/components/panel";
 import { ScrollTarget } from "@/components/scroll-target";
 import { departDateOf } from "@/features/flights/search";
@@ -11,6 +10,7 @@ import type { SeatBooking } from "@/features/seats/types";
 import { groupSummary, toPassenger } from "@/features/travellers/format";
 import { useBookingDraft } from "../draft-provider";
 import { tripTotal } from "../price";
+import { StepLink } from "../steps/step-link";
 import { useTravellers } from "../use-travellers";
 import { BookingColumns } from "./booking-columns";
 import { FareInfo } from "./fare-info";
@@ -49,7 +49,11 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
       aside={
         <>
           <PriceOverview offer={offer} seatFee={seatFee} />
-          <PaymentMethod total={tripTotal(offer, travellers.length, seatFee)} />
+          <div data-step="pay">
+            <PaymentMethod
+              total={tripTotal(offer, travellers.length, seatFee)}
+            />
+          </div>
           <FareInfo offer={offer} />
         </>
       }
@@ -70,12 +74,12 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
               <p className="px-3 py-2 text-[13px] text-body">
                 {missing === 1 ? "1 seat isn't" : `${missing} seats aren't`}{" "}
                 chosen yet.{" "}
-                <Link
+                <StepLink
                   href={`/booking/${offer.reference}/seats`}
                   className="font-medium text-brand-text"
                 >
                   Choose seats
-                </Link>
+                </StepLink>
               </p>
             )}
           </div>

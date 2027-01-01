@@ -10,6 +10,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useBookingDraft } from "@/features/booking/draft-provider";
+import { StepArrival } from "@/features/booking/steps/step-move";
 import { readFlexibleSearch } from "../search";
 import type { FlightSearch } from "../types";
 import { ResultsHeader } from "./results-header";
@@ -81,6 +82,7 @@ function Loader({ text, children }: LoaderProps) {
         </LoadingPage>
       )}
       <div hidden={isLoading}>
+        {!isLoading && <StepArrival />}
         <Suspense fallback={null}>
           {children}
           <WhenLoaded onLoaded={handleLoaded} />

@@ -37,7 +37,7 @@ export function RouteField({
         aria-label="Swap From and To"
         disabled={!row.from && !row.to}
         onClick={onSwap}
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-white transition-transform enabled:active:scale-90"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-white"
       >
         <ArrowRightLeft aria-hidden="true" className="size-3.5" />
       </button>

@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
   successBrandButton,
   successLightButton,
   SuccessModal,
 } from "@/components/success-modal";
+import { StepLink } from "@/features/booking/steps/step-link";
 import { everyoneSeated } from "../format";
 import type { SeatBooking } from "../types";
 
@@ -44,21 +44,21 @@ export function SeatsConfirmed({
         />
       }
     >
-      <Link
+      <StepLink
         href={after.seatsHref}
         onClick={onClose}
         className={successLightButton}
       >
         View seat details
-      </Link>
-      <Link
+      </StepLink>
+      <StepLink
         href={after.href}
         data-start-focus
         onClick={onClose}
         className={successBrandButton}
       >
         {after.label}
-      </Link>
+      </StepLink>
     </SuccessModal>
   );
 }

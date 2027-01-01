@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { StepLink } from "@/features/booking/steps/step-link";
 import {
   editSearchHref,
   readReference,
@@ -36,7 +37,7 @@ function stepHref(step: Step, bookingReference: string): string {
 
 /** The look shared by the buttons on either side of the steps. */
 export const stepRowButton =
-  "flex h-[35px] items-center gap-2 rounded-lg bg-white px-2 text-sm text-body";
+  "press flex h-[35px] items-center gap-2 rounded-lg bg-white px-2 text-sm text-body";
 
 /** Opens the search page with this booking's search filled in. */
 export function BackToSearch({
@@ -67,6 +68,7 @@ function Steps({ current, bookingReference }: StepsProps) {
   return (
     <ol
       aria-label="Booking steps"
+      data-step="steps"
       className="order-last flex h-[35px] w-full items-center justify-center gap-1.5 rounded-lg bg-white px-2 text-[13px] whitespace-nowrap text-body lg:order-none lg:w-auto"
     >
       {STEPS.map((step, index) => {
@@ -75,6 +77,7 @@ function Steps({ current, bookingReference }: StepsProps) {
         const content = (
           <>
             <span
+              data-step={isCurrent ? "dot" : undefined}
               className={`flex size-5 items-center justify-center rounded-full text-xs font-medium ${
                 isCurrent
                   ? "bg-brand text-white"
@@ -101,12 +104,12 @@ function Steps({ current, bookingReference }: StepsProps) {
             className="flex items-center gap-1.5"
           >
             {isDone && bookingReference ? (
-              <Link
+              <StepLink
                 href={stepHref(step, bookingReference)}
                 className="flex items-center gap-1.5 rounded-sm transition-colors hover:text-brand-text"
               >
                 {content}
-              </Link>
+              </StepLink>
             ) : (
               content
             )}

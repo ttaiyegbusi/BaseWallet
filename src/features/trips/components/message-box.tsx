@@ -157,7 +157,7 @@ export function MessageBox({
           type="submit"
           aria-label={sendLabel}
           disabled={!canSend && !leaving}
-          className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-brand text-sm font-medium text-white transition duration-150 active:scale-95 disabled:scale-100 disabled:bg-panel disabled:text-seat-taken ${sendClassName}`}
+          className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-brand text-sm font-medium text-white disabled:bg-panel disabled:text-seat-taken ${sendClassName}`}
         >
           {sendButton}
         </button>
