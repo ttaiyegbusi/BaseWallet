@@ -1,6 +1,7 @@
 /*
- * The moves between the trip planner's pages. move.ts names the move on <html>
- * while it plays, so the names below never touch the rest of the app.
+ * The moves between the pages of the trip planner and of the flight tracker.
+ * move.ts names the move on <html> while it plays, so the names below never
+ * touch the rest of the app.
  */
 :root {
   /* Glide, for a picture that plays backwards. */
@@ -196,13 +197,22 @@
 [data-move="to-start"] {
   --box-time: 0.7s;
 
+  .tracker-map {
+    view-transition-name: tracker-map;
+  }
+  .tracker-panel {
+    view-transition-name: tracker-panel;
+  }
+
   &::view-transition-old(root),
   &::view-transition-new(root) {
     animation-duration: 0.45s;
   }
   &::view-transition-old(trip-chat),
   &::view-transition-old(trip-side),
-  &::view-transition-old(trip-views) {
+  &::view-transition-old(trip-views),
+  &::view-transition-old(tracker-map),
+  &::view-transition-old(tracker-panel) {
     animation: move-out 0.22s ease-out both;
   }
 
@@ -231,6 +241,78 @@
   &::view-transition-new(trip-tab),
   &::view-transition-new(trip-ideas) {
     animation: move-in 0.3s 0.4s ease-out both;
+  }
+}
+
+/* The tracker's search to its map. The scene leaves, and only the sky stays for
+   the globe to rise into. */
+[data-move="to-map"] {
+  .site-header {
+    view-transition-name: site-header;
+  }
+  .scene-cloud-left {
+    view-transition-name: scene-cloud-left;
+  }
+  .scene-cloud-right {
+    view-transition-name: scene-cloud-right;
+  }
+  .scene-plane {
+    view-transition-name: scene-plane;
+  }
+  .scene-tower {
+    view-transition-name: scene-tower;
+  }
+  .scene-bushes-left {
+    view-transition-name: scene-bushes-left;
+  }
+  .scene-bushes-right {
+    view-transition-name: scene-bushes-right;
+  }
+  .trip-title {
+    view-transition-name: trip-title;
+  }
+  .tracker-search {
+    view-transition-name: tracker-search;
+  }
+
+  &::view-transition-group(site-header) {
+    z-index: 4;
+    animation: none;
+  }
+  &::view-transition-old(site-header) {
+    display: none;
+  }
+  &::view-transition-new(site-header) {
+    animation: none;
+  }
+  /* The ground hides whatever sinks into it. */
+  &::view-transition-group(scene-tower),
+  &::view-transition-group(scene-bushes-left),
+  &::view-transition-group(scene-bushes-right) {
+    overflow: clip;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+  &::view-transition-old(trip-title),
+  &::view-transition-old(tracker-search) {
+    animation: move-out-up 0.34s var(--ease-glide) both;
+  }
+  &::view-transition-old(scene-plane) {
+    animation: scene-fly 0.9s cubic-bezier(0.35, 0.1, 0.75, 0.7) both;
+  }
+  &::view-transition-old(scene-cloud-left) {
+    animation: scene-left 0.8s var(--ease-travel) both;
+  }
+  &::view-transition-old(scene-cloud-right) {
+    animation: scene-right 0.8s var(--ease-travel) both;
+  }
+  &::view-transition-old(scene-tower),
+  &::view-transition-old(scene-bushes-left),
+  &::view-transition-old(scene-bushes-right) {
+    animation: scene-sink 0.7s var(--ease-travel) both;
   }
 }
 

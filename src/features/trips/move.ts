@@ -5,7 +5,7 @@ import { setPlayBack } from "./back-button";
 import "./move.css";
 
 /** move.css says how each one looks. */
-type Move = "to-chat" | "to-start" | "to-plan";
+type Move = "to-chat" | "to-start" | "to-plan" | "to-map";
 
 /** The screen stands still until the next page is here, so it can't wait long. */
 const LONGEST_WAIT_MS = 1000;
@@ -71,10 +71,10 @@ export async function moveEnd() {
   await current?.finished.catch(() => {});
 }
 
-/** Plays the way back to the first page for the browser's own back button. */
-export function useMoveBack() {
+/** Plays the way back to a first page for the browser's own back button. */
+export function useMoveBack(path: string) {
   useLayoutEffect(() => {
-    setPlayBack((goBack) => moveToPage("to-start", goBack));
+    setPlayBack((goBack) => moveToPage("to-start", goBack), path);
     return () => setPlayBack(null);
-  }, []);
+  }, [path]);
 }

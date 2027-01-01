@@ -1,10 +1,12 @@
 type PlayBack = (goBack: () => void) => void;
 
 let playBack: PlayBack | null = null;
+let firstPage = "";
 
-/** What to play when the browser goes back to the planner's first page. */
-export function setPlayBack(play: PlayBack | null) {
+/** What to play when the browser goes back to the first page at this address. */
+export function setPlayBack(play: PlayBack | null, path = "") {
   playBack = play;
+  firstPage = path;
 }
 
 /**
@@ -16,7 +18,7 @@ export function watchBackButton() {
   addEventListener("popstate", (event) => {
     if (
       !playBack ||
-      location.pathname !== "/trip-planner" ||
+      location.pathname !== firstPage ||
       // Phones that swipe back have already moved the page.
       event.hasUAVisualTransition
     )

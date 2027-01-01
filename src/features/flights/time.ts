@@ -75,6 +75,13 @@ function toLocal(date: Date, timeZone: string): string {
 export const localNow = (timeZone: string): string =>
   toLocal(new Date(), timeZone);
 
+/** The moment, in milliseconds, that a clock in a time zone shows a time. */
+export function toInstant(local: string, timeZone: string): number {
+  const asUtc = read(local);
+  const zoneAhead = minutesBetween(local, toLocal(asUtc, timeZone));
+  return asUtc.getTime() - zoneAhead * MINUTE;
+}
+
 /** Local time in one zone, some minutes after a local time in another. */
 export function addMinutesAcrossZones(
   local: string,
@@ -82,9 +89,7 @@ export function addMinutesAcrossZones(
   fromZone: string,
   toZone: string,
 ): string {
-  const asUtc = read(local);
-  const zoneAhead = minutesBetween(local, toLocal(asUtc, fromZone));
-  const start = asUtc.getTime() - zoneAhead * MINUTE;
+  const start = toInstant(local, fromZone);
   return toLocal(new Date(start + minutes * MINUTE), toZone);
 }
 

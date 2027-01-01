@@ -34,7 +34,7 @@ interface MenuItem {
 const MENU_GROUPS: MenuItem[][] = [
   [
     { name: "Bookings", Icon: TicketsPlane, href: "/bookings" },
-    { name: "Track flights", Icon: PlaneTakeoff },
+    { name: "Track flights", Icon: PlaneTakeoff, href: "/flight-tracker" },
     { name: "Profile", Icon: UserRound },
     { name: "Get the app", Icon: Smartphone },
   ],
