@@ -1,6 +1,6 @@
 "use client";
 
-import { Earth, Nfc } from "lucide-react";
+import { Check, Earth, LoaderCircle, Nfc } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { Panel, panelCard } from "@/components/panel";
 import { formatNaira } from "@/lib/format-naira";
@@ -42,10 +42,59 @@ const METHODS = [
   },
 ];
 
-export function PaymentMethod({ total }: { total: number }) {
+/** How long the button waits, as if a payment provider were answering. */
+const SAMPLE_WAIT_MS = 900;
+
+interface PaymentMethodProps {
+  total: number;
+  isPaid: boolean;
+  onPaid: () => void;
+  onViewPass: () => void;
+}
+
+export function PaymentMethod({
+  total,
+  isPaid,
+  onPaid,
+  onViewPass,
+}: PaymentMethodProps) {
   const groupName = useId();
   const [method, setMethod] = useState<string | null>(null);
-  const [showNote, setShowNote] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
+
+  /** Placeholder: start the chosen checkout from a server route. */
+  async function pay() {
+    setIsPaying(true);
+    await new Promise((resolve) => setTimeout(resolve, SAMPLE_WAIT_MS));
+    setIsPaying(false);
+    onPaid();
+  }
+
+  if (isPaid) {
+    return (
+      <Panel title="Payment">
+        <div className={`${panelCard} p-3`}>
+          <p className="flex items-center gap-2 font-medium">
+            <span className="flex size-5 items-center justify-center rounded-full bg-done-soft text-done">
+              <Check aria-hidden="true" className="size-3.5" />
+            </span>
+            Your boarding pass is ready
+          </p>
+          <button
+            type="button"
+            onClick={onViewPass}
+            className="mt-3 h-11 w-full rounded-full bg-brand text-[13px] font-medium text-white"
+          >
+            View boarding pass
+          </button>
+          <p className="pt-2 text-[13px] text-body">
+            Checkout isn&apos;t connected yet. Nothing has been booked or
+            charged.
+          </p>
+        </div>
+      </Panel>
+    );
+  }
 
   return (
     <Panel title="Payment Method">
@@ -65,23 +114,25 @@ export function PaymentMethod({ total }: { total: number }) {
             </label>
             {index === METHODS.length - 1 && (
               <div className="px-3 pb-3">
-                {/* Placeholder: start the chosen checkout from a server route. */}
                 <button
                   type="button"
-                  disabled={method === null}
-                  onClick={() => setShowNote(true)}
-                  className="h-11 w-full rounded-full bg-brand text-[13px] font-medium text-white transition-colors disabled:bg-[#a1a7af]"
+                  disabled={method === null || isPaying}
+                  aria-busy={isPaying}
+                  onClick={pay}
+                  className="flex h-11 w-full items-center justify-center rounded-full bg-brand text-[13px] font-medium text-white transition-colors disabled:bg-[#a1a7af] aria-busy:bg-brand"
                 >
-                  Pay {formatNaira(total)}
-                </button>
-                <p role="status" className="text-[13px] text-danger-text">
-                  {showNote && (
-                    <span className="block pt-2">
-                      Checkout isn&apos;t connected yet. Nothing has been booked
-                      or charged.
-                    </span>
+                  {isPaying ? (
+                    <>
+                      <LoaderCircle
+                        aria-hidden="true"
+                        className="mr-2 size-4 animate-spin"
+                      />
+                      Paying
+                    </>
+                  ) : (
+                    `Pay ${formatNaira(total)}`
                   )}
-                </p>
+                </button>
               </div>
             )}
           </div>
