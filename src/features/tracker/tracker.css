@@ -1,0 +1,69 @@
+/* The ring lets go of the plane as the light on the route reaches it. */
+.tracker-halo {
+  position: absolute;
+  inset: -30px;
+  border-radius: 999px;
+  background: radial-gradient(
+    rgb(61 136 246 / 0.4),
+    rgb(61 136 246 / 0.16) 45%,
+    transparent 70%
+  );
+}
+.tracker-halo::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.9);
+  animation: tracker-ring 4.2s ease-out 2.6s infinite both;
+}
+@keyframes tracker-ring {
+  0%,
+  46% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  54% {
+    opacity: 1;
+  }
+  92%,
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.tracker-row {
+  animation: tracker-row 0.45s var(--ease-glide) both;
+}
+@keyframes tracker-row {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The light on the line in the panel, in step with the one on the map. */
+.tracker-shine {
+  background: linear-gradient(90deg, transparent, #fff 70%, transparent);
+  animation: tracker-shine 4.2s cubic-bezier(0.5, 0, 0.5, 1) 2.6s infinite both;
+}
+@keyframes tracker-shine {
+  from {
+    left: -30%;
+  }
+  72%,
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tracker-shine,
+  .tracker-halo::after {
+    display: none;
+  }
+  .tracker-row {
+    animation: none;
+  }
+}

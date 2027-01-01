@@ -1,6 +1,7 @@
 /*
- * The moves between the trip planner's pages. move.ts names the move on <html>
- * while it plays, so the names below never touch the rest of the app.
+ * The moves between the pages of the trip planner and of the flight tracker.
+ * move.ts names the move on <html> while it plays, so the names below never
+ * touch the rest of the app.
  */
 :root {
   /* Glide, for a picture that plays backwards. */
@@ -196,13 +197,22 @@
 [data-move="to-start"] {
   --box-time: 0.7s;
 
+  .tracker-map {
+    view-transition-name: tracker-map;
+  }
+  .tracker-panel {
+    view-transition-name: tracker-panel;
+  }
+
   &::view-transition-old(root),
   &::view-transition-new(root) {
     animation-duration: 0.45s;
   }
   &::view-transition-old(trip-chat),
   &::view-transition-old(trip-side),
-  &::view-transition-old(trip-views) {
+  &::view-transition-old(trip-views),
+  &::view-transition-old(tracker-map),
+  &::view-transition-old(tracker-panel) {
     animation: move-out 0.22s ease-out both;
   }
 
@@ -234,6 +244,58 @@
   }
 }
 
+/* The tracker's search to its map. The plane takes off, and the map opens. */
+[data-move="to-map"] {
+  .site-header {
+    view-transition-name: site-header;
+  }
+  .scene-plane {
+    view-transition-name: scene-plane;
+  }
+  .tracker-search {
+    view-transition-name: tracker-search;
+  }
+  .tracker-map {
+    view-transition-name: tracker-map;
+  }
+  .tracker-panel {
+    view-transition-name: tracker-panel;
+  }
+
+  &::view-transition-group(site-header) {
+    z-index: 4;
+    animation: none;
+  }
+  &::view-transition-old(site-header) {
+    display: none;
+  }
+  &::view-transition-new(site-header) {
+    animation: none;
+  }
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation-duration: 0.6s;
+  }
+  &::view-transition-old(tracker-search) {
+    animation: move-out-up 0.36s var(--ease-glide) both;
+  }
+  &::view-transition-group(scene-plane) {
+    z-index: 3;
+  }
+  &::view-transition-old(scene-plane) {
+    animation: scene-fly 1s cubic-bezier(0.35, 0.1, 0.75, 0.7) both;
+  }
+  &::view-transition-new(tracker-map) {
+    animation: map-open 0.9s 0.12s var(--ease-glide) both;
+  }
+  &::view-transition-group(tracker-panel) {
+    z-index: 2;
+  }
+  &::view-transition-new(tracker-panel) {
+    animation: move-in-left 0.75s 0.4s var(--ease-glide) both;
+  }
+}
+
 /* The checklist to the plan, and the loading plan to the found one. */
 [data-move="to-plan"] {
   .trip-side {
@@ -259,6 +321,12 @@
 @keyframes move-out {
   to {
     opacity: 0;
+  }
+}
+@keyframes map-open {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
   }
 }
 @keyframes move-in-up {

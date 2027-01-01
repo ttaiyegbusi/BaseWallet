@@ -40,6 +40,11 @@ checklist, then a day-by-day plan, on the other. **Book flights** goes to
 `/booking/[ref]/details`. A flight in the plan opens in a panel over the trip,
 where the user can see all of it, switch to another one or take it out.
 
+`/flight-tracker` finds a flight by its number, airline or route, and
+`/flight-tracker/[flight]` follows it on a map, for example
+`/flight-tracker/VS412-LOS-LHR-2027-01-20`. The dark part of the map is where it
+is night.
+
 `/bookings` lists the flights already booked. It opens from the menu under the
 profile picture. `/bookings/[ref]` shows one booking, for example
 `/bookings/K3RM9A`, and `/bookings/[ref]/seats` changes its seats. Adding bags,
@@ -77,9 +82,13 @@ correcting a name and cancelling open as pop-ups on the booking.
   planner answers. `plan.ts` fills the days between the flights. `flight-choices.ts`
   compares other flights with the one in the trip. `move.ts` and
   `move.css` have the moves between its pages.
+- `src/features/tracker` has the flight tracker. `progress.ts` works out where a
+  plane is, `route.ts` has the line on the map, its camera and the night, and
+  `sample-flights.ts` in `data` makes up the flights.
 - `src/components` holds the header, account menu, sky, steps, panels and form controls.
 - `src/features/flights/data/get-offers.ts`,
-  `src/features/seats/data/get-seat-booking.ts` and
+  `src/features/seats/data/get-seat-booking.ts`,
+  `src/features/tracker/data/get-flights.ts` and
   `src/features/bookings/data/get-bookings.ts` are the only places that load
   data. Change them to use real airline data.
 
@@ -109,7 +118,9 @@ correcting a name and cancelling open as pop-ups on the booking.
   route.
 - Review and Pay is put together from the other pages' cards until it is
   designed.
-- Flight Tracker in the header has no page yet.
+- The flight tracker is not live. Its flights leave at the same times every day,
+  with made-up delays, gates and bag belts, and the plane's place, height and speed
+  are worked out from the timetable. It needs a flight data provider.
 - The From, To, Cabin class, Travellers and Bags menus are simple versions, until
   their designs are ready.
 - The city pictures in `public/destinations` are drawings made with an image

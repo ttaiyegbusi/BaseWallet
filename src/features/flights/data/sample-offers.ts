@@ -1,5 +1,5 @@
+import { kmBetween } from "../map";
 import { firstLeg, landingTime, lastLeg } from "../journey";
-import { AIRPORTS } from "../places";
 import { departDateOf, shiftDates, tripType, writeReference } from "../search";
 import { addMinutes, dateParts } from "../time";
 import type {
@@ -184,16 +184,6 @@ const SAMPLE_OFFERS: SampleOffer[] = [
     noWifi: true,
   },
 ];
-
-function kmBetween(from: AirportCode, to: AirportCode): number {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180;
-  const [lat1, lon1] = AIRPORTS[from].position.map(radians);
-  const [lat2, lon2] = AIRPORTS[to].position.map(radians);
-  const h =
-    Math.sin((lat2 - lat1) / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2;
-  return 2 * 6_371 * Math.asin(Math.sqrt(h));
-}
 
 /** Half an hour to climb and land, plus the distance, to the nearest 5. */
 const minutesBetweenAirports = (from: AirportCode, to: AirportCode): number =>

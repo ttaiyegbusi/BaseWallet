@@ -5,6 +5,7 @@ import { useMotionValueEvent } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect } from "react";
+import { TrackerLink } from "@/features/tracker/components/tracker-link";
 import { PlannerLink } from "@/features/trips/components/planner-link";
 import { createGlass } from "../glass/glass";
 import { GlassPill } from "../glass/glass-pill";
@@ -12,14 +13,18 @@ import { useGlass } from "../glass/use-glass";
 import { arriveOnPage, leavePage } from "./change-page";
 import "./header-tabs.css";
 
-export type Section = "Flights" | "Trip Planner";
+export type Section = "Flights" | "Trip Planner" | "Flight Tracker";
 
-// Flight Tracker becomes a link once the page behind it exists.
-const TABS: { name: string; href?: string; Icon: LucideIcon }[] = [
+const TABS: { name: Section; href: string; Icon: LucideIcon }[] = [
   { name: "Flights", href: "/", Icon: Plane },
   { name: "Trip Planner", href: "/trip-planner", Icon: Sparkles },
-  { name: "Flight Tracker", Icon: Radar },
+  { name: "Flight Tracker", href: "/flight-tracker", Icon: Radar },
 ];
+/** Tabs that play a move on the way back to their first page. */
+const LINKS: Partial<Record<Section, typeof PlannerLink>> = {
+  "Trip Planner": PlannerLink,
+  "Flight Tracker": TrackerLink,
+};
 /** Every page has its own header, so the glass lives outside them to carry on. */
 const glass = createGlass();
 
@@ -61,14 +66,8 @@ export function HeaderTabs({ section }: { section: Section }) {
       className={`header-tabs tab-bar ${ROW} absolute left-1/2 hidden -translate-x-[calc(50%+23px)] rounded-full text-muted lg:flex`}
     >
       {TABS.map(({ name, href, Icon }) => {
-        if (!href)
-          return (
-            <span key={name} data-tab={name} className={TAB}>
-              <TabContent name={name} Icon={Icon} />
-            </span>
-          );
         const isChosen = name === section;
-        const TabLink = name === "Trip Planner" ? PlannerLink : Link;
+        const TabLink = LINKS[name] ?? Link;
         return (
           <TabLink
             key={name}

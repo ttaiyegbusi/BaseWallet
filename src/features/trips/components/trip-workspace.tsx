@@ -52,7 +52,7 @@ function Workspace({ chat, dispatch }: WorkspaceProps) {
   if (isFlightOpen && !offer) setIsFlightOpen(false);
 
   useArrival();
-  useMoveBack();
+  useMoveBack("/trip-planner");
   useEffect(() => {
     if (!isPlanned || isPlanShown) return;
     // Phones go to the checklist first, to see its circle close.

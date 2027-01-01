@@ -1,7 +1,7 @@
 const LEAVE_MS = 120;
 const ARRIVE_MS = 400;
 /** Pages with the same scene, where only the words and the box change. */
-const FIRST_PAGES = ["/", "/trip-planner"];
+const FIRST_PAGES = ["/", "/trip-planner", "/flight-tracker"];
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 

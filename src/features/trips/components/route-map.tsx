@@ -1,25 +1,12 @@
 import Image from "next/image";
+import { MAP_SIZE, toMap } from "@/features/flights/map";
 import { AIRPORTS } from "@/features/flights/places";
 import type { AirportCode } from "@/features/flights/types";
 import { cityOf } from "../describe";
 
-/**
- * The map is public/illustrations/world-map.svg, drawn from Natural Earth's
- * free map data. It is a square world in the usual web map projection.
- */
-const MAP_SIZE = 4_000;
 /** Closer than this and the coast looks rough. */
 const MIN_WIDTH = 270;
 const RATIO = 2.2;
-
-function toMap(airport: AirportCode): { x: number; y: number } {
-  const [latitude, longitude] = AIRPORTS[airport].position;
-  const angle = Math.PI / 4 + (latitude * Math.PI) / 360;
-  return {
-    x: ((longitude + 180) / 360) * MAP_SIZE,
-    y: MAP_SIZE / 2 - (MAP_SIZE / (2 * Math.PI)) * Math.log(Math.tan(angle)),
-  };
-}
 
 interface RouteMapProps {
   from: AirportCode;
@@ -28,8 +15,8 @@ interface RouteMapProps {
 
 /** A map with a dashed line from one city to the other. */
 export function RouteMap({ from, to }: RouteMapProps) {
-  const start = toMap(from);
-  const end = toMap(to);
+  const start = toMap(AIRPORTS[from].position);
+  const end = toMap(AIRPORTS[to].position);
   const width = Math.max(
     MIN_WIDTH,
     Math.abs(end.x - start.x) * 1.7,
