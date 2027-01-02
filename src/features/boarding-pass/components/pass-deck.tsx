@@ -5,7 +5,13 @@ import {
   useMotionValue,
   useTransform,
 } from "motion/react";
-import { type PointerEvent, type Ref, useLayoutEffect, useRef } from "react";
+import {
+  type PointerEvent,
+  type Ref,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import type { BoardingPass } from "../passes";
 import type { Tilt } from "../use-tilt";
 import { TiltingPass } from "./tilting-pass";
@@ -25,8 +31,15 @@ const SETTLE = { type: "spring", visualDuration: 0.6, bounce: 0.14 } as const;
 
 /** The last change of pass. It goes forwards or backwards through the deck. */
 export interface DeckMove {
-  from: number;
+  /** Null when the pass before it was of another traveller. */
+  from: number | null;
   to: number;
+  direction: 1 | -1;
+}
+
+/** The pass of another traveller that was in front, on its way out. */
+export interface LeavingPass {
+  pass: BoardingPass;
   direction: 1 | -1;
 }
 
@@ -34,6 +47,9 @@ interface PassDeckProps {
   passes: BoardingPass[];
   front: number;
   lastMove: DeckMove | null;
+  leaving: LeavingPass[];
+  /** A leaving pass is out of sight, behind the others. */
+  onLeft: (pass: BoardingPass) => void;
   onChoose: (index: number, direction?: 1 | -1) => void;
   tilt: Tilt;
   turn: MotionValue<number>;
@@ -49,6 +65,8 @@ export function PassDeck({
   passes,
   front,
   lastMove,
+  leaving,
+  onLeft,
   onChoose,
   ...shared
 }: PassDeckProps) {
@@ -59,27 +77,57 @@ export function PassDeck({
   // The passes have read it by now, as their effects run first.
   useLayoutEffect(() => pull.jump(0), [front, pull]);
 
-  return passes.map((pass, index) => (
-    <DeckPass
-      key={index}
-      pass={pass}
-      depth={(index - front + count) % count}
-      count={count}
-      role={
-        lastMove?.direction === 1 && lastMove.from === index
-          ? "leaves"
-          : lastMove?.direction === -1 && lastMove.to === index
-            ? "enters"
-            : "follows"
-      }
-      pull={pull}
-      onSwipe={(direction) =>
-        onChoose((front + direction + count) % count, direction)
-      }
-      onPress={() => onChoose(index, 1)}
-      {...shared}
-    />
-  ));
+  /** Where a pass starts when the deck of another traveller comes in. */
+  function startOf(depth: number) {
+    if (lastMove?.from !== null) return depth;
+    if (lastMove.direction === 1) return Math.min(depth + 1, count - 1);
+    return depth === 0 ? count - 1 : depth;
+  }
+
+  return (
+    // All in one list, so that a pass is the same one before and after it leaves.
+    [
+      ...passes.map((pass, index) => {
+        const depth = (index - front + count) % count;
+        return (
+          <DeckPass
+            key={pass.id}
+            pass={pass}
+            depth={depth}
+            start={startOf(depth)}
+            count={count}
+            role={
+              lastMove?.direction === 1 && lastMove.from === index
+                ? "leaves"
+                : lastMove?.direction === -1 && lastMove.to === index
+                  ? "enters"
+                  : "follows"
+            }
+            pull={pull}
+            onSwipe={(direction) =>
+              onChoose((front + direction + count) % count, direction)
+            }
+            onPress={() => onChoose(index, 1)}
+            {...shared}
+          />
+        );
+      }),
+      // Forwards it goes round to the back. Backwards it gets covered.
+      ...leaving.map(({ pass, direction }) => (
+        <DeckPass
+          key={pass.id}
+          pass={pass}
+          depth={direction === 1 ? count - 1 : 1}
+          start={0}
+          count={count}
+          role={direction === 1 ? "leaves" : "follows"}
+          onLeft={() => onLeft(pass)}
+          pull={pull}
+          {...shared}
+        />
+      )),
+    ]
+  );
 }
 
 interface DeckPassProps extends Pick<
@@ -89,22 +137,28 @@ interface DeckPassProps extends Pick<
   pass: BoardingPass;
   /** 0 is in front. */
   depth: number;
+  /** The depth that it comes from when it is new. */
+  start: number;
   count: number;
   /** Goes round the side to the back, comes from there, or only moves up. */
   role: "leaves" | "enters" | "follows";
   pull: MotionValue<number>;
-  onSwipe: (direction: 1 | -1) => void;
-  onPress: () => void;
+  onSwipe?: (direction: 1 | -1) => void;
+  onPress?: () => void;
+  /** Only for a pass that is not in the deck any more. */
+  onLeft?: () => void;
 }
 
 function DeckPass({
   pass,
   depth,
+  start: firstDepth,
   count,
   role,
   pull,
   onSwipe,
   onPress,
+  onLeft,
   tilt,
   turn,
   sweep,
@@ -114,18 +168,21 @@ function DeckPass({
 }: DeckPassProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   /** The depth, on its way from one to the next. */
-  const place = useMotionValue(depth);
+  const place = useMotionValue(firstDepth);
   /** In widths of the pass. */
   const side = useMotionValue(0);
-  const order = useMotionValue(count - depth);
-  const shownDepth = useRef(depth);
+  const order = useMotionValue(count - firstDepth);
+  const shownDepth = useRef(firstDepth);
   const isFront = depth === 0;
+  const isLeaving = onLeft !== undefined;
+  const onSettled = useEffectEvent(() => onLeft?.());
 
   useLayoutEffect(() => {
     const before = shownDepth.current;
-    if (before === depth) return;
+    if (before === depth && place.get() === depth) return;
     shownDepth.current = depth;
-    const settledOrder = count - depth;
+    // One that leaves ends up under the last of the deck, in the same place.
+    const settledOrder = isLeaving && role === "leaves" ? 0 : count - depth;
     if (isStill) {
       place.jump(depth);
       order.jump(settledOrder);
@@ -137,7 +194,7 @@ function DeckPass({
       // Carries on from where the swipe had already brought it.
       place.jump(Math.max(0, place.get() - pull.get()));
       const controls = [
-        animate(place, depth, SETTLE),
+        animate(place, depth, { ...SETTLE, onComplete: onSettled }),
         animate(side, 0, SETTLE),
       ];
       return () => controls.forEach((control) => control.stop());
@@ -164,10 +221,13 @@ function DeckPass({
           order.set(role === "leaves" ? settledOrder : count + 1);
         }
       },
-      onComplete: () => order.set(settledOrder),
+      onComplete() {
+        order.set(settledOrder);
+        onSettled();
+      },
     });
     return () => control.stop();
-  }, [depth, count, role, isStill, order, place, pull, side]);
+  }, [depth, count, role, isLeaving, isStill, order, place, pull, side]);
 
   /** What it looks like now, with the pull of the front pass taken in. */
   const seen = useTransform(() =>
@@ -240,7 +300,7 @@ function DeckPass({
     const heading = side.get() + speed.current * 0.18;
     if (!isCancelled && Math.abs(heading) > 0.28) {
       justSwiped.current = true;
-      onSwipe(heading < 0 ? 1 : -1);
+      onSwipe?.(heading < 0 ? 1 : -1);
       return;
     }
     animate(side, 0, { ...SETTLE, velocity: speed.current });
@@ -257,7 +317,7 @@ function DeckPass({
       data-front-pass={isFront || undefined}
       aria-hidden={!isFront}
       onClick={() => {
-        if (!isFront && !justSwiped.current) onPress();
+        if (!isFront && !justSwiped.current) onPress?.();
         justSwiped.current = false;
       }}
       onPointerDown={onPointerDown}
@@ -266,6 +326,8 @@ function DeckPass({
       onPointerCancel={onPointerEnd}
       style={{ x, y, scale, rotateZ, opacity, zIndex: order }}
       className={`absolute inset-0 origin-top touch-pan-y will-change-transform select-none perspective-[1300px] ${
+        isLeaving ? "pointer-events-none" : ""
+      } ${
         isFront
           ? count > 1
             ? "cursor-grab active:cursor-grabbing"
