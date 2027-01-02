@@ -24,7 +24,7 @@ import type { Passport } from "../passport";
 import { savePass } from "../save-pass";
 import { useTilt } from "../use-tilt";
 import { FlightList, FlightStepper } from "./flight-list";
-import { type DeckMove, PassDeck } from "./pass-deck";
+import { type DeckMove, type LeavingPass, PassDeck } from "./pass-deck";
 import { PAGE_HEIGHT, PAGE_WIDTH, PassportBook } from "./passport-book";
 
 const GLIDE = [0.32, 0.72, 0, 1] as const;
@@ -60,9 +60,6 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
   const [hasPassport, setHasPassport] = useState(isPlayed);
   const [flight, setFlight] = useState(0);
   const [traveller, setTraveller] = useState(0);
-  /** The person that the stack is turning to, shown as chosen at once. */
-  const [nextTraveller, setNextTraveller] = useState(0);
-  const latestTraveller = useRef(0);
   const [saved, setSaved] = useState<"saving" | "saved" | "failed" | null>(
     null,
   );
@@ -73,8 +70,8 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
   const hasFlights = passes.length > 1;
   const deck = hasFlights ? passes.map((each) => each[traveller]) : group;
   const inFront = hasFlights ? flight : traveller;
-  const chosenPerson = hasFlights ? nextTraveller : traveller;
   const [lastMove, setLastMove] = useState<DeckMove | null>(null);
+  const [leaving, setLeaving] = useState<LeavingPass[]>([]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -89,8 +86,6 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
   const namesRef = useRef<HTMLDivElement>(null);
 
   const turn = useMotionValue(0);
-  /** Turns every pass at once, where the other only turns the front one. */
-  const stackTurn = useMotionValue(0);
   const sweep = useMotionValue(0);
   const closed = useMotionValue(0);
   const stamped = useMotionValue(0);
@@ -193,7 +188,7 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
       await wait(1.65);
       if (isOver()) return;
 
-      // It closes, comes to the middle, and turns to show its gold edges.
+      // It closes, and comes to the middle, straight to the front.
       run(
         animate(closed, 1, { duration: 1.1, ease: [0.55, 0.05, 0.2, 1] }),
         animate(
@@ -201,9 +196,8 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
           {
             x: closedX,
             scale: closedScale,
-            rotateX: 7,
-            rotateZ: 1.5,
-            rotateY: -27,
+            rotateX: 0,
+            rotateZ: 0,
           },
           { duration: 1.35, ease: [0.5, 0, 0.15, 1] },
         ),
@@ -221,7 +215,7 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
       await wait(1.5);
       if (isOver()) return;
 
-      // It turns to face us on its way up, and into the line of light.
+      // Up it goes, and into the line of light without stopping.
       space.style.clipPath = `inset(${lineY}px 0 0 0)`;
       run(
         animate(
@@ -235,11 +229,6 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
           book,
           { y: bookY(lineY - closedHeight / 2 - 4) },
           { duration: 1.05, ease: [0.7, 0, 0.7, 0.9] },
-        ),
-        animate(
-          book,
-          { rotateX: 0, rotateY: 0, rotateZ: 0 },
-          { duration: 0.75, ease: [0.45, 0, 0.2, 1] },
         ),
       );
       if (isOver()) return;
@@ -342,7 +331,7 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
       left: name.offsetLeft + (name.offsetWidth - row.clientWidth) / 2,
       behavior: isStill ? "auto" : "smooth",
     });
-  }, [chosenPerson, isStill]);
+  }, [traveller, isStill]);
 
   /** Brings another pass of the deck to the front. */
   function choose(next: number, direction: 1 | -1 = next > inFront ? 1 : -1) {
@@ -352,32 +341,23 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
     setSaved(null);
   }
 
-  /** Turns the stack over to another person. The same flight stays in front. */
-  async function turnTo(next: number) {
-    latestTraveller.current = next;
-    setNextTraveller(next);
+  /** Shuffles to another person. The same flight stays in front. */
+  function choosePerson(next: number) {
+    if (!hasFlights) return choose(next);
+    if (next === traveller) return;
     const direction = next > traveller ? 1 : -1;
-    const change = () => {
-      setTraveller(next);
-      setSaved(null);
-    };
-    if (isStill) {
-      change();
-      return;
-    }
-    await animate(stackTurn, 90 * direction, {
-      duration: 0.26,
-      ease: [0.45, 0, 0.9, 0.55],
-    });
-    // Another name was pressed in the meantime.
-    if (next !== latestTraveller.current) return;
-    change();
-    stackTurn.jump(-90 * direction);
-    animate(stackTurn, 0, {
-      type: "spring",
-      visualDuration: 0.6,
-      bounce: 0.18,
-    });
+    const coming = new Set(passes.map((each) => each[next].id));
+    setLeaving((before) =>
+      isStill
+        ? []
+        : [
+            ...before.filter((each) => !coming.has(each.pass.id)),
+            { pass, direction },
+          ],
+    );
+    setLastMove({ from: null, to: flight, direction });
+    setTraveller(next);
+    setSaved(null);
   }
 
   async function save() {
@@ -460,24 +440,24 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
                 className="relative size-full perspective-[1300px]"
               >
                 <div ref={feedRef} className="relative size-full origin-top">
-                  <motion.div
-                    style={{ rotateY: stackTurn }}
-                    className="relative size-full"
-                  >
-                    {" "}
-                    <PassDeck
-                      passes={deck}
-                      front={inFront}
-                      lastMove={lastMove}
-                      onChoose={choose}
-                      tilt={tilt}
-                      turn={turn}
-                      sweep={sweep}
-                      spread={spread}
-                      isStill={isStill}
-                      frontRef={passRef}
-                    />
-                  </motion.div>
+                  <PassDeck
+                    passes={deck}
+                    front={inFront}
+                    lastMove={lastMove}
+                    leaving={leaving}
+                    onLeft={(left) =>
+                      setLeaving((before) =>
+                        before.filter((each) => each.pass.id !== left.id),
+                      )
+                    }
+                    onChoose={choose}
+                    tilt={tilt}
+                    turn={turn}
+                    sweep={sweep}
+                    spread={spread}
+                    isStill={isStill}
+                    frontRef={passRef}
+                  />
                 </div>
               </div>
               {!isReady && (
@@ -511,14 +491,10 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
                       key={id}
                       type="button"
                       aria-label={name}
-                      aria-pressed={index === chosenPerson}
-                      onClick={() => {
-                        if (index === chosenPerson) return;
-                        if (hasFlights) void turnTo(index);
-                        else choose(index);
-                      }}
+                      aria-pressed={index === traveller}
+                      onClick={() => choosePerson(index)}
                       className={`h-9 shrink-0 rounded-full px-2.5 font-medium transition-colors duration-300 lg:px-3.5 ${
-                        index === chosenPerson
+                        index === traveller
                           ? "bg-white text-brand-text"
                           : "bg-white/14 text-white hover:bg-white/24"
                       }`}
