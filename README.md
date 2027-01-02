@@ -87,8 +87,7 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/boarding-pass` has the boarding pass shown after paying.
   `passes.ts` decides what is printed on each one, `pass-stage.tsx` plays the
   folding and printing, and `pass-deck.tsx` keeps the passes in a stack that can
-  be swiped. Groups pick a flight and a person in `group-picker.tsx`.
-  `use-tilt.ts` follows the mouse or the phone, and `save-pass.ts`
+  be swiped. `use-tilt.ts` follows the mouse or the phone, and `save-pass.ts`
   turns a pass into a picture.
 - `src/features/bookings` has the list of booked flights. `bookings.ts` decides
   which tab a booking is in and what the search and filter find. `changes.ts`

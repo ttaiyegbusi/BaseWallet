@@ -20,22 +20,12 @@ import {
 } from "react";
 import { Dialog } from "@/components/modal";
 import { PASS_HEIGHT, PASS_WIDTH } from "../pass-shape";
-import { type BoardingPass, tripTitle } from "../passes";
+import { type BoardingPass, shortNames, tripTitle } from "../passes";
 import { savePass } from "../save-pass";
 import { useTilt } from "../use-tilt";
 import { FlightList, FlightStepper } from "./flight-list";
 import { FoldingPaper } from "./folding-paper";
-import { PeoplePicker, RoutePicker } from "./group-picker";
 import { type DeckMove, PassDeck } from "./pass-deck";
-
-/** For example "6 people, 2 flights. All 12 passes are ready." */
-function readyText(flights: number, people: number): string {
-  const total = flights * people;
-  if (total === 1) return "Your boarding pass is ready.";
-  return flights > 1 && people > 1
-    ? `${people} people, ${flights} flights. All ${total} passes are ready.`
-    : `Your ${total} boarding passes are ready.`;
-}
 
 const GLIDE = [0.32, 0.72, 0, 1] as const;
 
@@ -69,21 +59,21 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
   const [isReady, setIsReady] = useState(!isPlayed);
   const [isFolding, setIsFolding] = useState(isPlayed);
   const [flight, setFlight] = useState(0);
-  /** The flight that the stack is turning to, shown on the route at once. */
-  const [nextFlight, setNextFlight] = useState(0);
-  const latestFlight = useRef(0);
   const [traveller, setTraveller] = useState(0);
+  /** The person that the stack is turning to, shown as chosen at once. */
+  const [nextTraveller, setNextTraveller] = useState(0);
+  const latestTraveller = useRef(0);
   const [saved, setSaved] = useState<"saving" | "saved" | "failed" | null>(
     null,
   );
   const pass = passes[flight][traveller];
   const group = passes[flight];
+  const names = shortNames(group.map((each) => each.traveller));
+  /** Flights are in the deck, or the travellers when there is one flight. */
   const hasFlights = passes.length > 1;
-  const isGroup = group.length > 1;
-  const flights = passes.map((each) => each[traveller]);
-  /** Everyone on the chosen flight, or every flight of someone alone. */
-  const deck = isGroup ? group : flights;
-  const inFront = isGroup ? traveller : flight;
+  const deck = hasFlights ? passes.map((each) => each[traveller]) : group;
+  const inFront = hasFlights ? flight : traveller;
+  const chosenPerson = hasFlights ? nextTraveller : traveller;
   const [lastMove, setLastMove] = useState<DeckMove | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -98,6 +88,7 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
   const feedRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const passRef = useRef<HTMLDivElement>(null);
+  const namesRef = useRef<HTMLDivElement>(null);
 
   const turn = useMotionValue(0);
   /** Turns every pass at once, where the other only turns the front one. */
@@ -275,22 +266,33 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
     if (isReady) titleRef.current?.focus({ preventScroll: true });
   }, [isReady]);
 
+  // On phones the names are in one line that scrolls. A swipe can change the
+  // person too, so the chosen name has to come into view by itself.
+  useEffect(() => {
+    const row = namesRef.current;
+    const name = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!row || !name) return;
+    row.scrollTo({
+      left: name.offsetLeft + (name.offsetWidth - row.clientWidth) / 2,
+      behavior: isStill ? "auto" : "smooth",
+    });
+  }, [chosenPerson, isStill]);
+
   /** Brings another pass of the deck to the front. */
   function choose(next: number, direction: 1 | -1 = next > inFront ? 1 : -1) {
     if (next === inFront) return;
     setLastMove({ from: inFront, to: next, direction });
-    (isGroup ? setTraveller : setFlight)(next);
+    (hasFlights ? setFlight : setTraveller)(next);
     setSaved(null);
   }
 
-  /** Turns the whole stack over to another flight. The same person stays. */
+  /** Turns the stack over to another person. The same flight stays in front. */
   async function turnTo(next: number) {
-    if (next === latestFlight.current) return;
-    latestFlight.current = next;
-    setNextFlight(next);
-    const direction = next > flight ? 1 : -1;
+    latestTraveller.current = next;
+    setNextTraveller(next);
+    const direction = next > traveller ? 1 : -1;
     const change = () => {
-      setFlight(next);
+      setTraveller(next);
       setSaved(null);
     };
     if (isStill) {
@@ -301,8 +303,8 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
       duration: 0.26,
       ease: [0.45, 0, 0.9, 0.55],
     });
-    // Another flight was pressed in the meantime.
-    if (next !== latestFlight.current) return;
+    // Another name was pressed in the meantime.
+    if (next !== latestTraveller.current) return;
     change();
     stackTurn.jump(-90 * direction);
     animate(stackTurn, 0, {
@@ -361,7 +363,9 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                 {tripTitle(passes)}
               </h2>
               <p className="mt-1 text-white/75 lg:mt-2 lg:text-base">
-                {readyText(passes.length, group.length)}
+                {passes.flat().length === 1
+                  ? "Your boarding pass is ready."
+                  : `Your ${passes.flat().length} boarding passes are ready.`}
               </p>
             </motion.div>
 
@@ -373,7 +377,7 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                   aspectRatio: `${PASS_WIDTH} / ${PASS_HEIGHT}`,
                   // On phones it leaves room for the title and the buttons.
                   "--ratio": PASS_WIDTH / PASS_HEIGHT,
-                  "--below": hasFlights && isGroup ? "440px" : "342px",
+                  "--below": hasFlights && group.length > 1 ? "394px" : "342px",
                 } as CSSProperties
               }
               className="relative w-[min(333px,84vw,max(270px,calc((100dvh-var(--below))*var(--ratio))))] perspective-[1300px] max-lg:mt-6 lg:z-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-9 lg:w-[min(360px,calc((100dvh-150px)*var(--ratio)))]"
@@ -426,7 +430,36 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
               inert={!isReady}
               className="flex w-full max-w-[400px] flex-col items-center gap-4 lg:items-start lg:gap-5 lg:self-start"
             >
-              {hasFlights && !isGroup && (
+              {group.length > 1 && (
+                <div
+                  role="group"
+                  ref={namesRef}
+                  aria-label="Travellers"
+                  className="relative flex gap-1.5 max-lg:w-[calc(100%+40px)] max-lg:shrink-0 max-lg:[scrollbar-width:none] max-lg:gap-1 max-lg:overflow-x-auto max-lg:px-5 max-lg:before:m-auto max-lg:after:m-auto lg:flex-wrap"
+                >
+                  {group.map(({ id, traveller: name }, index) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-label={name}
+                      aria-pressed={index === chosenPerson}
+                      onClick={() => {
+                        if (index === chosenPerson) return;
+                        if (hasFlights) void turnTo(index);
+                        else choose(index);
+                      }}
+                      className={`h-9 shrink-0 rounded-full px-2.5 font-medium transition-colors duration-300 lg:px-3.5 ${
+                        index === chosenPerson
+                          ? "bg-white text-brand-text"
+                          : "bg-white/14 text-white hover:bg-white/24"
+                      }`}
+                    >
+                      {names[index]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {hasFlights && (
                 <>
                   <div className="w-full max-lg:hidden">
                     <FlightList
@@ -442,22 +475,6 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                       onChoose={choose}
                     />
                   </div>
-                </>
-              )}
-              {isGroup && (
-                <>
-                  {hasFlights && (
-                    <RoutePicker
-                      passes={flights}
-                      chosen={nextFlight}
-                      onChoose={turnTo}
-                    />
-                  )}
-                  <PeoplePicker
-                    passes={group}
-                    chosen={traveller}
-                    onChoose={choose}
-                  />
                 </>
               )}
               <div className="flex gap-2 font-medium lg:mt-2">
