@@ -1,0 +1,34 @@
+/* The passport that turns into a boarding pass. */
+
+/* Dark blue, with light from the top left and a soft edge. */
+.passport-cover {
+  background:
+    radial-gradient(
+      90% 70% at 22% 8%,
+      rgb(92 139 226 / 0.55),
+      rgb(92 139 226 / 0) 70%
+    ),
+    linear-gradient(150deg, #17346f, #0c1f4b 60%, #081637);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 1px rgb(255 255 255 / 0.22);
+}
+
+.passport-page {
+  background: linear-gradient(140deg, #fdfdff, #edf3fd);
+}
+
+/* A band of light that slides over the closed cover. */
+.passport-glint {
+  position: absolute;
+  inset: -20% 0;
+  background: linear-gradient(
+    108deg,
+    rgb(255 255 255 / 0) 30%,
+    rgb(205 224 255 / 0.1) 42%,
+    rgb(255 250 232 / 0.38) 50%,
+    rgb(205 224 255 / 0.1) 58%,
+    rgb(255 255 255 / 0) 70%
+  );
+  will-change: transform;
+}
