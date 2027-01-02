@@ -12,6 +12,13 @@ export const PAGE_HEIGHT = 450;
 /** How far the cover hangs behind the page on its way over, in degrees. */
 const COVER_LAG = 16;
 
+/** The cover: leather with gold foil, drawn once so that it moves smoothly. */
+export const COVER_IMAGE = "/passport/cover.webp";
+
+/** How deep each sheet lies under the top page once the passport is closed. */
+const SHEET_DEPTHS = [2, 3.5, 5, 6.5, 8, 9.5];
+const BACK_DEPTH = 11;
+
 interface PassportBookProps {
   passport: Passport;
   /** The whole book, to move it. Its middle is the spine. */
@@ -42,6 +49,8 @@ export function PassportBook({
   const coverShade = useTransform(
     () => (1 - Math.max(0, closed.get() * 2 - 1)) * 0.6,
   );
+  // Open, it lies flat. Closed, the pages stack up and show their gold edges.
+  const thickness = useTransform(() => Math.max(0.01, closed.get()));
   const shadowWidth = useTransform(() => 1 - closed.get() * 0.5);
   const glintX = useTransform(() => `${glint.get() * 100}%`);
   const stampScale = useTransform(() => 1.5 - stamped.get() * 0.5);
@@ -65,8 +74,23 @@ export function PassportBook({
       />
 
       {/* The back cover with the page that gets the stamp. */}
-      <div className="passport-cover absolute inset-y-0 right-0 w-1/2 rounded-r-[18px]" />
-      <div className="passport-page absolute top-1.5 right-1.5 bottom-1.5 left-1/2 overflow-hidden rounded-r-[13px]">
+      <motion.div
+        style={{ scaleZ: thickness }}
+        className="absolute inset-y-0 right-0 w-1/2 transform-3d"
+      >
+        <div
+          style={{ transform: `translateZ(${-BACK_DEPTH}px)` }}
+          className="passport-cover absolute inset-0 rounded-r-[15px]"
+        />
+        {SHEET_DEPTHS.map((depth) => (
+          <div
+            key={depth}
+            style={{ transform: `translateZ(${-depth}px)` }}
+            className="passport-gilding absolute inset-y-[1.5px] right-[1.5px] left-0 rounded-r-[14px]"
+          />
+        ))}
+      </motion.div>
+      <div className="passport-page absolute top-1.5 right-1.5 bottom-1.5 left-1/2 overflow-hidden rounded-r-[11px]">
         <PageLines />
         <StampPage stamp={passport.stamp} scale={stampScale} ink={stampInk} />
         <div className="absolute inset-y-0 left-0 w-16 bg-linear-to-r from-[#0b1d47]/30 to-transparent" />
@@ -81,12 +105,14 @@ export function PassportBook({
         style={{ rotateY: coverTurn }}
         className="absolute inset-y-0 left-0 w-1/2 origin-right transform-3d"
       >
-        <div className="passport-cover absolute inset-0 rounded-l-[18px] backface-hidden" />
+        <div className="passport-cover absolute inset-0 rounded-l-[15px] backface-hidden" />
         <div
-          style={{ transform: "rotateY(180deg) translateZ(3px)" }}
-          className="passport-cover absolute inset-0 overflow-hidden rounded-r-[18px] backface-hidden"
+          style={{
+            transform: "rotateY(180deg) translateZ(3px)",
+            backgroundImage: `url(${COVER_IMAGE})`,
+          }}
+          className="passport-front absolute inset-0 overflow-hidden rounded-l-[3px] rounded-r-[15px] backface-hidden"
         >
-          <FrontCover />
           <motion.div style={{ x: glintX }} className="passport-glint" />
           <motion.div
             style={{ opacity: coverShade }}
@@ -99,9 +125,10 @@ export function PassportBook({
         style={{ rotateY: pageTurn }}
         className="absolute inset-y-0 left-0 w-1/2 origin-right transform-3d"
       >
+        <div className="passport-gilding absolute inset-y-[1.5px] right-0 left-[1.5px] rounded-l-[14px] backface-hidden" />
         <div
           style={{ transform: "translateZ(1px)" }}
-          className="passport-page absolute top-1.5 right-0 bottom-1.5 left-1.5 overflow-hidden rounded-l-[13px] backface-hidden"
+          className="passport-page absolute top-1.5 right-0 bottom-1.5 left-1.5 overflow-hidden rounded-l-[11px] backface-hidden"
         >
           <PageLines />
           <DetailsPage passport={passport} />
@@ -113,7 +140,7 @@ export function PassportBook({
         </div>
         <div
           style={{ transform: "rotateY(180deg) translateZ(1px)" }}
-          className="passport-page absolute top-1.5 right-0 bottom-1.5 left-1.5 overflow-hidden rounded-r-[13px] backface-hidden"
+          className="passport-page absolute top-1.5 right-0 bottom-1.5 left-1.5 overflow-hidden rounded-r-[11px] backface-hidden"
         >
           <PageLines />
         </div>
@@ -291,61 +318,5 @@ function StampPage({ stamp, scale, ink }: StampPageProps) {
         </motion.div>
       </div>
     </div>
-  );
-}
-
-function FrontCover() {
-  const id = useId();
-  return (
-    <svg
-      viewBox={`0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}`}
-      className="absolute inset-0 size-full"
-    >
-      <linearGradient
-        id={id}
-        gradientUnits="userSpaceOnUse"
-        x1="60"
-        y1="60"
-        x2="270"
-        y2="400"
-      >
-        <stop offset="0" stopColor="#f8e7b4" />
-        <stop offset="0.35" stopColor="#d3a84f" />
-        <stop offset="0.55" stopColor="#fbeec4" />
-        <stop offset="1" stopColor="#b98a35" />
-      </linearGradient>
-      <g fill={`url(#${id})`} textAnchor="middle">
-        <text x="160" y="78" fontSize="21" fontWeight="600">
-          Basewallet
-        </text>
-        {/* The sun behind the emblem. */}
-        {Array.from({ length: 48 }, (_, ray) => (
-          <rect
-            key={ray}
-            x="159.4"
-            y={ray % 2 ? 128 : 121}
-            width="1.2"
-            height={ray % 2 ? 9 : 16}
-            transform={`rotate(${ray * 7.5} 160 214)`}
-          />
-        ))}
-        <circle
-          cx="160"
-          cy="214"
-          r="70"
-          fill="none"
-          stroke={`url(#${id})`}
-          strokeWidth="1.6"
-        />
-        <g transform="translate(127.600 168.100) scale(2.700)">
-          <path d="M1 0h13c6 0 9 4 8.700 9-.2 2.500-1 4.500-2.700 6C14 12 7 10.300 0 10.300V1a1 1 0 0 1 1-1Z" />
-          <path d="M0 15.500c10 .3 18 4.500 24 12L21 31C15 24 8 20.500 0 20.500Z" />
-          <path d="M0 26c7 0 12 2.500 16 7-2 1.300-5 1.300-7 .5-3-2-6-3-9-3Z" />
-        </g>
-        <text x="160" y="366" fontSize="25" fontWeight="600">
-          Passport
-        </text>
-      </g>
-    </svg>
   );
 }

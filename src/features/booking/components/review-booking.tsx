@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { preload } from "react-dom";
 import { Panel } from "@/components/panel";
 import { ScrollTarget } from "@/components/scroll-target";
 import { PassStage } from "@/features/boarding-pass/components/pass-stage";
+import { COVER_IMAGE } from "@/features/boarding-pass/components/passport-book";
 import { buildPasses } from "@/features/boarding-pass/passes";
 import { buildPassport } from "@/features/boarding-pass/passport";
 import { departDateOf } from "@/features/flights/search";
@@ -49,6 +51,8 @@ export function ReviewBooking({ offer, seatBooking }: ReviewBookingProps) {
 
   const [isPaid, setIsPaid] = useState(false);
   /** The passes, coming from a passport right after paying. */
+  // So that the cover is there as soon as the passport closes.
+  preload(COVER_IMAGE, { as: "image" });
   const [stage, setStage] = useState<"new" | "again" | null>(null);
 
   return (

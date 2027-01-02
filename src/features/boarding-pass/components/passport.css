@@ -1,17 +1,27 @@
 /* The passport that turns into a boarding pass. */
 
-/* Dark blue, with light from the top left and a soft edge. */
+/* The same navy as the picture of the cover, which is on the front. */
 .passport-cover {
-  background:
-    radial-gradient(
-      90% 70% at 22% 8%,
-      rgb(92 139 226 / 0.55),
-      rgb(92 139 226 / 0) 70%
-    ),
-    linear-gradient(150deg, #17346f, #0c1f4b 60%, #081637);
+  background: linear-gradient(150deg, #2a4a94, #1a3678 50%, #0d1f50);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.09),
     inset 0 1px 1px rgb(255 255 255 / 0.22);
+}
+
+.passport-front {
+  background: #1a3678 center / 100% 100%;
+}
+
+/* The gold on the edges of the pages. */
+.passport-gilding {
+  background: linear-gradient(
+    175deg,
+    #b98d42,
+    #f6e2a8 22%,
+    #c2964a 45%,
+    #f1d995 68%,
+    #a87c34
+  );
 }
 
 .passport-page {

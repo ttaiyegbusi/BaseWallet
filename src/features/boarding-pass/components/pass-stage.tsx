@@ -193,7 +193,7 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
       await wait(1.65);
       if (isOver()) return;
 
-      // It closes, and comes to the middle as it does.
+      // It closes, comes to the middle, and turns to show its gold edges.
       run(
         animate(closed, 1, { duration: 1.1, ease: [0.55, 0.05, 0.2, 1] }),
         animate(
@@ -201,11 +201,11 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
           {
             x: closedX,
             scale: closedScale,
-            rotateX: 0,
-            rotateZ: 0,
-            rotateY: [0, -9, 0],
+            rotateX: 7,
+            rotateZ: 1.5,
+            rotateY: -27,
           },
-          { duration: 1.25, ease: [0.5, 0, 0.15, 1] },
+          { duration: 1.35, ease: [0.5, 0, 0.15, 1] },
         ),
         animate(glint, 1, {
           duration: 1.1,
@@ -218,10 +218,10 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
           { duration: 0.9, delay: 0.85, ease: GLIDE },
         ),
       );
-      await wait(1.3);
+      await wait(1.5);
       if (isOver()) return;
 
-      // Up it goes, and into the line of light without stopping.
+      // It turns to face us on its way up, and into the line of light.
       space.style.clipPath = `inset(${lineY}px 0 0 0)`;
       run(
         animate(
@@ -234,7 +234,12 @@ export function PassStage({ passes, passport, onClose }: PassStageProps) {
         animate(
           book,
           { y: bookY(lineY - closedHeight / 2 - 4) },
-          { duration: 0.95, ease: [0.6, 0, 0.65, 0.9] },
+          { duration: 1.05, ease: [0.7, 0, 0.7, 0.9] },
+        ),
+        animate(
+          book,
+          { rotateX: 0, rotateY: 0, rotateZ: 0 },
+          { duration: 0.75, ease: [0.45, 0, 0.2, 1] },
         ),
       );
       if (isOver()) return;
