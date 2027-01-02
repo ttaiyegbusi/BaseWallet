@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getOffer } from "@/features/flights/data/get-offers";
 import { getSeatBooking } from "@/features/seats/data/get-seat-booking";
-import { bookingCode, buildPasses } from "./passes";
+import {
+  type BoardingPass,
+  bookingCode,
+  buildPasses,
+  shortNames,
+  skyAt,
+  tripTitle,
+} from "./passes";
 
 const REFERENCE =
   "virgin-atlantic_los-lhr-2027-03-12_lhr-los-2027-03-19_economy_2-1-0_1";
@@ -57,5 +64,53 @@ describe("bookingCode", () => {
     expect(bookingCode(REFERENCE)).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
     expect(bookingCode(REFERENCE)).toBe(bookingCode(REFERENCE));
     expect(bookingCode(REFERENCE)).not.toBe(bookingCode(`${REFERENCE}x`));
+  });
+});
+
+describe("tripTitle", () => {
+  const trip = (...codes: string[]) =>
+    codes.slice(1).map((code, index) => [
+      {
+        from: { code: codes[index], city: codes[index] },
+        to: { code, city: code },
+      } as BoardingPass,
+    ]);
+
+  it("names the far end of a return trip", () => {
+    expect(tripTitle(trip("Lagos", "London", "Lagos"))).toBe(
+      "You're going to London",
+    );
+  });
+
+  it("names the last stop of a trip with several", () => {
+    expect(tripTitle(trip("Lagos", "Abuja", "Cairo", "New York"))).toBe(
+      "You're going to New York",
+    );
+  });
+
+  it("names no single place when a longer trip ends where it began", () => {
+    expect(tripTitle(trip("Lagos", "Cairo", "London", "Lagos"))).toBe(
+      "You're going places",
+    );
+  });
+});
+
+describe("shortNames", () => {
+  it("uses first names, unless two people share one", () => {
+    expect(shortNames(["Ada Obi", "Tobi Obi"])).toEqual(["Ada", "Tobi"]);
+    expect(shortNames(["Traveller 1", "Ada Obi", "Traveller 2"])).toEqual([
+      "Traveller 1",
+      "Ada",
+      "Traveller 2",
+    ]);
+  });
+});
+
+describe("skyAt", () => {
+  it("follows the hour the plane leaves", () => {
+    const skies = ["05:10", "10:55", "18:00", "23:55", "02:00"].map((time) =>
+      skyAt(`2027-04-30T${time}`),
+    );
+    expect(skies).toEqual(["dawn", "day", "dusk", "night", "night"]);
   });
 });

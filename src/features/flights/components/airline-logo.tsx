@@ -1,15 +1,15 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { AirlineId } from "../types";
 
-// Redrawn from the designs. Replace them with each airline's own files.
-const LOGOS: Record<AirlineId, ReactNode> = {
-  "air-france": <path fill="#d5202c" d="M10 26 19.500 8h8.500L19 26Z" />,
-  southwest: (
+/** Needs an id of its own, as a copy on a hidden part of the page is empty. */
+function SouthwestHeart() {
+  const id = useId();
+  return (
     <>
-      <clipPath id="southwest-heart">
+      <clipPath id={id}>
         <path d="M18 31C9 25 4 19 4 12.500 4 8 7.300 5 11.200 5c3 0 5.500 1.700 6.800 4.300C19.300 6.700 21.800 5 24.800 5 28.700 5 32 8 32 12.500 32 19 27 25 18 31Z" />
       </clipPath>
-      <g clipPath="url(#southwest-heart)">
+      <g clipPath={`url(#${id})`}>
         <path fill="#d5202c" d="M0 0h36v36H0z" />
         <path fill="#304cb2" d="m-3 9 25 26H-3Z" />
         <path fill="#fff" d="m-3 8 26 27h3L-3 5Z" />
@@ -17,7 +17,13 @@ const LOGOS: Record<AirlineId, ReactNode> = {
         <path fill="#fff" d="m15 0 21 21v-3L18 0Z" />
       </g>
     </>
-  ),
+  );
+}
+
+// Redrawn from the designs. Replace them with each airline's own files.
+const LOGOS: Record<AirlineId, ReactNode> = {
+  "air-france": <path fill="#d5202c" d="M10 26 19.500 8h8.500L19 26Z" />,
+  southwest: <SouthwestHeart />,
   klm: (
     <g fill="#00a1de">
       <circle cx="18" cy="8" r="2" />

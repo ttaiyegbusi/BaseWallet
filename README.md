@@ -85,9 +85,11 @@ correcting a name and cancelling open as pop-ups on the booking.
 - `src/features/booking` has what the steps share. `draft-provider.tsx` keeps the
   user's choices while they move between steps, and `price.ts` adds up the trip.
 - `src/features/boarding-pass` has the boarding pass shown after paying.
-  `passes.ts` decides what is printed on each one, `pass-stage.tsx` plays the
-  folding and printing, `use-tilt.ts` follows the mouse or the phone, and
-  `save-pass.ts` turns a pass into a picture.
+  `passes.ts` decides what is printed on each one, `passport.ts` does the same
+  for the passport, `pass-stage.tsx` plays how one becomes the other, and
+  `pass-deck.tsx` keeps the passes in a stack that can
+  be swiped. `use-tilt.ts` follows the mouse or the phone, and `save-pass.ts`
+  turns a pass into a picture.
 - `src/features/bookings` has the list of booked flights. `bookings.ts` decides
   which tab a booking is in and what the search and filter find. `changes.ts`
   works out bag prices and refunds.

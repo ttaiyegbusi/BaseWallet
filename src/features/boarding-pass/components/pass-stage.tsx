@@ -11,25 +11,25 @@ import {
 import Link from "next/link";
 import {
   type CSSProperties,
-  type ReactNode,
   useEffect,
   useEffectEvent,
   useId,
   useRef,
   useState,
 } from "react";
-import { GlassTabs } from "@/components/glass/glass-tabs";
 import { Dialog } from "@/components/modal";
 import { PASS_HEIGHT, PASS_WIDTH } from "../pass-shape";
-import type { BoardingPass } from "../passes";
+import { type BoardingPass, shortNames, tripTitle } from "../passes";
+import type { Passport } from "../passport";
 import { savePass } from "../save-pass";
 import { useTilt } from "../use-tilt";
-import { FoldingPaper } from "./folding-paper";
-import { TiltingPass } from "./tilting-pass";
+import { FlightList, FlightStepper } from "./flight-list";
+import { type DeckMove, type LeavingPass, PassDeck } from "./pass-deck";
+import { PAGE_HEIGHT, PAGE_WIDTH, PassportBook } from "./passport-book";
 
 const GLIDE = [0.32, 0.72, 0, 1] as const;
 
-/** Each part of the page comes in a little after the one before. */
+/** Each line of the page comes in a little after the one before. */
 const arriving = (order: number) => ({
   initial: { opacity: 0, y: 18, filter: "blur(6px)" },
   shown: {
@@ -43,21 +43,21 @@ const arriving = (order: number) => ({
 interface PassStageProps {
   /** For each flight, then for each traveller. */
   passes: BoardingPass[][];
-  /** The summary on the page, which folds up. Null shows the pass at once. */
-  summary: { box: DOMRect; content: ReactNode } | null;
+  /** Of one traveller, to become the passes. Null shows the passes at once. */
+  passport: Passport | null;
   onClose: () => void;
 }
 
 /**
- * Covers the page after paying: the booking folds up, goes into a line of light
- * and comes back as a boarding pass.
+ * Covers the page after paying: a passport closes, goes up into a printer made
+ * of light and comes back as a boarding pass.
  */
-export function PassStage({ passes, summary, onClose }: PassStageProps) {
+export function PassStage({ passes, passport, onClose }: PassStageProps) {
   const titleId = useId();
   const isStill = useReducedMotion() ?? false;
-  const isPlayed = summary !== null && !isStill;
+  const isPlayed = passport !== null && !isStill;
   const [isReady, setIsReady] = useState(!isPlayed);
-  const [isFolding, setIsFolding] = useState(isPlayed);
+  const [hasPassport, setHasPassport] = useState(isPlayed);
   const [flight, setFlight] = useState(0);
   const [traveller, setTraveller] = useState(0);
   const [saved, setSaved] = useState<"saving" | "saved" | "failed" | null>(
@@ -65,22 +65,32 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
   );
   const pass = passes[flight][traveller];
   const group = passes[flight];
+  const names = shortNames(group.map((each) => each.traveller));
+  /** Flights are in the deck, or the travellers when there is one flight. */
+  const hasFlights = passes.length > 1;
+  const deck = hasFlights ? passes.map((each) => each[traveller]) : group;
+  const inFront = hasFlights ? flight : traveller;
+  const [lastMove, setLastMove] = useState<DeckMove | null>(null);
+  const [leaving, setLeaving] = useState<LeavingPass[]>([]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const foldRef = useRef<HTMLDivElement>(null);
-  const paperRef = useRef<HTMLDivElement>(null);
-  const flapRef = useRef<HTMLDivElement>(null);
-  const shadeRef = useRef<HTMLDivElement>(null);
+  const bookSpaceRef = useRef<HTMLDivElement>(null);
+  const bookRef = useRef<HTMLDivElement>(null);
   const standRef = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const passRef = useRef<HTMLDivElement>(null);
+  const namesRef = useRef<HTMLDivElement>(null);
 
   const turn = useMotionValue(0);
   const sweep = useMotionValue(0);
+  const closed = useMotionValue(0);
+  const stamped = useMotionValue(0);
+  const glint = useMotionValue(-1);
+  const spread = useMotionValue(isPlayed ? 0 : 1);
   const { allowMoving, ...tilt } = useTilt(passRef, isReady && !isStill);
 
   // The page behind stays where it is.
@@ -93,115 +103,148 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
     };
   }, []);
 
-  const play = useEffectEvent((isOver: () => boolean) => {
+  const skipRef = useRef<() => void>(undefined);
+
+  const play = useEffectEvent((isStopped: () => boolean) => {
     const running: AnimationPlaybackControls[] = [];
     const run = (...controls: AnimationPlaybackControls[]) => {
       running.push(...controls);
       return Promise.all(controls);
     };
+    const stop = () => running.forEach((controls) => controls.stop());
+    const wait = (seconds: number) => run(animate(0, 1, { duration: seconds }));
+    let isSkipped = false;
+    const isOver = () => isStopped() || isSkipped;
 
-    async function foldAndPrint() {
-      const [backdrop, fold, paper, flap, shade, stand, clip, feed, slot] = [
-        backdropRef,
-        foldRef,
-        paperRef,
-        flapRef,
-        shadeRef,
-        standRef,
-        clipRef,
-        feedRef,
-        slotRef,
-      ].map(({ current }) => current);
-      if (!summary || !backdrop || !fold || !paper || !flap || !shade) return;
+    const [backdrop, space, book, stand, clip, feed, slot] = [
+      backdropRef,
+      bookSpaceRef,
+      bookRef,
+      standRef,
+      clipRef,
+      feedRef,
+      slotRef,
+    ].map(({ current }) => current);
+
+    async function closeAndPrint() {
+      if (!backdrop || !space || !book) return;
       if (!stand || !clip || !feed || !slot) return;
 
-      const { box } = summary;
+      const { innerWidth, innerHeight } = window;
       const place = stand.getBoundingClientRect();
       // It all happens in the middle, then the pass moves to its own place.
-      const middle = window.innerWidth / 2;
-      const toMiddle = middle - (place.x + place.width / 2);
+      const toMiddle = innerWidth / 2 - (place.x + place.width / 2);
       const lineY = place.y;
-      const paperScale = Math.min(1, (place.width * 0.94) / box.width);
-      const foldedHeight = (box.height / 2) * paperScale;
-      const paperX = middle - (box.x + box.width / 2);
-      const paperY = (centre: number) => centre - (box.y + box.height / 2);
+      const openScale = Math.min(
+        1.12,
+        (innerWidth - 24) / (PAGE_WIDTH * 2),
+        (innerHeight * 0.72) / PAGE_HEIGHT,
+      );
+      // Closed, it is a little narrower than the printer and the pass.
+      const closedScale = (place.width * 0.86) / PAGE_WIDTH;
+      const closedHeight = PAGE_HEIGHT * closedScale;
+      // The cover ends up to the right of the spine.
+      const closedX = (-PAGE_WIDTH / 2) * closedScale;
+      const bookY = (centre: number) => centre - innerHeight / 2;
 
       // How everything starts.
       run(
         animate(stand, { x: toMiddle }, { duration: 0 }),
-        animate(feed, { y: "-112%", rotateX: -16 }, { duration: 0 }),
+        animate(
+          feed,
+          { y: "-103%", rotateX: -16, opacity: 0 },
+          { duration: 0 },
+        ),
         animate(slot, { scaleX: 0, opacity: 0 }, { duration: 0 }),
       );
       clip.style.clipPath = "inset(0 -40% -40% -40%)";
-      fold.style.perspectiveOrigin = `50% ${window.innerHeight * 0.45}px`;
 
-      // The summary lifts off the page while everything else goes dark.
+      // The passport floats in, open, while the page goes dark.
       run(
         animate(backdrop, { opacity: [0, 1] }, { duration: 0.9, ease: GLIDE }),
-      );
-      run(
         animate(
-          paper,
+          book,
+          { opacity: [0, 1] },
+          { duration: 0.35, delay: 0.12, ease: "easeOut" },
+        ),
+        animate(
+          book,
           {
-            x: paperX,
-            y: paperY(window.innerHeight * 0.5),
-            scale: Math.min(1, paperScale * 1.12),
-            rotateX: [0, 9, 0],
+            y: [110, 0],
+            scale: [openScale * 0.84, openScale],
+            rotateX: [30, 7],
+            rotateZ: [-5, -1.5],
           },
-          { duration: 1, ease: GLIDE },
+          { duration: 1.25, ease: GLIDE },
         ),
       );
-      await run(animate(0, 1, { duration: 0.62 }));
+      run(
+        animate(stamped, 1, {
+          duration: 0.34,
+          delay: 0.72,
+          ease: [0.5, 0, 0.2, 1],
+        }),
+      );
+      await wait(1.65);
       if (isOver()) return;
 
-      // It folds as it rises to the line.
+      // It closes, and comes to the middle, straight to the front.
       run(
+        animate(closed, 1, { duration: 1.1, ease: [0.55, 0.05, 0.2, 1] }),
         animate(
-          flap,
-          { rotateX: -179.9 },
-          { duration: 0.85, ease: [0.45, 0.05, 0.15, 1] },
+          book,
+          {
+            x: closedX,
+            scale: closedScale,
+            rotateX: 0,
+            rotateZ: 0,
+          },
+          { duration: 1.35, ease: [0.5, 0, 0.15, 1] },
         ),
-        animate(shade, { opacity: [0, 1, 0.6] }, { duration: 0.85 }),
+        animate(glint, 1, {
+          duration: 1.1,
+          delay: 0.65,
+          ease: [0.3, 0, 0.3, 1],
+        }),
         animate(
           slot,
           { scaleX: 1, opacity: 1 },
-          { duration: 0.9, delay: 0.25, ease: GLIDE },
+          { duration: 0.9, delay: 0.85, ease: GLIDE },
         ),
       );
-      run(
-        animate(
-          paper,
-          { y: paperY(lineY + 26), scale: paperScale },
-          { duration: 0.95, delay: 0.12, ease: [0.5, 0, 0.15, 1] },
-        ),
-      );
-      await run(animate(0, 1, { duration: 0.86 }));
+      await wait(1.5);
       if (isOver()) return;
 
-      // In it goes.
-      fold.style.clipPath = `inset(${lineY}px 0 0 0)`;
+      // Up it goes, and into the line of light without stopping.
+      space.style.clipPath = `inset(${lineY}px 0 0 0)`;
+      run(
+        animate(
+          slot,
+          { scaleY: [1, 1, 2.1, 1.25] },
+          { duration: 1.25, times: [0, 0.35, 0.7, 1] },
+        ),
+      );
       await run(
         animate(
-          paper,
-          { y: paperY(lineY - foldedHeight - 4) },
-          { duration: 0.5, ease: [0.6, 0, 0.6, 1] },
+          book,
+          { y: bookY(lineY - closedHeight / 2 - 4) },
+          { duration: 1.05, ease: [0.7, 0, 0.7, 0.9] },
         ),
-        animate(slot, { scaleY: [1, 2.1, 1.25] }, { duration: 0.8 }),
       );
       if (isOver()) return;
-      setIsFolding(false);
+      setHasPassport(false);
 
       // And out comes the pass, bending towards us as it is fed through.
-      run(animate(sweep, [-0.75, 0.3], { duration: 2.1, ease: "easeOut" }));
       run(
+        animate(sweep, [-0.75, 0.3], { duration: 1.8, ease: "easeOut" }),
         animate(
           feed,
-          { y: "0%", rotateX: 0 },
-          { duration: 2, ease: [0.3, 0.05, 0.12, 1] },
+          { y: "0%", rotateX: 0, opacity: [1, 1] },
+          { duration: 1.7, ease: [0.3, 0.05, 0.12, 1] },
         ),
       );
       // The last of it is so slow that the next move can already start.
-      await run(animate(0, 1, { duration: 1.6 }));
+      await wait(1.35);
       if (isOver()) return;
 
       // The line lets go. The pass swings free and moves to its place.
@@ -217,6 +260,12 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
           times: [0, 0.3, 1],
           ease: [0.4, 0, 0.15, 1],
         }),
+        animate(spread, 1, {
+          type: "spring",
+          visualDuration: 0.9,
+          bounce: 0.1,
+          delay: 0.55,
+        }),
         animate(sweep, 0, { duration: 1.5, ease: [0.4, 0, 0.15, 1] }),
         animate(
           stand,
@@ -224,12 +273,38 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
           { duration: 1.15, delay: 0.1, ease: [0.5, 0, 0.1, 1] },
         ),
       );
-      await run(animate(0, 1, { duration: 0.55 }));
+      // The text waits until the pass is nearly there.
+      await wait(0.85);
       if (!isOver()) setIsReady(true);
     }
 
-    if (isPlayed) void foldAndPrint();
-    return () => running.forEach((controls) => controls.stop());
+    /** Goes to the end at once, softly. */
+    skipRef.current = () => {
+      if (isOver()) return;
+      isSkipped = true;
+      stop();
+      const soft = { duration: 0.45, ease: "easeOut" } as const;
+      if (backdrop) run(animate(backdrop, { opacity: 1 }, soft));
+      if (clip) clip.style.clipPath = "";
+      if (feed)
+        run(
+          animate(feed, { y: "0%", rotateX: 0, opacity: 1 }, { duration: 0 }),
+        );
+      if (stand) {
+        run(
+          animate(stand, { x: 0 }, { duration: 0 }),
+          animate(stand, { opacity: [0, 1] }, soft),
+        );
+      }
+      turn.jump(0);
+      sweep.jump(0);
+      spread.jump(1);
+      setHasPassport(false);
+      setIsReady(true);
+    };
+
+    if (isPlayed) void closeAndPrint();
+    return stop;
   });
 
   // The dialog is open by now, so the pass has a place to measure.
@@ -246,29 +321,43 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
     if (isReady) titleRef.current?.focus({ preventScroll: true });
   }, [isReady]);
 
-  /** Turns the pass over to another one. */
-  async function show(nextFlight: number, nextTraveller: number) {
-    const direction =
-      nextFlight > flight ||
-      (nextFlight === flight && nextTraveller > traveller)
-        ? 1
-        : -1;
-    const change = () => {
-      setFlight(nextFlight);
-      setTraveller(nextTraveller);
-      setSaved(null);
-    };
-    if (isStill) {
-      change();
-      return;
-    }
-    await animate(turn, 90 * direction, {
-      duration: 0.24,
-      ease: [0.5, 0, 0.9, 0.6],
+  // On phones the names are in one line that scrolls. A swipe can change the
+  // person too, so the chosen name has to come into view by itself.
+  useEffect(() => {
+    const row = namesRef.current;
+    const name = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!row || !name) return;
+    row.scrollTo({
+      left: name.offsetLeft + (name.offsetWidth - row.clientWidth) / 2,
+      behavior: isStill ? "auto" : "smooth",
     });
-    change();
-    turn.jump(-90 * direction);
-    animate(turn, 0, { type: "spring", visualDuration: 0.55, bounce: 0.28 });
+  }, [traveller, isStill]);
+
+  /** Brings another pass of the deck to the front. */
+  function choose(next: number, direction: 1 | -1 = next > inFront ? 1 : -1) {
+    if (next === inFront) return;
+    setLastMove({ from: inFront, to: next, direction });
+    (hasFlights ? setFlight : setTraveller)(next);
+    setSaved(null);
+  }
+
+  /** Shuffles to another person. The same flight stays in front. */
+  function choosePerson(next: number) {
+    if (!hasFlights) return choose(next);
+    if (next === traveller) return;
+    const direction = next > traveller ? 1 : -1;
+    const coming = new Set(passes.map((each) => each[next].id));
+    setLeaving((before) =>
+      isStill
+        ? []
+        : [
+            ...before.filter((each) => !coming.has(each.pass.id)),
+            { pass, direction },
+          ],
+    );
+    setLastMove({ from: null, to: flight, direction });
+    setTraveller(next);
+    setSaved(null);
   }
 
   async function save() {
@@ -304,28 +393,32 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
         <div ref={backdropRef} className="pass-backdrop absolute inset-0" />
 
         <div className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain">
-          <div className="mx-auto grid min-h-full max-w-[940px] content-center justify-items-center gap-y-5 px-5 py-6 lg:grid-cols-[1fr_auto] lg:justify-items-start lg:gap-x-20 lg:gap-y-7">
+          <div className="mx-auto grid min-h-full max-w-[960px] grid-cols-1 content-center justify-items-center gap-y-5 px-5 py-6 max-lg:overflow-x-clip lg:grid-cols-[1fr_auto] lg:justify-items-start lg:gap-x-24 lg:gap-y-7">
             <motion.div
               initial={isPlayed ? "initial" : false}
               animate={state}
-              variants={arriving(0)}
               className="w-full max-w-[333px] pr-10 lg:max-w-none lg:self-end lg:pr-0"
             >
-              <h2
+              <motion.h2
+                variants={arriving(0)}
                 ref={titleRef}
                 id={titleId}
                 tabIndex={-1}
-                className="text-[26px] leading-8 font-semibold tracking-[-0.02em] outline-none lg:text-[46px] lg:leading-[52px]"
+                className="text-[26px] leading-8 font-semibold tracking-[-0.02em] text-balance outline-none lg:text-[46px] lg:leading-[52px]"
               >
-                You&apos;re going to {passes[0][0].to.city}
-              </h2>
-              <p className="mt-1 text-white/75 lg:mt-2 lg:text-base">
+                {tripTitle(passes)}
+              </motion.h2>
+              <motion.p
+                variants={arriving(1.3)}
+                className="mt-1 text-white/75 lg:mt-2 lg:text-base"
+              >
                 {passes.flat().length === 1
                   ? "Your boarding pass is ready."
                   : `Your ${passes.flat().length} boarding passes are ready.`}
-              </p>
+              </motion.p>
             </motion.div>
 
+            {/* Above the list, so that a pass swings out in front of it. */}
             <div
               ref={standRef}
               style={
@@ -333,18 +426,37 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                   aspectRatio: `${PASS_WIDTH} / ${PASS_HEIGHT}`,
                   // On phones it leaves room for the title and the buttons.
                   "--ratio": PASS_WIDTH / PASS_HEIGHT,
+                  "--below": hasFlights && group.length > 1 ? "394px" : "342px",
                 } as CSSProperties
               }
-              className="relative w-[min(333px,84vw,max(270px,calc((100dvh-300px)*var(--ratio))))] perspective-[1300px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[min(360px,calc((100dvh-96px)*var(--ratio)))]"
+              className="relative w-[min(333px,84vw,max(270px,calc((100dvh-var(--below))*var(--ratio))))] perspective-[1300px] max-lg:mt-6 lg:z-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-9 lg:w-[min(360px,calc((100dvh-150px)*var(--ratio)))]"
             >
-              <div ref={clipRef} className="size-full perspective-[1300px]">
-                <div ref={feedRef} className="size-full origin-top">
-                  <TiltingPass
-                    ref={passRef}
-                    pass={pass}
+              <div
+                aria-hidden="true"
+                className="pass-halo pointer-events-none absolute -inset-x-[55%] -inset-y-[20%]"
+              />
+              <div
+                ref={clipRef}
+                className="relative size-full perspective-[1300px]"
+              >
+                <div ref={feedRef} className="relative size-full origin-top">
+                  <PassDeck
+                    passes={deck}
+                    front={inFront}
+                    lastMove={lastMove}
+                    leaving={leaving}
+                    onLeft={(left) =>
+                      setLeaving((before) =>
+                        before.filter((each) => each.pass.id !== left.id),
+                      )
+                    }
+                    onChoose={choose}
                     tilt={tilt}
                     turn={turn}
                     sweep={sweep}
+                    spread={spread}
+                    isStill={isStill}
+                    frontRef={passRef}
                   />
                 </div>
               </div>
@@ -363,58 +475,57 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
             <motion.div
               initial={isPlayed ? "initial" : false}
               animate={state}
-              variants={arriving(1.5)}
               inert={!isReady}
-              className="flex w-full max-w-[380px] flex-col items-center gap-4 lg:items-start lg:gap-5 lg:self-start"
+              className="flex w-full max-w-[400px] flex-col items-center gap-4 lg:items-start lg:gap-5 lg:self-start"
             >
-              {passes.length > 1 && (
-                <GlassTabs
-                  label="Flights"
-                  tabs={passes.map(([first], index) => ({
-                    id: index,
-                    content: `${first.from.code} – ${first.to.code}`,
-                  }))}
-                  chosen={flight}
-                  onChoose={(next) => next !== flight && show(next, traveller)}
-                  height={36}
-                  inset={4}
-                  className="max-w-full overflow-x-auto font-medium [--bar:#fff]"
-                  tabClass="px-4 whitespace-nowrap"
-                  chosenClass="text-brand-text"
-                  otherClass="text-body"
-                  restClass="bg-brand-soft"
-                />
-              )}
               {group.length > 1 && (
-                <div
+                <motion.div
+                  variants={arriving(2.6)}
                   role="group"
+                  ref={namesRef}
                   aria-label="Travellers"
-                  className="flex flex-wrap justify-center gap-2 lg:justify-start"
+                  className="relative flex gap-1.5 max-lg:w-[calc(100%+40px)] max-lg:shrink-0 max-lg:[scrollbar-width:none] max-lg:gap-1 max-lg:overflow-x-auto max-lg:px-5 max-lg:before:m-auto max-lg:after:m-auto lg:flex-wrap"
                 >
                   {group.map(({ id, traveller: name }, index) => (
                     <button
                       key={id}
                       type="button"
                       aria-label={name}
-                      title={name}
                       aria-pressed={index === traveller}
-                      onClick={() => index !== traveller && show(flight, index)}
-                      className={`size-10 rounded-full text-[13px] font-semibold transition-[background-color,color] duration-300 ease-glide ${
+                      onClick={() => choosePerson(index)}
+                      className={`h-9 shrink-0 rounded-full px-2.5 font-medium transition-colors duration-300 lg:px-3.5 ${
                         index === traveller
-                          ? "scale-110 bg-white text-brand-text"
-                          : "bg-white/18 text-white hover:bg-white/30"
+                          ? "bg-white text-brand-text"
+                          : "bg-white/14 text-white hover:bg-white/24"
                       }`}
                     >
-                      {name
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((part) => part[0])
-                        .join("")}
+                      {names[index]}
                     </button>
                   ))}
-                </div>
+                </motion.div>
               )}
-              <div className="flex gap-2 font-medium lg:mt-2">
+              {hasFlights && (
+                <motion.div variants={arriving(3.9)} className="w-full">
+                  <div className="w-full max-lg:hidden">
+                    <FlightList
+                      passes={deck}
+                      chosen={flight}
+                      onChoose={choose}
+                    />
+                  </div>
+                  <div className="flex w-full justify-center lg:hidden">
+                    <FlightStepper
+                      passes={deck}
+                      chosen={flight}
+                      onChoose={choose}
+                    />
+                  </div>
+                </motion.div>
+              )}
+              <motion.div
+                variants={arriving(5.2)}
+                className="flex gap-2 font-medium lg:mt-2"
+              >
                 <button
                   type="button"
                   disabled={saved === "saving"}
@@ -444,15 +555,16 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
                     <Smartphone aria-hidden="true" className="size-5" />
                   </button>
                 )}
-              </div>
-              <p
+              </motion.div>
+              <motion.p
+                variants={arriving(6.2)}
                 role="status"
                 className="text-center text-[13px] text-balance text-white/70 lg:text-left"
               >
                 {saved === "failed"
                   ? "The pass couldn't be saved. Please try again."
                   : "Checkout isn't connected yet. Nothing has been booked or charged."}
-              </p>
+              </motion.p>
             </motion.div>
           </div>
           <motion.button
@@ -468,20 +580,27 @@ export function PassStage({ passes, summary, onClose }: PassStageProps) {
           </motion.button>
         </div>
 
-        {isFolding && summary && (
+        {hasPassport && passport && (
           <div
-            ref={foldRef}
-            className="pointer-events-none absolute inset-0 overflow-hidden perspective-[1400px]"
+            ref={bookSpaceRef}
+            className="pointer-events-none absolute inset-0 z-10 overflow-hidden perspective-[1500px]"
           >
-            <FoldingPaper
-              ref={paperRef}
-              flapRef={flapRef}
-              shadeRef={shadeRef}
-              box={summary.box}
-            >
-              {summary.content}
-            </FoldingPaper>
+            <PassportBook
+              ref={bookRef}
+              passport={passport}
+              closed={closed}
+              stamped={stamped}
+              glint={glint}
+            />
           </div>
+        )}
+        {!isReady && (
+          <button
+            type="button"
+            aria-label="Skip the animation"
+            onClick={() => skipRef.current?.()}
+            className="absolute inset-0 z-10 cursor-default outline-none"
+          />
         )}
       </div>
     </Dialog>
